@@ -1,0 +1,15 @@
+
+> hospital-prices@0.1.0 check
+> node tools/desk-check/atlas-item.mjs --all
+
+PASS ascension-seton-austin (2243 bytes)
+PASS ascension-seton-cedar-park (2249 bytes)
+PASS bsw-medical-center-austin (2244 bytes)
+PASS bsw-medical-center-lakeway (2248 bytes)
+PASS bsw-medical-center-round-rock (2257 bytes)
+PASS christus-santa-rosa-san-marcos (2210 bytes)
+PASS dell-seton-ut (2241 bytes)
+PASS encompass-health-austin (2288 bytes)
+PASS northwest-hills-surgical (2152 bytes)
+PASS texas-childrens-north-austin (2250 bytes)
+PASS westlake-medical-center (2176 bytes)

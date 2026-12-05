@@ -11,11 +11,14 @@ jobs:
   desk-check:
     name: desk-check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     container:
       image: docker.io/library/node:22-bookworm-slim
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Run unit and fixture tests
         run: npm test

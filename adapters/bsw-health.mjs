@@ -1,3 +1,4 @@
+import { publicFetch, boundedText } from '../tools/public-fetch.mjs';
 /**
  * Adapter: Baylor Scott & White Health (bsw-health)
  *
@@ -33,7 +34,7 @@ export function parseBswTransparencyLinks(html) {
  * Verify that `slot.source_page_url` on `slot.registered_domain` (`www.bswhealth.com`)
  * explicitly links to `slot.mrf_url`.
  */
-export async function verifySourceUrl(slot, { fetchImpl = fetch } = {}) {
+export async function verifySourceUrl(slot, { fetchImpl = null } = {}) {
   if (!slot?.source_page_url || !slot?.registered_domain || !slot?.mrf_url) {
     throw new Error('bsw-health adapter requires slot.source_page_url, slot.registered_domain, and slot.mrf_url');
   }
@@ -45,14 +46,15 @@ export async function verifySourceUrl(slot, { fetchImpl = fetch } = {}) {
     );
   }
 
-  const res = await fetchImpl(slot.source_page_url, {
+  const res = await publicFetch(slot.source_page_url, {
+    fetchImpl, allowedHost: slot.registered_domain,
     headers: { 'User-Agent': USER_AGENT },
-    redirect: 'follow'
+    timeoutMs: 30000
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} fetching ${slot.source_page_url}`);
   }
-  const html = await res.text();
+  const html = await boundedText(res);
   const links = parseBswTransparencyLinks(html);
   if (!links.includes(slot.mrf_url)) {
     throw new Error(

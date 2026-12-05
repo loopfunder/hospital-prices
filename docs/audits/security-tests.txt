@@ -6,195 +6,219 @@ TAP version 13
 # Subtest: remote extraction rejects loopback literals before network access
 ok 1 - remote extraction rejects loopback literals before network access
   ---
-  duration_ms: 2.307416
+  duration_ms: 2.497208
   type: 'test'
   ...
 # Subtest: provenance fetch does not follow a redirect off the registered host
 ok 2 - provenance fetch does not follow a redirect off the registered host
   ---
-  duration_ms: 14.24025
+  duration_ms: 16.303208
   type: 'test'
   ...
 # Subtest: rejects truncated JSON before producing a canonical attestation
 ok 3 - rejects truncated JSON before producing a canonical attestation
   ---
-  duration_ms: 6.282333
+  duration_ms: 4.182375
   type: 'test'
   ...
 # Subtest: rejects duplicate top-level arrays rather than attesting the first array
 ok 4 - rejects duplicate top-level arrays rather than attesting the first array
   ---
-  duration_ms: 2.889125
+  duration_ms: 2.336417
   type: 'test'
   ...
 # Subtest: rejects nested decoy charge array and trailing non-JSON payload
 ok 5 - rejects nested decoy charge array and trailing non-JSON payload
   ---
-  duration_ms: 4.22775
+  duration_ms: 4.517666
   type: 'test'
   ...
 # Subtest: bounds CSV logical records, including multiline quoted records
 ok 6 - bounds CSV logical records, including multiline quoted records
   ---
-  duration_ms: 0.595083
+  duration_ms: 0.533333
   type: 'test'
   ...
 # Subtest: bounds JSON objects even when code prefilter would skip them
 ok 7 - bounds JSON objects even when code prefilter would skip them
   ---
-  duration_ms: 0.400125
+  duration_ms: 0.330042
   type: 'test'
   ...
 # Subtest: ZIP expansion limit rejects as a promise without uncaught data-handler errors
 ok 8 - ZIP expansion limit rejects as a promise without uncaught data-handler errors
   ---
-  duration_ms: 4.235791
+  duration_ms: 6.190833
   type: 'test'
   ...
 # Subtest: adapter names cannot resolve Object.prototype entries
 ok 9 - adapter names cannot resolve Object.prototype entries
   ---
-  duration_ms: 0.42275
+  duration_ms: 0.3535
   type: 'test'
   ...
 # Subtest: canonical checker rejects duplicate keys and prototype smuggling
 ok 10 - canonical checker rejects duplicate keys and prototype smuggling
   ---
-  duration_ms: 3.521584
+  duration_ms: 2.690916
   type: 'test'
   ...
 # Subtest: bounds total unique accumulator values rather than retaining unlimited payer keys
 ok 11 - bounds total unique accumulator values rather than retaining unlimited payer keys
   ---
-  duration_ms: 0.876625
+  duration_ms: 1.128792
   type: 'test'
   ...
 # Subtest: sniffs JSON correctly across split BOM and whitespace chunks
 ok 12 - sniffs JSON correctly across split BOM and whitespace chunks
   ---
-  duration_ms: 1.214
+  duration_ms: 1.324958
   type: 'test'
   ...
 # Subtest: streaming JSON scanner is invariant under one-byte chunk boundaries
 ok 13 - streaming JSON scanner is invariant under one-byte chunk boundaries
   ---
-  duration_ms: 46.892375
+  duration_ms: 38.437625
   type: 'test'
   ...
 # Subtest: rejects a truncated stored ZIP instead of attesting partial source
 ok 14 - rejects a truncated stored ZIP instead of attesting partial source
   ---
-  duration_ms: 1.029166
+  duration_ms: 1.174458
   type: 'test'
   ...
 # Subtest: CI does not persist checkout credentials and has a finite execution timeout
 ok 15 - CI does not persist checkout credentials and has a finite execution timeout
   ---
-  duration_ms: 0.256917
+  duration_ms: 0.207458
   type: 'test'
   ...
 # Subtest: public fetch rejects redirects to private, mapped, and alternate-form IPs before a second request
 ok 16 - public fetch rejects redirects to private, mapped, and alternate-form IPs before a second request
   ---
-  duration_ms: 2.756791
+  duration_ms: 3.82875
   type: 'test'
   ...
 # Subtest: socket DNS lookup rejects mixed public/private answers and pins public answers
 ok 17 - socket DNS lookup rejects mixed public/private answers and pins public answers
   ---
-  duration_ms: 2.179583
+  duration_ms: 1.892
   type: 'test'
   ...
 # Subtest: bounds retained payer-key bytes as well as entry count
 ok 18 - bounds retained payer-key bytes as well as entry count
   ---
-  duration_ms: 0.912708
+  duration_ms: 0.926708
   type: 'test'
   ...
 # Subtest: rejects invalid UTF-8, unclosed quoted CSV, and raw byte overflow
 ok 19 - rejects invalid UTF-8, unclosed quoted CSV, and raw byte overflow
   ---
-  duration_ms: 1.37225
+  duration_ms: 0.69875
   type: 'test'
   ...
 # Subtest: multi-chunk ZIP parser failures reject and stop decompression cleanly
 ok 20 - multi-chunk ZIP parser failures reject and stop decompression cleanly
   ---
-  duration_ms: 8.780292
+  duration_ms: 12.063834
   type: 'test'
   ...
 # Subtest: rejects a high-ratio ZIP even when individual records are small
 ok 21 - rejects a high-ratio ZIP even when individual records are small
   ---
-  duration_ms: 68.264834
+  duration_ms: 48.526167
   type: 'test'
   ...
 # Subtest: extracts CMS v3.0.0 JSON fixture deterministically and passes sandbox checker
 ok 22 - extracts CMS v3.0.0 JSON fixture deterministically and passes sandbox checker
   ---
-  duration_ms: 13.327292
+  duration_ms: 15.374416
   type: 'test'
   ...
 # Subtest: extracts CMS v3.0.0 Tall CSV fixture (with multi-line quoted attestation) and prefers unmodified rows
 ok 23 - extracts CMS v3.0.0 Tall CSV fixture (with multi-line quoted attestation) and prefers unmodified rows
   ---
-  duration_ms: 3.84875
+  duration_ms: 3.018375
   type: 'test'
   ...
 # Subtest: extracts CMS v3.0.0 Wide CSV fixture
 ok 24 - extracts CMS v3.0.0 Wide CSV fixture
   ---
-  duration_ms: 1.925125
+  duration_ms: 3.240875
   type: 'test'
   ...
 # Subtest: extracts ZIP-wrapped CSV with UTF-8 BOM and hashes raw ZIP bytes
 ok 25 - extracts ZIP-wrapped CSV with UTF-8 BOM and hashes raw ZIP bytes
   ---
-  duration_ms: 3.597125
+  duration_ms: 2.703125
   type: 'test'
   ...
 # Subtest: rejects non-standard CSV with leading Excel row-number column without adapter
 ok 26 - rejects non-standard CSV with leading Excel row-number column without adapter
   ---
-  duration_ms: 2.072375
+  duration_ms: 1.131792
   type: 'test'
   ...
 # Subtest: westlake-medical-center adapter strips row numbers & trailing WESTLAKE column and passes specialty checker
 ok 27 - westlake-medical-center adapter strips row numbers & trailing WESTLAKE column and passes specialty checker
   ---
-  duration_ms: 1.620042
+  duration_ms: 2.011958
   type: 'test'
   ...
 # Subtest: encompass-health adapter verifies cms-hpt.txt CDN provenance and extracts CDM-typed rehab CPTs
 ok 28 - encompass-health adapter verifies cms-hpt.txt CDN provenance and extracts CDM-typed rehab CPTs
   ---
-  duration_ms: 8.91825
+  duration_ms: 7.575833
   type: 'test'
   ...
 # Subtest: bsw-health adapter discovers and verifies Azure CDN MRF links from official SSR page
 ok 29 - bsw-health adapter discovers and verifies Azure CDN MRF links from official SSR page
   ---
-  duration_ms: 1.332625
+  duration_ms: 1.399375
   type: 'test'
   ...
 # Subtest: hca-local-file adapter refuses remote fetches, strips SAS tokens, and extracts user-downloaded HCA JSON cleanly
 ok 30 - hca-local-file adapter refuses remote fetches, strips SAS tokens, and extracts user-downloaded HCA JSON cleanly
   ---
-  duration_ms: 3.72375
+  duration_ms: 3.461125
   type: 'test'
   ...
 # Subtest: sandbox checker enforces CC0-1.0, attested_original, domain match, code list, sanity, and canonical bytes
 ok 31 - sandbox checker enforces CC0-1.0, attested_original, domain match, code list, sanity, and canonical bytes
   ---
-  duration_ms: 5.896625
+  duration_ms: 2.61425
   type: 'test'
   ...
-1..31
-# tests 31
+# Subtest: default json extraction keeps professional charges out of facility prices
+ok 32 - default json extraction keeps professional charges out of facility prices
+  ---
+  duration_ms: 0.62675
+  type: 'test'
+  ...
+# Subtest: default csv-tall extraction keeps professional charges out of facility prices
+ok 33 - default csv-tall extraction keeps professional charges out of facility prices
+  ---
+  duration_ms: 0.572333
+  type: 'test'
+  ...
+# Subtest: default csv-wide extraction keeps professional charges out of facility prices
+ok 34 - default csv-wide extraction keeps professional charges out of facility prices
+  ---
+  duration_ms: 0.554166
+  type: 'test'
+  ...
+# Subtest: official CHRISTUS 99284 outlier remains a dollar fee and percentage-only payers stay excluded
+ok 35 - official CHRISTUS 99284 outlier remains a dollar fee and percentage-only payers stay excluded
+  ---
+  duration_ms: 2.442417
+  type: 'test'
+  ...
+1..35
+# tests 35
 # suites 0
-# pass 31
+# pass 35
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 261.132291
+# duration_ms 224.957834

@@ -1,0 +1,20 @@
+{
+  "id": "ascension-providence-waco",
+  "hospital_name": "Ascension Providence",
+  "location_name": "Ascension Providence",
+  "health_system": "Ascension Texas",
+  "city": "Waco",
+  "state": "TX",
+  "metro": "Waco, TX",
+  "address": "6901 Medical Pkwy, Waco, TX 76712",
+  "type_2_npi": "1093708679",
+  "domain": "healthcare.ascension.org",
+  "registered_domain": "healthcare.ascension.org",
+  "cms_hpt_url": "https://healthcare.ascension.org/cms-hpt.txt",
+  "source_page_url": "https://healthcare.ascension.org/price-transparency",
+  "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109636_ascension-providence_standardcharges.csv",
+  "expected_format": "csv-tall-zip",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

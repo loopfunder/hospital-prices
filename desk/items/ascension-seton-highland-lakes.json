@@ -1,0 +1,20 @@
+{
+  "id": "ascension-seton-highland-lakes",
+  "hospital_name": "Ascension Seton Highland Lakes",
+  "location_name": "Ascension Seton Highland Lakes",
+  "health_system": "Ascension Seton",
+  "city": "Burnet",
+  "state": "TX",
+  "metro": "Central Texas",
+  "address": "3201 S Water St, Burnet, TX 78611",
+  "type_2_npi": "1003833013",
+  "domain": "healthcare.ascension.org",
+  "registered_domain": "healthcare.ascension.org",
+  "cms_hpt_url": "https://healthcare.ascension.org/cms-hpt.txt",
+  "source_page_url": "https://healthcare.ascension.org/price-transparency",
+  "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1003833013_ascension-seton_standardcharges.csv",
+  "expected_format": "csv-tall-zip",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

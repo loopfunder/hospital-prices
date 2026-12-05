@@ -1,0 +1,20 @@
+{
+  "id": "texas-childrens-hospital-houston",
+  "hospital_name": "Texas Children's Hospital",
+  "location_name": "Texas Children's Hospital",
+  "health_system": "Texas Children's Hospital",
+  "city": "Houston",
+  "state": "TX",
+  "metro": "Houston-Pasadena-The Woodlands, TX",
+  "address": "6621 Fannin Street, Houston, TX 77030",
+  "type_2_npi": "1477643690",
+  "domain": "www.texaschildrens.org",
+  "registered_domain": "www.texaschildrens.org",
+  "cms_hpt_url": "https://www.texaschildrens.org/cms-hpt.txt",
+  "source_page_url": "https://www.texaschildrens.org/patients-families/insurance-and-billing/cost-estimate",
+  "mrf_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital_standardcharges.zip",
+  "expected_format": "csv-tall-zip",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,20 @@
+{
+  "id": "christus-santa-rosa-westover-hills",
+  "hospital_name": "CHRISTUS Santa Rosa Hospital - Westover Hills",
+  "location_name": "Santa Rosa Hospital - Westover Hills",
+  "health_system": "CHRISTUS Health",
+  "city": "San Antonio",
+  "state": "TX",
+  "metro": "San Antonio-New Braunfels, TX",
+  "address": "11212 TX-151, San Antonio, TX 78251",
+  "type_2_npi": "1194787218",
+  "domain": "www.christushealth.org",
+  "registered_domain": "www.christushealth.org",
+  "cms_hpt_url": "https://www.christushealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.christushealth.org/plan-care/bill-pay/pricing-transparency",
+  "mrf_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalwestoverhills_standardcharges.json",
+  "expected_format": "json",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,20 @@
+{
+  "id": "memorial-hermann-texas-medical-center",
+  "hospital_name": "Memorial Hermann-Texas Medical Center",
+  "location_name": "Memorial Hermann-Texas Medical Center",
+  "health_system": "Memorial Hermann Health System",
+  "city": "Houston",
+  "state": "TX",
+  "metro": "Houston-Pasadena-The Woodlands, TX",
+  "address": "6411 Fannin St, Houston, TX 77030",
+  "type_2_npi": "1982666111",
+  "domain": "memorialhermann.org",
+  "registered_domain": "memorialhermann.org",
+  "cms_hpt_url": "https://memorialhermann.org/cms-hpt.txt",
+  "source_page_url": "https://memorialhermann.org/patients-visitors/patient-services/financial-care/financial-resources/cms-price-transparency-information",
+  "mrf_url": "https://memorialhermann.org/-/media/memorial-hermann/org/files/patients-and-visitors/cms-standard-hospital-charges/741152597_memorial-hermann-texas-medical-center_standardcharges.ashx",
+  "expected_format": "csv-tall",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

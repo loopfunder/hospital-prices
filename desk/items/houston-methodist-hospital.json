@@ -1,0 +1,20 @@
+{
+  "id": "houston-methodist-hospital",
+  "hospital_name": "Houston Methodist Hospital",
+  "location_name": "The Methodist Hospital",
+  "health_system": "Houston Methodist",
+  "city": "Houston",
+  "state": "TX",
+  "metro": "Houston-Pasadena-The Woodlands, TX",
+  "address": "6565 Fannin St, Houston, TX 77030",
+  "type_2_npi": "1548387418",
+  "domain": "www.houstonmethodist.org",
+  "registered_domain": "www.houstonmethodist.org",
+  "cms_hpt_url": "https://www.houstonmethodist.org/cms-hpt.txt",
+  "source_page_url": "https://www.houstonmethodist.org/for-patients/patient-resources/billing-insurance/pricing-transparency/",
+  "mrf_url": "https://www.houstonmethodist.org/-/media/files/patient-resources/74110155_the-methodist-hospital_standardcharges.ashx",
+  "expected_format": "json",
+  "status": "open",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

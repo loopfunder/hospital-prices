@@ -32,32 +32,116 @@ function truncateLabel(text, maxLen) {
   return s.length <= maxLen ? s : s.slice(0, maxLen - 1).trimEnd() + '…';
 }
 
+function fmtWholeDollar(v) {
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return null;
+  return '$' + Math.round(Number(v)).toLocaleString('en-US');
+}
+
+function wrapTitleLines(text, maxChars = 34) {
+  const s = String(text || '').trim();
+  if (s.length <= maxChars) return [s];
+  // Prefer a clean break on " - " when present
+  const dashIdx = s.indexOf(' - ');
+  if (dashIdx > 0 && dashIdx <= maxChars + 2 && s.length - (dashIdx + 3) <= maxChars) {
+    return [s.slice(0, dashIdx).trim(), s.slice(dashIdx + 3).trim()];
+  }
+  const words = s.split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= maxChars || !cur) {
+      cur = next;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length <= 2) return lines;
+  return [lines[0], truncateLabel(lines.slice(1).join(' '), maxChars)];
+}
+
+const THUMB_PROCEDURES = [
+  { code: '70551', label: 'Brain MRI' },
+  { code: '74177', label: 'CT Abdomen & Pelvis' },
+  { code: '99284', label: 'ER Visit (Level 4)' },
+  { code: '59409', label: 'Vaginal Delivery' }
+];
+
+function formatThumbPriceParts(rec) {
+  if (!rec) return { primary: 'Not listed', secondary: '', missing: true };
+  const minStr = fmtWholeDollar(rec.min_negotiated);
+  const maxStr = fmtWholeDollar(rec.max_negotiated);
+  const cashStr = fmtWholeDollar(rec.cash_price);
+  const grossStr = fmtWholeDollar(rec.gross_charge);
+
+  if (minStr && maxStr) {
+    const range = minStr === maxStr ? minStr : `${minStr} – ${maxStr}`;
+    return {
+      primary: range,
+      secondary: cashStr ? ` (Cash ${cashStr})` : '',
+      missing: false
+    };
+  }
+  if (cashStr) {
+    return { primary: `Cash ${cashStr}`, secondary: '', missing: false };
+  }
+  if (grossStr) {
+    return { primary: `List ${grossStr}`, secondary: '', missing: false };
+  }
+  return { primary: 'Not listed', secondary: '', missing: true };
+}
+
 function renderThumbSvg(h) {
-  const populated = Object.values(h.data.procedures).filter(
-    (p) =>
-      p.gross_charge !== null ||
-      p.cash_price !== null ||
-      p.min_negotiated !== null ||
-      p.max_negotiated !== null
-  ).length;
-  const adapterTag = h.slot.adapter ? ` · ADAPTER: ${h.slot.adapter.toUpperCase()}` : '';
-  const eyebrow = `CMS v${h.data.template_version} · 2-NETWORK SHA-256 VERIFIED`;
-  const title = truncateLabel(h.data.hospital_name, 36);
-  const subtitle = `${populated} of ${PROCEDURES.length} Common Facility CPT Codes${adapterTag}`;
-  const hashLine = `SHA-256: ${h.data.source_sha256.slice(0, 16)}…`;
+  const cityState =
+    h.slot.city && h.slot.state
+      ? `${h.slot.city}, ${h.slot.state}`.toUpperCase()
+      : 'AUSTIN, TX';
+  const eyebrow = `${cityState} · PUBLISHED HOSPITAL PRICES`;
+  const titleLines = wrapTitleLines(h.data.hospital_name, 34);
+
+  const titleMarkup =
+    titleLines.length === 1
+      ? `  <text x="22" y="64" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="18" font-weight="700">${escapeXml(titleLines[0])}</text>\n`
+      : `  <text x="22" y="52" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="16" font-weight="700">${escapeXml(titleLines[0])}</text>\n` +
+        `  <text x="22" y="73" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="16" font-weight="700">${escapeXml(titleLines[1])}</text>\n`;
+
+  const rowsMarkup = THUMB_PROCEDURES.map((proc, idx) => {
+    const yText = 160 + idx * 36;
+    const divider =
+      idx > 0
+        ? `  <line x1="36" y1="${yText - 23}" x2="444" y2="${yText - 23}" stroke="#eeece6" stroke-width="1"/>\n`
+        : '';
+    const price = formatThumbPriceParts(h.data.procedures[proc.code]);
+    const priceNode = price.missing
+      ? `  <text x="444" y="${yText}" text-anchor="end" fill="#7a808d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="500">Not listed</text>\n`
+      : `  <text x="444" y="${yText}" text-anchor="end" fill="#0f2b38" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700">${escapeXml(price.primary)}${
+          price.secondary
+            ? `<tspan fill="#0f6b64" font-weight="600">${escapeXml(price.secondary)}</tspan>`
+            : ''
+        }</text>\n`;
+
+    return (
+      divider +
+      `  <text x="36" y="${yText}" fill="#16181d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="600">${escapeXml(proc.label)}</text>\n` +
+      priceNode
+    );
+  }).join('');
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">\n` +
     `  <rect width="480" height="360" fill="#faf9f6"/>\n` +
-    `  <rect width="480" height="84" fill="#0f2b38"/>\n` +
-    `  <text x="24" y="34" fill="#8ed6ce" font-family="system-ui,sans-serif" font-size="13" font-weight="700">${escapeXml(eyebrow)}</text>\n` +
-    `  <text x="24" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700">${escapeXml(title)}</text>\n` +
-    `  <rect x="24" y="106" width="432" height="176" rx="10" fill="#ffffff" stroke="#dfddd6" stroke-width="2"/>\n` +
-    `  <text x="42" y="142" fill="#16181d" font-family="system-ui,sans-serif" font-size="15" font-weight="700">${escapeXml(truncateLabel(subtitle, 46))}</text>\n` +
-    `  <text x="42" y="176" fill="#525866" font-family="monospace" font-size="14">59409 · 70551 · 74177 · 76700 · 80053</text>\n` +
-    `  <text x="42" y="200" fill="#525866" font-family="monospace" font-size="14">85025 · 93005 · 93306 · 99283 · 99284</text>\n` +
-    `  <text x="42" y="248" fill="#0f6b64" font-family="monospace" font-size="13">${escapeXml(hashLine)}</text>\n` +
-    `  <text x="24" y="324" fill="#4a3d14" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Published by the hospital; not a bill, quote or estimate.</text>\n` +
+    `  <rect width="480" height="86" fill="#0f2b38"/>\n` +
+    `  <text x="22" y="27" fill="#8ed6ce" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">${escapeXml(eyebrow)}</text>\n` +
+    titleMarkup +
+    `  <rect x="20" y="100" width="440" height="196" rx="10" fill="#ffffff" stroke="#dfddd6" stroke-width="1.5"/>\n` +
+    `  <text x="36" y="122" fill="#6b7280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">COMMON PROCEDURE</text>\n` +
+    `  <text x="444" y="122" text-anchor="end" fill="#6b7280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">INSURANCE RANGE &amp; CASH</text>\n` +
+    `  <line x1="36" y1="132" x2="444" y2="132" stroke="#dfddd6" stroke-width="1"/>\n` +
+    rowsMarkup +
+    `  <rect x="20" y="310" width="440" height="34" rx="7" fill="#f6f3e8" stroke="#d6c89a" stroke-width="1"/>\n` +
+    `  <text x="240" y="331" text-anchor="middle" fill="#4a3d14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="600">Published by the hospital; not a bill, quote or estimate.</text>\n` +
     `</svg>\n`
   );
 }
@@ -218,10 +302,19 @@ const embeddedPayload = {
     id: s.id,
     hospital_name: s.hospital_name,
     address: s.address || '',
+    city: s.city || '',
+    metro: s.metro || '',
     registered_domain: s.registered_domain || '',
+    mrf_host: s.mrf_host || '',
+    expected_format: s.expected_format || '',
     status: s.status,
     adapter: s.adapter || null,
-    status_reason: s.status_reason || s.needs_adapter_reason || 'Deviates from CMS standard template.'
+    status_reason:
+      s.status_reason ||
+      s.needs_adapter_reason ||
+      (s.status === 'open'
+        ? 'Verified live official MRF — open for contributors on Loopfunder Help Build.'
+        : 'Deviates from CMS standard template.')
   }))
 };
 
@@ -233,7 +326,23 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Austin, TX Hospital Price Atlas — Public CMS MRF Lookup</title>
+  <title>Austin, TX Hospital Price Atlas — Compare Real Published Hospital Prices</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://loopfunder.github.io/hospital-prices/" />
+  <meta name="description" content="Compare published cash and insurance-negotiated hospital prices across Austin, TX for 10 common procedures — listed alphabetically with direct links to each hospital's official price file." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Loopfunder" />
+  <meta property="og:url" content="https://loopfunder.github.io/hospital-prices/" />
+  <meta property="og:title" content="Compare Real Hospital Prices in Austin, TX" />
+  <meta property="og:description" content="11 Austin-area hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta property="og:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="1000" />
+  <meta property="og:image:alt" content="Compare Real Hospital Prices in Austin, TX — real published price ranges across 11 Austin-area hospitals." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Compare Real Hospital Prices in Austin, TX" />
+  <meta name="twitter:description" content="11 Austin-area hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta name="twitter:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
   <style>
     :root {
       --bg: #faf9f6;
@@ -489,6 +598,11 @@ const html = `<!doctype html>
       border-color: #b7dbd7;
       color: var(--accent);
     }
+    .pill.open {
+      background: #fef8e7;
+      border-color: #e6c675;
+      color: #7c5206;
+    }
     .pill.blocked {
       background: var(--warn-bg);
       border-color: var(--warn-border);
@@ -529,8 +643,7 @@ const html = `<!doctype html>
       <div class="eyebrow">45 CFR Part 180 · Austin–Round Rock–San Marcos, TX · <a href="https://loopfunder.com/help-build/hospital-prices" style="color:inherit;text-decoration:underline;">Loopfunder Help Build ↗</a></div>
       <h1>Austin, TX Hospital Price Atlas</h1>
       <p class="subtitle">
-        Direct, canonical extractions from hospital-published CMS Machine-Readable Files (MRFs).
-        Hospitals are always listed alphabetically with no rankings, no ratings, and no editorial claims.
+        Compare published cash and insurance-negotiated hospital prices across Austin, TX for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
       </p>
       <div class="notice-banner" role="note">
         Published by the hospital; not a bill, quote or estimate of what you pay.
@@ -611,12 +724,13 @@ const html = `<!doctype html>
         </div>
       </section>
 
-      <!-- VIEW 3: Austin coverage & adapter ledger -->
+      <!-- VIEW 3: Texas coverage & adapter ledger -->
       <section id="view-coverage" class="panel hidden" role="tabpanel" aria-labelledby="tab-coverage">
-        <h2 style="margin-top:0; font-size:18px;">Austin Metro Survey Status</h2>
+        <h2 style="margin-top:0; font-size:18px;">Texas Coverage, Adapters &amp; Open Wave-3 Slots</h2>
         <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">
           Every extracted hospital is verified with 2-network blind SHA-256 agreement. Format or CDN-hosted files use audited modular adapters under <code>adapters/</code>. Anti-bot gated hosts are never bypassed and are listed transparently as <code>blocked_by_antibot_challenge</code> alongside an offline local-file adapter (<code>adapters/hca-local-file.mjs</code>).
         </p>
+        <div id="open-slots-callout" class="note-box" style="margin-top:0; margin-bottom:16px; border:1px solid #e6c675; background:#fef8e7; color:#5a3c06;"></div>
         <div class="table-scroll">
           <table>
             <thead>
@@ -785,6 +899,21 @@ const html = `<!doctype html>
       }
 
       function renderCoverage() {
+        const openSlots = DATA.non_extracted.filter((s) => s.status === 'open');
+        const calloutEl = document.getElementById('open-slots-callout');
+        if (calloutEl) {
+          if (openSlots.length > 0) {
+            calloutEl.innerHTML =
+              '<strong>Wave-3 Texas Expansion Open:</strong> ' +
+              esc(String(openSlots.length)) +
+              ' live-verified Texas hospitals across Greater Austin, San Antonio, Dallas–Fort Worth, and Houston are open for blind-agreed extraction on ' +
+              '<a href="https://loopfunder.com/help-build/hospital-prices" style="color:#0f6b64;font-weight:600;">loopfunder.com/help-build/hospital-prices ↗</a>.';
+            calloutEl.classList.remove('hidden');
+          } else {
+            calloutEl.classList.add('hidden');
+          }
+        }
+
         const rows = [
           ...hospitals.map((h) => ({
             name: h.hospital_name,
@@ -804,11 +933,22 @@ const html = `<!doctype html>
           })),
           ...DATA.non_extracted.map((s) => ({
             name: s.hospital_name,
-            address: s.address || '',
-            status: s.status,
-            pillClass: s.status === 'blocked_by_antibot_challenge' ? 'blocked' : '',
-            domain: s.registered_domain || '',
-            detail: s.status_reason
+            address: s.address || s.metro || '',
+            status: s.status === 'open' ? 'open (wave 3)' : s.status,
+            pillClass:
+              s.status === 'blocked_by_antibot_challenge'
+                ? 'blocked'
+                : s.status === 'open'
+                  ? 'open'
+                  : '',
+            domain: s.mrf_host ? s.registered_domain + ' → ' + s.mrf_host : s.registered_domain || '',
+            detail:
+              s.status === 'open'
+                ? (s.metro ? s.metro + ' · ' : '') +
+                  (s.expected_format ? 'Format: ' + s.expected_format + ' · ' : '') +
+                  (s.adapter ? 'adapter: ' + s.adapter + ' · ' : '') +
+                  s.status_reason
+                : s.status_reason
           }))
         ].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 

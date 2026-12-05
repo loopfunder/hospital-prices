@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "ascension-seton-cedar-park",
+  "hospital_name": "Ascension Seton Cedar Park Hospital",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 1512.30,
+      "gross_charge": 4200.83,
+      "max_negotiated": 2747.87,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 58
+    },
+    "74177": {
+      "cash_price": 2962.54,
+      "gross_charge": 8229.28,
+      "max_negotiated": 6550.65,
+      "min_negotiated": 228.53,
+      "payer_rate_count": 58
+    },
+    "76700": {
+      "cash_price": 416.40,
+      "gross_charge": 1156.67,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 58
+    },
+    "80053": {
+      "cash_price": 195.57,
+      "gross_charge": 543.24,
+      "max_negotiated": 251.58,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 57
+    },
+    "85025": {
+      "cash_price": 143.89,
+      "gross_charge": 399.68,
+      "max_negotiated": 185.09,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 57
+    },
+    "93005": {
+      "cash_price": 246.30,
+      "gross_charge": 684.18,
+      "max_negotiated": 584.52,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": 1315.02,
+      "gross_charge": 3652.82,
+      "max_negotiated": 3773.33,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 23
+    },
+    "99283": {
+      "cash_price": 600.82,
+      "gross_charge": 1668.95,
+      "max_negotiated": 1980.00,
+      "min_negotiated": 14.47,
+      "payer_rate_count": 57
+    },
+    "99284": {
+      "cash_price": 1277.15,
+      "gross_charge": 3547.64,
+      "max_negotiated": 3547.64,
+      "min_negotiated": 200.00,
+      "payer_rate_count": 57
+    }
+  },
+  "source_bytes": 28257546,
+  "source_sha256": "f8f754a6c3eeea15efc7722a9eef8ac9297b53eaa6780e17a86d7ca0a31bb9d5",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/203904667_cedar-park-regional-medical-center_standardcharges.csv",
+  "template_version": "3.0.0"
+}

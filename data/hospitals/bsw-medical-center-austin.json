@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "bsw-medical-center-austin",
+  "hospital_name": "Baylor Scott & White Medical Center - Austin",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 3433.76,
+      "gross_charge": 5722.94,
+      "max_negotiated": 7744.80,
+      "min_negotiated": 72.00,
+      "payer_rate_count": 33
+    },
+    "70551": {
+      "cash_price": 2659.04,
+      "gross_charge": 4431.73,
+      "max_negotiated": 3323.80,
+      "min_negotiated": 202.15,
+      "payer_rate_count": 33
+    },
+    "74177": {
+      "cash_price": 3995.74,
+      "gross_charge": 6659.57,
+      "max_negotiated": 4994.68,
+      "min_negotiated": 312.08,
+      "payer_rate_count": 33
+    },
+    "76700": {
+      "cash_price": 558.92,
+      "gross_charge": 931.54,
+      "max_negotiated": 698.65,
+      "min_negotiated": 99.77,
+      "payer_rate_count": 33
+    },
+    "80053": {
+      "cash_price": 222.90,
+      "gross_charge": 371.50,
+      "max_negotiated": 278.62,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 33
+    },
+    "85025": {
+      "cash_price": 70.00,
+      "gross_charge": 116.67,
+      "max_negotiated": 87.50,
+      "min_negotiated": 6.53,
+      "payer_rate_count": 33
+    },
+    "93005": {
+      "cash_price": 295.43,
+      "gross_charge": 492.39,
+      "max_negotiated": 946.00,
+      "min_negotiated": 56.30,
+      "payer_rate_count": 33
+    },
+    "93306": {
+      "cash_price": 2330.60,
+      "gross_charge": 3884.34,
+      "max_negotiated": 2913.26,
+      "min_negotiated": 424.15,
+      "payer_rate_count": 33
+    },
+    "99283": {
+      "cash_price": 1046.42,
+      "gross_charge": 1744.03,
+      "max_negotiated": 2896.00,
+      "min_negotiated": 260.51,
+      "payer_rate_count": 29
+    },
+    "99284": {
+      "cash_price": 1743.41,
+      "gross_charge": 2905.69,
+      "max_negotiated": 4260.00,
+      "min_negotiated": 398.20,
+      "payer_rate_count": 29
+    }
+  },
+  "source_bytes": 401652084,
+  "source_sha256": "d2a246381766847a161bbe893f25b0ab2ea0c8c320c04f54553de0de0f8adac3",
+  "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--austin_standardcharges.csv",
+  "template_version": "3.0.0"
+}

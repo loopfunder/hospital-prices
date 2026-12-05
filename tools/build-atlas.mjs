@@ -2,7 +2,10 @@
 /**
  * Builds derived atlas artifacts from verified data/hospitals/*.json:
  * - data/all.ndjson
+ * - data/index.json
+ * - data/hospitals/index.json
  * - datapackage.json (Frictionless Data Package v1)
+ * - thumbs/<slug>.svg (one SVG badge card per extracted hospital)
  * - index.html (self-contained standalone Austin Hospital Price Lookup page)
  */
 
@@ -15,22 +18,65 @@ function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
-function escapeHtml(s) {
+function escapeXml(s) {
   return String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function truncateLabel(text, maxLen) {
+  const s = String(text || '');
+  return s.length <= maxLen ? s : s.slice(0, maxLen - 1).trimEnd() + '…';
+}
+
+function renderThumbSvg(h) {
+  const populated = Object.values(h.data.procedures).filter(
+    (p) =>
+      p.gross_charge !== null ||
+      p.cash_price !== null ||
+      p.min_negotiated !== null ||
+      p.max_negotiated !== null
+  ).length;
+  const adapterTag = h.slot.adapter ? ` · ADAPTER: ${h.slot.adapter.toUpperCase()}` : '';
+  const eyebrow = `CMS v${h.data.template_version} · 2-NETWORK SHA-256 VERIFIED`;
+  const title = truncateLabel(h.data.hospital_name, 36);
+  const subtitle = `${populated} of ${PROCEDURES.length} Common Facility CPT Codes${adapterTag}`;
+  const hashLine = `SHA-256: ${h.data.source_sha256.slice(0, 16)}…`;
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">\n` +
+    `  <rect width="480" height="360" fill="#faf9f6"/>\n` +
+    `  <rect width="480" height="84" fill="#0f2b38"/>\n` +
+    `  <text x="24" y="34" fill="#8ed6ce" font-family="system-ui,sans-serif" font-size="13" font-weight="700">${escapeXml(eyebrow)}</text>\n` +
+    `  <text x="24" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700">${escapeXml(title)}</text>\n` +
+    `  <rect x="24" y="106" width="432" height="176" rx="10" fill="#ffffff" stroke="#dfddd6" stroke-width="2"/>\n` +
+    `  <text x="42" y="142" fill="#16181d" font-family="system-ui,sans-serif" font-size="15" font-weight="700">${escapeXml(truncateLabel(subtitle, 46))}</text>\n` +
+    `  <text x="42" y="176" fill="#525866" font-family="monospace" font-size="14">59409 · 70551 · 74177 · 76700 · 80053</text>\n` +
+    `  <text x="42" y="200" fill="#525866" font-family="monospace" font-size="14">85025 · 93005 · 93306 · 99283 · 99284</text>\n` +
+    `  <text x="42" y="248" fill="#0f6b64" font-family="monospace" font-size="13">${escapeXml(hashLine)}</text>\n` +
+    `  <text x="24" y="324" fill="#4a3d14" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Published by the hospital; not a bill, quote or estimate.</text>\n` +
+    `</svg>\n`
+  );
 }
 
 const itemsDir = path.resolve('desk/items');
 const dataDir = path.resolve('data/hospitals');
+const thumbsDir = path.resolve('thumbs');
+
+fs.mkdirSync(thumbsDir, { recursive: true });
 
 const slotFiles = fs.readdirSync(itemsDir).filter((f) => f.endsWith('.json')).sort();
 const allSlots = slotFiles.map((f) => JSON.parse(fs.readFileSync(path.join(itemsDir, f), 'utf8')));
 const slotsById = new Map(allSlots.map((s) => [s.id, s]));
 
-const hospitalFiles = fs.readdirSync(dataDir).filter((f) => f.endsWith('.json')).sort();
+const hospitalFiles = fs
+  .readdirSync(dataDir)
+  .filter((f) => f.endsWith('.json') && f !== 'index.json')
+  .sort();
+
 const hospitals = hospitalFiles
   .map((f) => {
     const raw = fs.readFileSync(path.join(dataDir, f));
@@ -47,6 +93,8 @@ const hospitals = hospitalFiles
   // Strictly alphabetical by hospital_name (never ranked by price)
   .sort((a, b) => a.data.hospital_name.localeCompare(b.data.hospital_name, 'en'));
 
+const extractedIds = new Set(hospitals.map((h) => h.data.hospital_id));
+
 // 1. Write data/all.ndjson (one compact JSON line per hospital, alphabetical by hospital_id)
 const ndjsonLines = [...hospitals]
   .sort((a, b) => a.data.hospital_id.localeCompare(b.data.hospital_id, 'en'))
@@ -54,14 +102,41 @@ const ndjsonLines = [...hospitals]
 const ndjsonContent = ndjsonLines.join('\n') + '\n';
 fs.writeFileSync(path.resolve('data/all.ndjson'), ndjsonContent, 'utf8');
 
-// 2. Write Frictionless datapackage.json
+// 2. Write data/index.json and mirror to data/hospitals/index.json (zero 404 probes)
+const indexPayload = {
+  project: 'hospital-prices',
+  licence: 'CC0-1.0',
+  metro: 'Austin-Round Rock-San Marcos, TX',
+  items: [...hospitals]
+    .sort((a, b) => a.data.hospital_id.localeCompare(b.data.hospital_id, 'en'))
+    .map((h) => ({
+      id: h.data.hospital_id,
+      hospital_name: h.data.hospital_name,
+      path: h.file,
+      source_url: h.data.source_url,
+      source_sha256: h.data.source_sha256,
+      template_version: h.data.template_version,
+      adapter: h.slot.adapter || null,
+      licence: h.data.licence
+    }))
+};
+const indexJson = JSON.stringify(indexPayload, null, 2) + '\n';
+fs.writeFileSync(path.resolve('data/index.json'), indexJson, 'utf8');
+fs.writeFileSync(path.resolve('data/hospitals/index.json'), indexJson, 'utf8');
+
+// 3. Write thumbs/<slug>.svg for every extracted hospital
+for (const h of hospitals) {
+  fs.writeFileSync(path.join(thumbsDir, `${h.data.hospital_id}.svg`), renderThumbSvg(h), 'utf8');
+}
+
+// 4. Write Frictionless datapackage.json
 const datapackage = {
   profile: 'data-package',
   name: 'austin-tx-hospital-prices',
   title: 'Austin, TX Hospital Price Atlas',
   description:
     'Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) in the Austin-Round Rock-San Marcos, TX metro area. Published by each hospital; not a bill, quote or estimate of what you pay.',
-  version: '0.1.0',
+  version: '0.2.0',
   licenses: [
     {
       name: 'CC0-1.0',
@@ -113,7 +188,11 @@ const datapackage = {
 };
 fs.writeFileSync(path.resolve('datapackage.json'), JSON.stringify(datapackage, null, 2) + '\n', 'utf8');
 
-// 3. Build self-contained index.html with all real Austin hospital data embedded
+// 5. Build self-contained index.html with all real Austin hospital data embedded
+const nonExtractedSlots = allSlots
+  .filter((s) => !extractedIds.has(s.id))
+  .sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'));
+
 const embeddedPayload = {
   metro: 'Austin–Round Rock–San Marcos, TX',
   notice: 'Published by the hospital; not a bill, quote or estimate of what you pay.',
@@ -125,14 +204,25 @@ const embeddedPayload = {
     city: h.slot.city || '',
     health_system: h.slot.health_system || '',
     registered_domain: h.slot.registered_domain || '',
+    mrf_host: h.slot.mrf_host || '',
+    mrf_host_verified_via: h.slot.mrf_host_verified_via || '',
     source_page_url: h.slot.source_page_url || '',
     cms_hpt_url: h.slot.cms_hpt_url || '',
+    adapter: h.slot.adapter || null,
+    adapter_notes: h.slot.adapter_notes || '',
+    specialty_scope: h.slot.specialty_scope || '',
     canonical_sha256: h.sha256,
     canonical_bytes: h.bytes
   })),
-  needs_adapter: allSlots
-    .filter((s) => s.status === 'needs_adapter')
-    .sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'))
+  non_extracted: nonExtractedSlots.map((s) => ({
+    id: s.id,
+    hospital_name: s.hospital_name,
+    address: s.address || '',
+    registered_domain: s.registered_domain || '',
+    status: s.status,
+    adapter: s.adapter || null,
+    status_reason: s.status_reason || s.needs_adapter_reason || 'Deviates from CMS standard template.'
+  }))
 };
 
 // Safe JSON embedding in <script>
@@ -154,6 +244,9 @@ const html = `<!doctype html>
       --border: #dfddd6;
       --accent: #0f6b64;
       --accent-soft: #e7f3f2;
+      --warn-bg: #fdf2ec;
+      --warn-border: #e7bda8;
+      --warn-ink: #7a2e12;
       --notice-bg: #f6f3e8;
       --notice-border: #d6c89a;
       --notice-ink: #4a3d14;
@@ -161,6 +254,10 @@ const html = `<!doctype html>
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       background: var(--bg);
@@ -177,6 +274,7 @@ const html = `<!doctype html>
     .wrap {
       max-width: 1020px;
       margin: 0 auto;
+      min-width: 0;
     }
     .eyebrow {
       font-size: 12px;
@@ -196,7 +294,7 @@ const html = `<!doctype html>
       margin: 0;
       color: var(--ink-muted);
       font-size: 15px;
-      max-width: 740px;
+      max-width: 760px;
     }
     .notice-banner {
       margin-top: 16px;
@@ -239,10 +337,11 @@ const html = `<!doctype html>
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 20px;
+      min-width: 0;
     }
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
@@ -257,6 +356,7 @@ const html = `<!doctype html>
     }
     select {
       width: 100%;
+      max-width: 100%;
       padding: 10px 12px;
       font-size: 15px;
       font-family: var(--sans);
@@ -286,7 +386,7 @@ const html = `<!doctype html>
     }
     .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -328,6 +428,7 @@ const html = `<!doctype html>
       color: var(--ink-muted);
       display: grid;
       gap: 6px;
+      min-width: 0;
     }
     .provenance a {
       color: var(--accent);
@@ -341,6 +442,12 @@ const html = `<!doctype html>
       border-radius: 4px;
       color: var(--ink);
       word-break: break-all;
+    }
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     table {
       width: 100%;
@@ -366,9 +473,6 @@ const html = `<!doctype html>
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .table-scroll {
-      overflow-x: auto;
-    }
     .pill {
       display: inline-block;
       font-size: 12px;
@@ -378,11 +482,17 @@ const html = `<!doctype html>
       background: var(--surface-muted);
       color: var(--ink-muted);
       font-weight: 500;
+      white-space: nowrap;
     }
     .pill.ready {
       background: var(--accent-soft);
       border-color: #b7dbd7;
       color: var(--accent);
+    }
+    .pill.blocked {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
     }
     .note-box {
       font-size: 13px;
@@ -404,12 +514,19 @@ const html = `<!doctype html>
     }
     footer a { color: var(--accent); }
     .hidden { display: none; }
+    @media (max-width: 600px) {
+      header { padding: 18px 14px 16px; }
+      main { padding: 16px 14px 36px; }
+      .panel { padding: 14px; }
+      h1 { font-size: 23px; }
+      th, td { padding: 9px 8px; font-size: 13px; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow">45 CFR Part 180 · Austin–Round Rock–San Marcos, TX Sample</div>
+      <div class="eyebrow">45 CFR Part 180 · Austin–Round Rock–San Marcos, TX · <a href="https://loopfunder.com/help-build/hospital-prices" style="color:inherit;text-decoration:underline;">Loopfunder Help Build ↗</a></div>
       <h1>Austin, TX Hospital Price Atlas</h1>
       <p class="subtitle">
         Direct, canonical extractions from hospital-published CMS Machine-Readable Files (MRFs).
@@ -431,7 +548,7 @@ const html = `<!doctype html>
           Side-by-Side (Alphabetical)
         </button>
         <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
-          Austin Coverage &amp; Adapter Queue
+          Austin Coverage &amp; Adapters
         </button>
       </div>
 
@@ -473,7 +590,7 @@ const html = `<!doctype html>
 
         <div class="inline-notice">
           Published by the hospital; not a bill, quote or estimate of what you pay.
-          Hospitals are ordered strictly alphabetically (A–Z). Missing cells indicate the hospital omitted that field from its published CMS file.
+          Hospitals are ordered strictly alphabetically (A–Z). Missing cells indicate the hospital omitted that field or service from its published CMS file.
         </div>
 
         <div class="table-scroll">
@@ -494,11 +611,11 @@ const html = `<!doctype html>
         </div>
       </section>
 
-      <!-- VIEW 3: Austin coverage & needs_adapter -->
+      <!-- VIEW 3: Austin coverage & adapter ledger -->
       <section id="view-coverage" class="panel hidden" role="tabpanel" aria-labelledby="tab-coverage">
         <h2 style="margin-top:0; font-size:18px;">Austin Metro Survey Status</h2>
         <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">
-          Version 1 extracts hospitals whose published files conform to the CMS standard JSON or CSV template and are reachable without browser-only bot challenges. Hospitals that deviate are listed transparently as <code>needs_adapter</code>.
+          Every extracted hospital is verified with 2-network blind SHA-256 agreement. Format or CDN-hosted files use audited modular adapters under <code>adapters/</code>. Anti-bot gated hosts are never bypassed and are listed transparently as <code>blocked_by_antibot_challenge</code> alongside an offline local-file adapter (<code>adapters/hca-local-file.mjs</code>).
         </p>
         <div class="table-scroll">
           <table>
@@ -529,7 +646,7 @@ const html = `<!doctype html>
         <strong>Verification &amp; Known Limitation:</strong> Each hospital file in this atlas requires blind agreement (threshold = 2) across independent networks producing byte-identical SHA-256 outputs. Blind agreement proves two independent runs fetched the same published file and computed identical results, but someone controlling multiple accounts and networks could still manufacture agreement; a trusted weekly CPU audit re-runs the reference extractor as the backstop.
       </div>
       <div>
-        Data licence: <strong>CC0-1.0</strong> · Extractor &amp; checker code: <strong>Apache-2.0</strong> · Federal rule: <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180" target="_blank" rel="noopener noreferrer">45 CFR Part 180</a>
+        Data licence: <strong>CC0-1.0</strong> · Extractor, adapters &amp; checker code: <strong>Apache-2.0</strong> · Federal rule: <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180" target="_blank" rel="noopener noreferrer">45 CFR Part 180</a>
       </div>
     </div>
   </footer>
@@ -582,7 +699,7 @@ const html = `<!doctype html>
         });
       });
 
-      // Default to Brain MRI (70551) — rich illustrative procedure
+      // Default to Brain MRI (70551) — widely published across acute & specialty hospitals
       procSel.value = '70551';
       cmpSel.value = '70551';
 
@@ -616,13 +733,20 @@ const html = `<!doctype html>
           )
           .join('');
 
+        const hostSummary = h.mrf_host
+          ? '<code>' + esc(h.registered_domain) + '</code> → CDN <code>' + esc(h.mrf_host) + '</code> (verified via ' + esc(h.mrf_host_verified_via) + ')'
+          : '<code>' + esc(h.registered_domain) + '</code>';
+
         document.getElementById('single-provenance').innerHTML =
           '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + '</div>' +
           '<div><strong>Official Hospital MRF File:</strong> <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_url) + '</a></div>' +
           (h.source_page_url
             ? '<div><strong>Hospital Transparency Page:</strong> <a href="' + esc(h.source_page_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_page_url) + '</a></div>'
             : '') +
-          '<div><strong>Source File Size &amp; Schema:</strong> ' + esc(fmtBytes(h.source_bytes)) + ' (' + h.source_bytes.toLocaleString('en-US') + ' bytes) · CMS Template v' + esc(h.template_version) + ' · Domain verified: <code>' + esc(h.registered_domain) + '</code></div>' +
+          '<div><strong>Source File Size &amp; Schema:</strong> ' + esc(fmtBytes(h.source_bytes)) + ' (' + h.source_bytes.toLocaleString('en-US') + ' bytes) · CMS Template v' + esc(h.template_version) + ' · Domain verified: ' + hostSummary + '</div>' +
+          (h.adapter
+            ? '<div><strong>Adapter:</strong> <code>adapters/' + esc(h.adapter) + '.mjs</code>' + (h.adapter_notes ? ' — ' + esc(h.adapter_notes) : '') + '</div>'
+            : '') +
           '<div><strong>Source MRF SHA-256:</strong> <span class="hash">' + esc(h.source_sha256) + '</span></div>' +
           '<div><strong>Canonical prices.json SHA-256:</strong> <span class="hash">' + esc(h.canonical_sha256) + '</span> (' + h.canonical_bytes + ' bytes)</div>';
       }
@@ -665,16 +789,26 @@ const html = `<!doctype html>
           ...hospitals.map((h) => ({
             name: h.hospital_name,
             address: h.address,
-            status: 'extracted',
-            domain: h.registered_domain,
-            detail: 'CMS v' + h.template_version + ' · ' + fmtBytes(h.source_bytes) + ' · Verified SHA-256: ' + h.source_sha256.slice(0, 16) + '…'
+            status: h.adapter ? 'extracted (adapter)' : 'extracted',
+            pillClass: 'ready',
+            domain: h.mrf_host ? h.registered_domain + ' → ' + h.mrf_host : h.registered_domain,
+            detail:
+              'CMS v' +
+              h.template_version +
+              ' · ' +
+              fmtBytes(h.source_bytes) +
+              (h.adapter ? ' · adapter: ' + h.adapter : '') +
+              ' · Verified SHA-256: ' +
+              h.source_sha256.slice(0, 16) +
+              '…'
           })),
-          ...DATA.needs_adapter.map((s) => ({
+          ...DATA.non_extracted.map((s) => ({
             name: s.hospital_name,
             address: s.address || '',
-            status: 'needs_adapter',
+            status: s.status,
+            pillClass: s.status === 'blocked_by_antibot_challenge' ? 'blocked' : '',
             domain: s.registered_domain || '',
-            detail: s.needs_adapter_reason || 'Deviates from CMS standard template.'
+            detail: s.status_reason
           }))
         ].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
@@ -683,7 +817,7 @@ const html = `<!doctype html>
             (row) =>
               '<tr>' +
               '<td><strong>' + esc(row.name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(row.address) + '</div></td>' +
-              '<td><span class="pill ' + (row.status === 'extracted' ? 'ready' : '') + '">' + esc(row.status) + '</span></td>' +
+              '<td><span class="pill ' + esc(row.pillClass) + '">' + esc(row.status) + '</span></td>' +
               '<td><code>' + esc(row.domain) + '</code></td>' +
               '<td style="font-size:13px;color:var(--ink-muted);">' + esc(row.detail) + '</td>' +
               '</tr>'
@@ -722,5 +856,5 @@ const html = `<!doctype html>
 
 fs.writeFileSync(path.resolve('index.html'), html, 'utf8');
 console.log(
-  `Built data/all.ndjson (${hospitals.length} records), datapackage.json, and index.html (${Buffer.byteLength(html, 'utf8')} bytes).`
+  `Built data/all.ndjson (${hospitals.length} records), data/index.json, data/hospitals/index.json, ${hospitals.length} thumbs/*.svg, datapackage.json, and index.html (${Buffer.byteLength(html, 'utf8')} bytes).`
 );

@@ -1,0 +1,16 @@
+{
+  "id": "ascension-seton-cedar-park",
+  "hospital_name": "Ascension Seton Cedar Park Hospital",
+  "health_system": "Ascension Seton",
+  "city": "Cedar Park",
+  "state": "TX",
+  "address": "1401 Medical Pkwy, Cedar Park, TX 78613",
+  "type_2_npi": "1376662296",
+  "registered_domain": "healthcare.ascension.org",
+  "cms_hpt_url": "https://healthcare.ascension.org/cms-hpt.txt",
+  "source_page_url": "https://healthcare.ascension.org/price-transparency",
+  "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/203904667_cedar-park-regional-medical-center_standardcharges.csv",
+  "expected_format": "csv-tall-zip",
+  "status": "ready",
+  "blind_agreement_required": 2
+}

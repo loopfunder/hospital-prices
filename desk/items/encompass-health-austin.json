@@ -1,0 +1,23 @@
+{
+  "id": "encompass-health-austin",
+  "hospital_name": "Encompass Health Rehabilitation Hospital of Austin",
+  "health_system": "Encompass Health",
+  "city": "Austin",
+  "state": "TX",
+  "address": "330 W Ben White Blvd, Austin, TX 78704",
+  "type_2_npi": "1548546088",
+  "registered_domain": "www.encompasshealth.com",
+  "mrf_host": "edge.sitecorecloud.io",
+  "mrf_host_verified_via": "cms-hpt.txt",
+  "cms_hpt_url": "https://www.encompasshealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.encompasshealth.com/locations/austin-rehab/financial-information/price-transparency",
+  "mrf_url": "https://edge.sitecorecloud.io/encompasshee178-encompasshed9db-prodb258-07da/media/Project/EncompassHealth/encompasshealth/Files/1-price-transparency/261408389_Encompass-Health-Rehabilitation-Hospital-of-Austin_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "adapter": "encompass-health",
+  "adapter_notes": "Verifies www.encompasshealth.com/cms-hpt.txt declares the exact edge.sitecorecloud.io URL and extracts CDM-typed 5-digit CPT rows; omits acute-care codes absent from inpatient rehab chargemaster as null.",
+  "allow_partial_procedures": true,
+  "specialty_scope": "inpatient_rehabilitation",
+  "min_populated_procedures": 7,
+  "status": "ready",
+  "blind_agreement_required": 2
+}

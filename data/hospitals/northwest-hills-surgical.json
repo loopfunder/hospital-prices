@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "northwest-hills-surgical",
+  "hospital_name": "Northwest Hills Surgical Hospital",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 3020.04,
+      "gross_charge": 8389.00,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 48
+    },
+    "74177": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2374.56,
+      "min_negotiated": 228.53,
+      "payer_rate_count": 48
+    },
+    "76700": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 48
+    },
+    "80053": {
+      "cash_price": 14.72,
+      "gross_charge": 40.89,
+      "max_negotiated": 78.53,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 57
+    },
+    "85025": {
+      "cash_price": 14.07,
+      "gross_charge": 39.09,
+      "max_negotiated": 57.82,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 57
+    },
+    "93005": {
+      "cash_price": 72.00,
+      "gross_charge": 200.00,
+      "max_negotiated": 228.29,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 1542.00,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 12
+    },
+    "99283": {
+      "cash_price": 178.20,
+      "gross_charge": 495.00,
+      "max_negotiated": 1980.00,
+      "min_negotiated": 14.47,
+      "payer_rate_count": 57
+    },
+    "99284": {
+      "cash_price": 921.71,
+      "gross_charge": 2560.29,
+      "max_negotiated": 4152.00,
+      "min_negotiated": 139.96,
+      "payer_rate_count": 57
+    }
+  },
+  "source_bytes": 867942189,
+  "source_sha256": "89b5a1db73850efd460bfc85701b8d9ab8e4e03c6e8826759a727d7ac63f6e27",
+  "source_url": "https://northwesthillssurgical.com/582028767_Northwest_Hills_Surgical_Hospital_standardcharges.csv",
+  "template_version": "3.0.0"
+}

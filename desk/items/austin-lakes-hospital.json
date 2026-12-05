@@ -1,0 +1,12 @@
+{
+  "id": "austin-lakes-hospital",
+  "hospital_name": "Austin Lakes Hospital",
+  "health_system": "Universal Health Services (UHS)",
+  "city": "Austin",
+  "state": "TX",
+  "address": "1025 E 32nd St, Austin, TX 78705",
+  "registered_domain": "austinlakeshospital.com",
+  "source_page_url": "https://www.austinlakeshospital.com/",
+  "status": "permanently_closed",
+  "status_reason": "Permanently closed effective August 5, 2022 per official closure notice on austinlakeshospital.com (IOP/PHP programs transitioned to Austin Oaks Hospital). No active CMS MRF exists."
+}

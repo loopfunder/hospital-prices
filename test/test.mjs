@@ -5,9 +5,12 @@ import { Readable } from 'node:stream';
 import test from 'node:test';
 import zlib from 'node:zlib';
 
-import { extractFromFile, extractFromStream } from '../tools/extract.mjs';
+import { extractFromFile, extractFromStream, extractFromUrl } from '../tools/extract.mjs';
 import { ALLOWED_LICENCES, validateAtlasItem } from '../tools/desk-check/atlas-item.mjs';
 import { PROCEDURE_CODES } from '../tools/procedures.mjs';
+import { parseBswTransparencyLinks, verifySourceUrl as verifyBswUrl } from '../adapters/bsw-health.mjs';
+import { parseCmsHptTxt, verifySourceUrl as verifyEncompassUrl } from '../adapters/encompass-health.mjs';
+import { extractHcaLocalFile, sanitizeSourceUrl } from '../adapters/hca-local-file.mjs';
 
 const FIXTURES = path.resolve('test/fixtures');
 
@@ -115,7 +118,7 @@ test('extracts ZIP-wrapped CSV with UTF-8 BOM and hashes raw ZIP bytes', async (
   assert.equal(validateAtlasItem(res.canonical, FAKE_SLOT).ok, true);
 });
 
-test('rejects non-standard CSV with leading Excel row-number column (needs adapter)', async () => {
+test('rejects non-standard CSV with leading Excel row-number column without adapter', async () => {
   await assert.rejects(
     () =>
       extractFromFile(path.join(FIXTURES, 'nonstandard-row-numbers.csv'), {
@@ -125,6 +128,173 @@ test('rejects non-standard CSV with leading Excel row-number column (needs adapt
       }),
     /Non-standard CMS CSV/
   );
+});
+
+test('westlake-medical-center adapter strips row numbers & trailing WESTLAKE column and passes specialty checker', async () => {
+  const westlakeSlot = {
+    id: 'westlake-medical-center',
+    hospital_name: 'The Hospital at Westlake Medical Center',
+    registered_domain: 'www.westlakemedical.com',
+    allow_partial_procedures: true,
+    specialty_scope: 'surgical_and_emergency_no_obstetrics',
+    min_populated_procedures: 9
+  };
+
+  const fixturePath = path.join(FIXTURES, 'westlake-nonstandard.csv');
+  const rawLen = fs.statSync(fixturePath).size;
+  const res = await extractFromFile(fixturePath, {
+    hospitalId: westlakeSlot.id,
+    hospitalName: westlakeSlot.hospital_name,
+    sourceUrl: 'https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv',
+    adapter: 'westlake-medical-center'
+  });
+
+  assert.equal(res.stats.adapter, 'westlake-medical-center');
+  assert.equal(res.record.source_bytes, rawLen, 'must hash untouched raw CSV bytes');
+  assert.equal(res.record.template_version, '2.0.0');
+  assert.equal(res.record.procedures['59409'].gross_charge, null, 'omitted OB code must remain null');
+  assert.equal(res.record.procedures['70551'].gross_charge, 2197);
+  assert.equal(res.record.procedures['70551'].payer_rate_count, 2);
+
+  const check = validateAtlasItem(res.canonical, westlakeSlot);
+  assert.equal(check.ok, true, check.errors.join('; '));
+
+  // Acute-care slot without allow_partial_procedures must still reject omitted 59409
+  const acuteSlot = {
+    id: westlakeSlot.id,
+    hospital_name: westlakeSlot.hospital_name,
+    registered_domain: westlakeSlot.registered_domain
+  };
+  assert.equal(validateAtlasItem(res.canonical, acuteSlot).ok, false);
+});
+
+test('encompass-health adapter verifies cms-hpt.txt CDN provenance and extracts CDM-typed rehab CPTs', async () => {
+  const encompassSlot = {
+    id: 'encompass-health-austin',
+    hospital_name: 'Encompass Health Rehabilitation Hospital of Austin',
+    registered_domain: 'www.encompasshealth.com',
+    mrf_host: 'edge.sitecorecloud.io',
+    mrf_host_verified_via: 'cms-hpt.txt',
+    cms_hpt_url: 'https://www.encompasshealth.com/cms-hpt.txt',
+    mrf_url: 'https://edge.sitecorecloud.io/encompass/261408389_Encompass-Austin_standardcharges.csv',
+    allow_partial_procedures: true,
+    specialty_scope: 'inpatient_rehabilitation',
+    min_populated_procedures: 7
+  };
+
+  const sampleHpt = [
+    'location-name: Encompass Health Rehabilitation Hospital of Austin',
+    'source-page-url: https://www.encompasshealth.com/locations/austin-rehab/financial-information/price-transparency',
+    `mrf-url: ${encompassSlot.mrf_url}`,
+    'contact-name: Ryan Wilson'
+  ].join('\n');
+
+  const blocks = parseCmsHptTxt(sampleHpt);
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0]['mrf-url'], encompassSlot.mrf_url);
+
+  const mockFetchOk = async () => ({ ok: true, status: 200, text: async () => sampleHpt });
+  const verified = await verifyEncompassUrl(encompassSlot, { fetchImpl: mockFetchOk });
+  assert.equal(verified.mrfUrl, encompassSlot.mrf_url);
+
+  // Reject if cms-hpt.txt does not list the claimed CDN URL
+  const mockFetchMismatch = async () => ({
+    ok: true,
+    status: 200,
+    text: async () => 'location-name: Other\nmrf-url: https://edge.sitecorecloud.io/other.csv\n'
+  });
+  await assert.rejects(() => verifyEncompassUrl(encompassSlot, { fetchImpl: mockFetchMismatch }), /CDN provenance check failed/);
+
+  const res = await extractFromFile(path.join(FIXTURES, 'encompass-rehab-cdm.csv'), {
+    hospitalId: encompassSlot.id,
+    hospitalName: encompassSlot.hospital_name,
+    sourceUrl: encompassSlot.mrf_url,
+    adapter: 'encompass-health'
+  });
+
+  assert.equal(res.stats.adapter, 'encompass-health');
+  assert.equal(res.record.procedures['70551'].gross_charge, 1959);
+  assert.equal(res.record.procedures['70551'].payer_rate_count, 2);
+  assert.equal(res.record.procedures['59409'].gross_charge, null);
+  assert.equal(res.record.procedures['93005'].gross_charge, null);
+  assert.equal(res.record.procedures['99284'].gross_charge, null);
+
+  const check = validateAtlasItem(res.canonical, encompassSlot);
+  assert.equal(check.ok, true, check.errors.join('; '));
+
+  // Unverified third-party CDN host must still be rejected by checker
+  const evilCanonical = res.canonical.replace('edge.sitecorecloud.io', 'evil.cdn.example');
+  assert.equal(validateAtlasItem(evilCanonical, encompassSlot).ok, false);
+});
+
+test('bsw-health adapter discovers and verifies Azure CDN MRF links from official SSR page', async () => {
+  const mrfUrl =
+    'https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--austin_standardcharges.csv';
+  const bswSlot = {
+    id: 'bsw-medical-center-austin',
+    hospital_name: 'Baylor Scott & White Medical Center - Austin',
+    registered_domain: 'www.bswhealth.com',
+    mrf_host: 'wadcdn.azureedge.net',
+    mrf_host_verified_via: 'official_transparency_page',
+    source_page_url: 'https://www.bswhealth.com/patient-tools/registration-and-billing/estimate-your-cost-of-care',
+    mrf_url: mrfUrl
+  };
+
+  const sampleHtml = `<html><body><a href="${mrfUrl}">Download CSV</a></body></html>`;
+  assert.deepEqual(parseBswTransparencyLinks(sampleHtml), [mrfUrl]);
+
+  const verified = await verifyBswUrl(bswSlot, {
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => sampleHtml })
+  });
+  assert.equal(verified.mrfUrl, mrfUrl);
+
+  await assert.rejects(
+    () =>
+      verifyBswUrl(bswSlot, {
+        fetchImpl: async () => ({ ok: true, status: 200, text: async () => '<html><body>No links</body></html>' })
+      }),
+    /BSW transparency page provenance check failed/
+  );
+});
+
+test('hca-local-file adapter refuses remote fetches, strips SAS tokens, and extracts user-downloaded HCA JSON cleanly', async () => {
+  const hcaSlot = {
+    id: 'st-davids-medical-center',
+    hospital_name: "St. David's Medical Center",
+    registered_domain: 'www.stdavids.com',
+    source_page_url: 'https://www.stdavids.com/patients-and-visitors/patient-financial-resources/pricing-estimates-and-information'
+  };
+
+  // Must refuse automated network fetching
+  await assert.rejects(
+    () =>
+      extractFromUrl('https://www.stdavids.com/cms-hpt.txt', {
+        hospitalId: hcaSlot.id,
+        hospitalName: hcaSlot.hospital_name,
+        adapter: 'hca-local-file'
+      }),
+    /local-file-only/
+  );
+
+  // Must strip ephemeral SAS query tokens
+  assert.equal(
+    sanitizeSourceUrl('https://www.stdavids.com/mrf/stdavids_standardcharges.json?sv=2024-01-01&sig=SECRET'),
+    'https://www.stdavids.com/mrf/stdavids_standardcharges.json'
+  );
+
+  const res = await extractHcaLocalFile({
+    localFile: path.join(FIXTURES, 'hca-local-v3.json'),
+    slot: hcaSlot,
+    sourceUrl: 'https://www.stdavids.com/mrf/stdavids_standardcharges.json?sv=2024-01-01&sig=SECRET'
+  });
+
+  assert.equal(res.record.source_url, 'https://www.stdavids.com/mrf/stdavids_standardcharges.json');
+  // Facility row ($4800) must win over professional row ($450)
+  assert.equal(res.record.procedures['70551'].gross_charge, 4800);
+  assert.equal(res.record.procedures['70551'].payer_rate_count, 2);
+
+  const check = validateAtlasItem(res.canonical, hcaSlot);
+  assert.equal(check.ok, true, check.errors.join('; '));
 });
 
 test('sandbox checker enforces CC0-1.0, attested_original, domain match, code list, sanity, and canonical bytes', async () => {

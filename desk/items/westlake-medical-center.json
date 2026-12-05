@@ -9,6 +9,12 @@
   "cms_hpt_url": "https://www.westlakemedical.com/cms-hpt.txt",
   "source_page_url": "https://www.westlakemedical.com/pricing-transparency-2/",
   "mrf_url": "https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv",
-  "status": "needs_adapter",
-  "needs_adapter_reason": "Published CSV violates the CMS v2.0/v3.0 template by prepending an extra Excel row-number column (1, 2, 3...) before column A (hospital_name/description), using ALL-CAPS headers, and appending a trailing WESTLAKE column."
+  "expected_format": "csv-tall",
+  "adapter": "westlake-medical-center",
+  "adapter_notes": "Strips prepended Excel row-number column (col A) and trailing WESTLAKE marker column from CMS v2.0.0 CSV while hashing untouched raw source bytes.",
+  "allow_partial_procedures": true,
+  "specialty_scope": "surgical_and_emergency_no_obstetrics",
+  "min_populated_procedures": 9,
+  "status": "ready",
+  "blind_agreement_required": 2
 }

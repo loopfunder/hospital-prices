@@ -3,7 +3,7 @@
   "name": "austin-tx-hospital-prices",
   "title": "Austin, TX Hospital Price Atlas",
   "description": "Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) in the Austin-Round Rock-San Marcos, TX metro area. Published by each hospital; not a bill, quote or estimate of what you pay.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "licenses": [
     {
       "name": "CC0-1.0",
@@ -13,10 +13,34 @@
   ],
   "sources": [
     {
+      "title": "Ascension Seton Cedar Park Hospital",
+      "path": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/203904667_cedar-park-regional-medical-center_standardcharges.csv",
+      "hash": "sha256:f8f754a6c3eeea15efc7722a9eef8ac9297b53eaa6780e17a86d7ca0a31bb9d5",
+      "bytes": 28257546
+    },
+    {
       "title": "Ascension Seton Medical Center Austin",
       "path": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
       "hash": "sha256:e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
       "bytes": 257412838
+    },
+    {
+      "title": "Baylor Scott & White Medical Center - Austin",
+      "path": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--austin_standardcharges.csv",
+      "hash": "sha256:d2a246381766847a161bbe893f25b0ab2ea0c8c320c04f54553de0de0f8adac3",
+      "bytes": 401652084
+    },
+    {
+      "title": "Baylor Scott & White Medical Center - Lakeway",
+      "path": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/203749695_baylor-scott--white-medical-center--lakeway_standardcharges.csv",
+      "hash": "sha256:f3ff971f13b9fa1394df2ea15d2df8de39c87bf05ad324f0a147019bd6dbe157",
+      "bytes": 536063183
+    },
+    {
+      "title": "Baylor Scott & White Medical Center - Round Rock",
+      "path": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/203749695_baylor-scott--white-medical-center--round-rock_standardcharges.csv",
+      "hash": "sha256:73c0572408bf0ab3e42e3afb791759f201cd1e0e2a755468449a52f15422c09e",
+      "bytes": 603680573
     },
     {
       "title": "CHRISTUS Santa Rosa Hospital - San Marcos",
@@ -25,10 +49,34 @@
       "bytes": 171344773
     },
     {
+      "title": "Dell Seton Medical Center at The University of Texas",
+      "path": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1093810327_ascension-seton_standardcharges.csv",
+      "hash": "sha256:eb66cf17ab118e084adbce5b24fec842cdd4e09fd7dca08af6cdcb8411c38a23",
+      "bytes": 227780628
+    },
+    {
+      "title": "Encompass Health Rehabilitation Hospital of Austin",
+      "path": "https://edge.sitecorecloud.io/encompasshee178-encompasshed9db-prodb258-07da/media/Project/EncompassHealth/encompasshealth/Files/1-price-transparency/261408389_Encompass-Health-Rehabilitation-Hospital-of-Austin_standardcharges.csv",
+      "hash": "sha256:7f0f61a764dddb672795131d09f9db9d3d36e9d1945c6a21b0075c954f65be23",
+      "bytes": 8273688
+    },
+    {
+      "title": "Northwest Hills Surgical Hospital",
+      "path": "https://northwesthillssurgical.com/582028767_Northwest_Hills_Surgical_Hospital_standardcharges.csv",
+      "hash": "sha256:89b5a1db73850efd460bfc85701b8d9ab8e4e03c6e8826759a727d7ac63f6e27",
+      "bytes": 867942189
+    },
+    {
       "title": "Texas Children's Hospital North Austin Campus",
       "path": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
       "hash": "sha256:711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801",
       "bytes": 40814659
+    },
+    {
+      "title": "The Hospital at Westlake Medical Center",
+      "path": "https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv",
+      "hash": "sha256:2c745415cf3bf45576a896fd3cf4dd5c7454e0f8c116eb447d5de29fa5dfced9",
+      "bytes": 80035738
     }
   ],
   "resources": [
@@ -38,9 +86,69 @@
       "format": "ndjson",
       "mediatype": "application/x-ndjson",
       "encoding": "utf-8",
-      "bytes": 4978,
-      "hash": "sha256:5e88050bf88251016156f929c24152e076abe07d4d347361c734868d5a0d95a7",
+      "bytes": 18246,
+      "hash": "sha256:43c75b5dfa011fc6bff899b2ac4c5113ac33604ff8f3de6fa361784b9855580f",
       "description": "Combined newline-delimited JSON containing one canonical hospital record per line."
+    },
+    {
+      "name": "ascension-seton-cedar-park",
+      "title": "Ascension Seton Cedar Park Hospital",
+      "path": "data/hospitals/ascension-seton-cedar-park.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2249,
+      "hash": "sha256:1a5282b1d194c9257a0e1603f72ff63af9ca240ca7a2614a7b469947337c307d",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
     },
     {
       "name": "ascension-seton-austin",
@@ -51,6 +159,186 @@
       "encoding": "utf-8",
       "bytes": 2243,
       "hash": "sha256:3dda4ef9c01b98981db1d91c19553ce9b539b269e8ff5ed135097a4d50fd8e6e",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "bsw-medical-center-austin",
+      "title": "Baylor Scott & White Medical Center - Austin",
+      "path": "data/hospitals/bsw-medical-center-austin.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2244,
+      "hash": "sha256:ad19c72822e3be49345203881fe5ef4ceccd0d5a95db1e11b77dc90ee8a1eb21",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "bsw-medical-center-lakeway",
+      "title": "Baylor Scott & White Medical Center - Lakeway",
+      "path": "data/hospitals/bsw-medical-center-lakeway.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2248,
+      "hash": "sha256:278f6d223b6ab7fc007dbf140a834dfeb701d77ae69a48c155509c5b02a03f4a",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "bsw-medical-center-round-rock",
+      "title": "Baylor Scott & White Medical Center - Round Rock",
+      "path": "data/hospitals/bsw-medical-center-round-rock.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2257,
+      "hash": "sha256:193f38d2a4a6c1aab6d11c31358532955ee90f670ba712236ed324df8f66169a",
       "schema": {
         "fields": [
           {
@@ -163,6 +451,186 @@
       }
     },
     {
+      "name": "dell-seton-ut",
+      "title": "Dell Seton Medical Center at The University of Texas",
+      "path": "data/hospitals/dell-seton-ut.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2241,
+      "hash": "sha256:c2ff00a228d9592b3fc13e3221924bf02806e1d51d9f6adbc9519c6810c8363c",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "encompass-health-austin",
+      "title": "Encompass Health Rehabilitation Hospital of Austin",
+      "path": "data/hospitals/encompass-health-austin.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2288,
+      "hash": "sha256:f83b9859e81309c805778b73a48d841e07742844547b628f80e3ba6624c715f3",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "northwest-hills-surgical",
+      "title": "Northwest Hills Surgical Hospital",
+      "path": "data/hospitals/northwest-hills-surgical.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2152,
+      "hash": "sha256:71da4a847fd62a913e8aa9451f070842978ef61a52c44eb3f7668fa7dfb48c81",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
       "name": "texas-childrens-north-austin",
       "title": "Texas Children's Hospital North Austin Campus",
       "path": "data/hospitals/texas-childrens-north-austin.json",
@@ -171,6 +639,66 @@
       "encoding": "utf-8",
       "bytes": 2250,
       "hash": "sha256:9614281e568b80a4fa9261d962cdd7de15d500591af1dd3f77ad71d0180738ce",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "westlake-medical-center",
+      "title": "The Hospital at Westlake Medical Center",
+      "path": "data/hospitals/westlake-medical-center.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2176,
+      "hash": "sha256:0cc62d35850c52731de18f635d3ad47e471a758f4f4727cd432e9be7f57c2d28",
       "schema": {
         "fields": [
           {

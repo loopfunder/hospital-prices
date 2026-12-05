@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "encompass-health-austin",
+  "hospital_name": "Encompass Health Rehabilitation Hospital of Austin",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    },
+    "70551": {
+      "cash_price": 1469.25,
+      "gross_charge": 1959.00,
+      "max_negotiated": 1469.25,
+      "min_negotiated": 1371.30,
+      "payer_rate_count": 2
+    },
+    "74177": {
+      "cash_price": 1032.00,
+      "gross_charge": 1376.00,
+      "max_negotiated": 1032.00,
+      "min_negotiated": 963.20,
+      "payer_rate_count": 2
+    },
+    "76700": {
+      "cash_price": 189.00,
+      "gross_charge": 252.00,
+      "max_negotiated": 189.00,
+      "min_negotiated": 176.40,
+      "payer_rate_count": 2
+    },
+    "80053": {
+      "cash_price": 32.25,
+      "gross_charge": 43.00,
+      "max_negotiated": 32.25,
+      "min_negotiated": 30.10,
+      "payer_rate_count": 2
+    },
+    "85025": {
+      "cash_price": 25.50,
+      "gross_charge": 34.00,
+      "max_negotiated": 25.50,
+      "min_negotiated": 23.80,
+      "payer_rate_count": 2
+    },
+    "93005": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    },
+    "93306": {
+      "cash_price": 309.00,
+      "gross_charge": 412.00,
+      "max_negotiated": 309.00,
+      "min_negotiated": 288.40,
+      "payer_rate_count": 2
+    },
+    "99283": {
+      "cash_price": 2739.75,
+      "gross_charge": 3653.00,
+      "max_negotiated": 2739.75,
+      "min_negotiated": 2557.10,
+      "payer_rate_count": 2
+    },
+    "99284": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    }
+  },
+  "source_bytes": 8273688,
+  "source_sha256": "7f0f61a764dddb672795131d09f9db9d3d36e9d1945c6a21b0075c954f65be23",
+  "source_url": "https://edge.sitecorecloud.io/encompasshee178-encompasshed9db-prodb258-07da/media/Project/EncompassHealth/encompasshealth/Files/1-price-transparency/261408389_Encompass-Health-Rehabilitation-Hospital-of-Austin_standardcharges.csv",
+  "template_version": "3.0.0"
+}

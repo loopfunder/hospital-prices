@@ -1,0 +1,16 @@
+{
+  "id": "northwest-hills-surgical",
+  "hospital_name": "Northwest Hills Surgical Hospital",
+  "health_system": "Northwest Hills Surgical Hospital / SCA Health",
+  "city": "Austin",
+  "state": "TX",
+  "address": "6818 Austin Center Blvd, Suite 100, Austin, TX 78731",
+  "type_2_npi": "1245292630",
+  "registered_domain": "northwesthillssurgical.com",
+  "cms_hpt_url": "https://northwesthillssurgical.com/cms-hpt.txt",
+  "source_page_url": "https://northwesthillssurgical.com/pricing/index.php",
+  "mrf_url": "https://northwesthillssurgical.com/582028767_Northwest_Hills_Surgical_Hospital_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "blind_agreement_required": 2
+}

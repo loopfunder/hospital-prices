@@ -5,8 +5,16 @@
   "city": "Austin",
   "state": "TX",
   "address": "5245 W US Hwy 290, Austin, TX 78735",
+  "type_2_npi": "1902366305",
   "registered_domain": "www.bswhealth.com",
+  "mrf_host": "wadcdn.azureedge.net",
+  "mrf_host_verified_via": "official_transparency_page",
   "cms_hpt_url": "https://www.bswhealth.com/cms-hpt.txt",
-  "status": "needs_adapter",
-  "needs_adapter_reason": "/cms-hpt.txt rewrites via Next.js (/en/txt-file?name=cms-hpt) to an HTML document containing no plain-text CMS location-name or mrf-url entries."
+  "source_page_url": "https://www.bswhealth.com/patient-tools/registration-and-billing/estimate-your-cost-of-care",
+  "mrf_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--austin_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "adapter": "bsw-health",
+  "adapter_notes": "BSW /cms-hpt.txt rewrites to an HTML shell; adapter verifies the wadcdn.azureedge.net MRF URL directly from BSW's official SSR pricing transparency page on www.bswhealth.com.",
+  "status": "ready",
+  "blind_agreement_required": 2
 }

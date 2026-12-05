@@ -7,6 +7,8 @@
   "address": "919 E 32nd St, Austin, TX 78705",
   "registered_domain": "www.stdavids.com",
   "cms_hpt_url": "https://www.stdavids.com/cms-hpt.txt",
-  "status": "needs_adapter",
-  "needs_adapter_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks non-browser automated fetch of /cms-hpt.txt on both www.stdavids.com and www.hcahealthcare.com."
+  "source_page_url": "https://www.stdavids.com/patients-and-visitors/patient-financial-resources/pricing-estimates-and-information",
+  "adapter": "hca-local-file",
+  "status": "blocked_by_antibot_challenge",
+  "status_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks automated fetch on www.stdavids.com and www.hcahealthcare.com, and HCA Azure Blob MRF URLs require short-lived SAS tokens. Never bypassed; use adapters/hca-local-file.mjs with a user-downloaded official MRF."
 }

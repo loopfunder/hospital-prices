@@ -1,0 +1,20 @@
+{
+  "id": "bsw-medical-center-round-rock",
+  "hospital_name": "Baylor Scott & White Medical Center - Round Rock",
+  "health_system": "Baylor Scott & White Health",
+  "city": "Round Rock",
+  "state": "TX",
+  "address": "300 University Blvd, Round Rock, TX 78665",
+  "type_2_npi": "1265568638",
+  "registered_domain": "www.bswhealth.com",
+  "mrf_host": "wadcdn.azureedge.net",
+  "mrf_host_verified_via": "official_transparency_page",
+  "cms_hpt_url": "https://www.bswhealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.bswhealth.com/patient-tools/registration-and-billing/estimate-your-cost-of-care",
+  "mrf_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/203749695_baylor-scott--white-medical-center--round-rock_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "adapter": "bsw-health",
+  "adapter_notes": "BSW /cms-hpt.txt rewrites to an HTML shell; adapter verifies the wadcdn.azureedge.net MRF URL directly from BSW's official SSR pricing transparency page on www.bswhealth.com.",
+  "status": "ready",
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,14 @@
+{
+  "id": "heart-hospital-of-austin",
+  "hospital_name": "Heart Hospital of Austin",
+  "health_system": "St. David's HealthCare / HCA Healthcare",
+  "city": "Austin",
+  "state": "TX",
+  "address": "3801 N Lamar Blvd, Austin, TX 78756",
+  "registered_domain": "www.stdavids.com",
+  "cms_hpt_url": "https://www.stdavids.com/cms-hpt.txt",
+  "source_page_url": "https://www.stdavids.com/patients-and-visitors/patient-financial-resources/pricing-estimates-and-information",
+  "adapter": "hca-local-file",
+  "status": "blocked_by_antibot_challenge",
+  "status_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks automated fetch on www.stdavids.com and www.hcahealthcare.com, and HCA Azure Blob MRF URLs require short-lived SAS tokens. Never bypassed; use adapters/hca-local-file.mjs with a user-downloaded official MRF."
+}

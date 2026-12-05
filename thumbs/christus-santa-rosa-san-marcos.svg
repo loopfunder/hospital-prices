@@ -2,9 +2,9 @@
   <rect width="480" height="360" fill="#faf9f6"/>
   <rect width="480" height="84" fill="#0f2b38"/>
   <text x="24" y="34" fill="#8ed6ce" font-family="system-ui,sans-serif" font-size="13" font-weight="700">CMS v3.0.0 · 2-NETWORK SHA-256 VERIFIED</text>
-  <text x="24" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-size="19" font-weight="700">CHRISTUS Santa Rosa Hospital - San Mar</text>
+  <text x="24" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700">CHRISTUS Santa Rosa Hospital - San…</text>
   <rect x="24" y="106" width="432" height="176" rx="10" fill="#ffffff" stroke="#dfddd6" stroke-width="2"/>
-  <text x="42" y="142" fill="#16181d" font-family="system-ui,sans-serif" font-size="18" font-weight="700">10 Common Facility CPT Codes</text>
+  <text x="42" y="142" fill="#16181d" font-family="system-ui,sans-serif" font-size="15" font-weight="700">10 of 10 Common Facility CPT Codes</text>
   <text x="42" y="176" fill="#525866" font-family="monospace" font-size="14">59409 · 70551 · 74177 · 76700 · 80053</text>
   <text x="42" y="200" fill="#525866" font-family="monospace" font-size="14">85025 · 93005 · 93306 · 99283 · 99284</text>
   <text x="42" y="248" fill="#0f6b64" font-family="monospace" font-size="13">SHA-256: 50243b197b5f3a9b…</text>

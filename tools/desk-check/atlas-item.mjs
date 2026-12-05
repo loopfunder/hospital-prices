@@ -50,6 +50,40 @@ function isValidCurrencyOrNull(val) {
   return Math.abs(Math.round(val * 100) - val * 100) < 1e-6;
 }
 
+function getAllowedSourceHosts(slot) {
+  const hosts = new Set();
+  if (!slot) return hosts;
+  if (slot.registered_domain) {
+    hosts.add(slot.registered_domain.toLowerCase());
+  }
+  // Allow an explicitly declared CDN host ONLY when the slot records a provenance
+  // pointer (cms-hpt.txt or official transparency page) hosted over HTTPS on the
+  // hospital's own registered_domain.
+  if (slot.mrf_host && slot.registered_domain) {
+    const via = slot.mrf_host_verified_via;
+    const proofUrlStr =
+      via === 'cms-hpt.txt'
+        ? slot.cms_hpt_url
+        : via === 'official_transparency_page'
+          ? slot.source_page_url
+          : null;
+    if (proofUrlStr) {
+      try {
+        const proofUrl = new URL(proofUrlStr);
+        if (
+          proofUrl.protocol === 'https:' &&
+          proofUrl.hostname.toLowerCase() === slot.registered_domain.toLowerCase()
+        ) {
+          hosts.add(slot.mrf_host.toLowerCase());
+        }
+      } catch {
+        // Invalid proof URL -> do not allow CDN host
+      }
+    }
+  }
+  return hosts;
+}
+
 export function validateAtlasItem(rawInput, slot) {
   const errors = [];
   const buf = Buffer.isBuffer(rawInput) ? rawInput : Buffer.from(String(rawInput), 'utf8');
@@ -131,9 +165,10 @@ export function validateAtlasItem(rawInput, slot) {
       if (u.protocol !== 'https:') {
         errors.push(`source_url must use https:, got "${u.protocol}"`);
       }
-      if (slot && slot.registered_domain && u.hostname.toLowerCase() !== slot.registered_domain.toLowerCase()) {
+      const allowedHosts = getAllowedSourceHosts(slot);
+      if (allowedHosts.size > 0 && !allowedHosts.has(u.hostname.toLowerCase())) {
         errors.push(
-          `source_url host "${u.hostname}" does not equal slot registered_domain "${slot.registered_domain}"`
+          `source_url host "${u.hostname}" is not in allowed hosts [${[...allowedHosts].join(', ')}] for slot "${slot.id}"`
         );
       }
     }
@@ -150,6 +185,9 @@ export function validateAtlasItem(rawInput, slot) {
         `procedures code list mismatch: got [${actualCodes.join(', ')}], expected [${expectedCodes.join(', ')}]`
       );
     }
+
+    let populatedProcedures = 0;
+    const allowPartial = Boolean(slot?.allow_partial_procedures && slot?.specialty_scope);
 
     for (const code of expectedCodes) {
       const p = parsed.procedures[code];
@@ -179,14 +217,25 @@ export function validateAtlasItem(rawInput, slot) {
       if (p.payer_rate_count > 0 && (p.min_negotiated === null || p.max_negotiated === null)) {
         errors.push(`procedures[${code}] has payer_rate_count=${p.payer_rate_count} but missing min/max negotiated`);
       }
-      if (
+      const allNull =
         p.gross_charge === null &&
         p.cash_price === null &&
         p.min_negotiated === null &&
-        p.max_negotiated === null
-      ) {
-        errors.push(`procedures[${code}] has no published price fields at all`);
+        p.max_negotiated === null;
+      if (allNull) {
+        if (!allowPartial) {
+          errors.push(`procedures[${code}] has no published price fields at all`);
+        }
+      } else {
+        populatedProcedures++;
       }
+    }
+
+    const minPopulated = allowPartial ? Number(slot.min_populated_procedures || 1) : expectedCodes.length;
+    if (allowPartial && populatedProcedures < minPopulated) {
+      errors.push(
+        `specialty slot "${slot.id}" populated only ${populatedProcedures} procedures, expected at least ${minPopulated}`
+      );
     }
   }
 
@@ -206,7 +255,10 @@ function main() {
   if (argv.includes('--all')) {
     const itemsDir = path.resolve('desk/items');
     const dataDir = path.resolve('data/hospitals');
-    const files = fs.readdirSync(dataDir).filter((f) => f.endsWith('.json')).sort();
+    const files = fs
+      .readdirSync(dataDir)
+      .filter((f) => f.endsWith('.json') && f !== 'index.json')
+      .sort();
     let failed = 0;
     for (const f of files) {
       const id = f.replace(/\.json$/, '');

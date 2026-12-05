@@ -1,0 +1,11 @@
+hospital_name,last_updated_on,version,location_name,hospital_address
+Encompass Health Rehabilitation Hospital of Austin,2026-01-01,3.0.0,Encompass Health Rehabilitation Hospital of Austin,"330 West Ben White Blvd, Austin, TX 78704"
+description,code|1,code|1|type,modifiers,setting,standard_charge|gross,standard_charge|discounted_cash,payer_name,plan_name,standard_charge|negotiated_dollar,standard_charge|min,standard_charge|max
+MRI BRAIN W/O CONTRAST,70551,CDM,,inpatient,1959,1469.25,CAREWORKS WORK COMP,CRWW,1469.25,1371.3,1469.25
+MRI BRAIN W/O CONTRAST,70551,CDM,,inpatient,1959,1469.25,MULTIPLAN WC,MULW,1371.3,1371.3,1469.25
+CT ABDOMEN/PELVIS W/ CONTRAST,74177,CDM,,inpatient,1376,1032,CAREWORKS WORK COMP,CRWW,1032,963.2,1032
+US ABDOMEN COMPLETE,76700,CDM,,inpatient,252,189,CAREWORKS WORK COMP,CRWW,189,176.4,189
+COMPREHENSIVE METABOLIC PANEL,80053,CDM,,inpatient,43,32.25,CAREWORKS WORK COMP,CRWW,32.25,30.1,32.25
+COMPLETE CBC W/AUTO DIFF WBC,85025,CDM,,inpatient,34,25.5,CAREWORKS WORK COMP,CRWW,25.5,23.8,25.5
+ECHO 2D M-MODE W/ DOPPLER,93306,CDM,,inpatient,412,309,CAREWORKS WORK COMP,CRWW,309,288.4,309
+EMERGENCY ROOM-MODERATE,99283,CDM,,inpatient,3653,2739.75,CAREWORKS WORK COMP,CRWW,2739.75,2557.1,2739.75

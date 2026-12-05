@@ -17,6 +17,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
+import { getAdapter } from '../adapters/index.mjs';
 import { PROCEDURE_CODES, PROCEDURE_CODE_SET } from './procedures.mjs';
 import { round2, serializeCanonicalPrices } from './canonical.mjs';
 
@@ -196,7 +197,13 @@ function hasOddQuotes(str) {
   return (count & 1) === 1;
 }
 
-function createCsvProcessor(acc) {
+function createCsvProcessor(acc, options = {}) {
+  const transformCsvCols = typeof options.transformCsvCols === 'function' ? options.transformCsvCols : null;
+  const acceptedCodeTypes = new Set(
+    (options.acceptedCodeTypes || ['CPT', 'HCPCS']).map((t) => String(t).trim().toUpperCase())
+  );
+  const preferFacilityBillingClass = Boolean(options.preferFacilityBillingClass);
+
   let recordNum = 0;
   let pendingRecord = '';
   let pendingQuoteOdd = false;
@@ -210,6 +217,7 @@ function createCsvProcessor(acc) {
   let colMap = null;
   let codeCols = [];
   let widePayerCols = []; // [{ idx, payerName, planName }]
+  let idxBillingClass = -1;
   let idxSetting = -1;
   let idxModifiers = -1;
   let idxGross = -1;
@@ -221,10 +229,15 @@ function createCsvProcessor(acc) {
   let idxNegDollar = -1;
   let firstChunk = true;
 
+  function parseRow(record, recNum) {
+    const parsed = parseCsvLine(record);
+    return transformCsvCols ? transformCsvCols(parsed, recNum) : parsed;
+  }
+
   function processRecord(record) {
     recordNum++;
     if (recordNum === 1) {
-      const cols = parseCsvLine(record).map((c) => c.trim().toLowerCase());
+      const cols = parseRow(record, recordNum).map((c) => c.trim().toLowerCase());
       if (cols[0] !== 'hospital_name') {
         throw new Error(
           `Non-standard CMS CSV: row 1 col 0 is "${cols[0]}", expected "hospital_name" (hospital needs adapter)`
@@ -234,7 +247,7 @@ function createCsvProcessor(acc) {
       return;
     }
     if (recordNum === 2) {
-      metaValues = parseCsvLine(record).map((c) => c.trim());
+      metaValues = parseRow(record, recordNum).map((c) => c.trim());
       const hnIdx = metaHeaders.indexOf('hospital_name');
       const verIdx = metaHeaders.indexOf('version');
       hospitalName = hnIdx >= 0 ? metaValues[hnIdx] || null : null;
@@ -242,7 +255,7 @@ function createCsvProcessor(acc) {
       return;
     }
     if (recordNum === 3) {
-      const cols = parseCsvLine(record).map((c) => c.trim());
+      const cols = parseRow(record, recordNum).map((c) => c.trim());
       const lower = cols.map((c) => c.toLowerCase());
       if (lower[0] !== 'description') {
         throw new Error(
@@ -262,6 +275,7 @@ function createCsvProcessor(acc) {
         throw new Error('Non-standard CMS CSV: no code|1 and code|1|type columns found');
       }
 
+      idxBillingClass = colMap.get('billing_class') ?? -1;
       idxSetting = colMap.get('setting') ?? -1;
       idxModifiers = colMap.get('modifiers') ?? -1;
       idxGross = colMap.get('standard_charge|gross') ?? -1;
@@ -305,13 +319,18 @@ function createCsvProcessor(acc) {
     }
     if (!maybeMatch) return;
 
-    const cols = parseCsvLine(record);
+    const cols = parseRow(record, recordNum);
+    if (preferFacilityBillingClass && idxBillingClass >= 0) {
+      const bc = (cols[idxBillingClass] || '').trim().toLowerCase();
+      if (bc === 'professional') return;
+    }
+
     const matchedCodes = [];
     for (let i = 0; i < codeCols.length; i++) {
       const [ci, ti] = codeCols[i];
       const code = (cols[ci] || '').trim().toUpperCase();
       const type = (cols[ti] || '').trim().toUpperCase();
-      if (PROCEDURE_CODE_SET.has(code) && (type === 'CPT' || type === 'HCPCS')) {
+      if (PROCEDURE_CODE_SET.has(code) && acceptedCodeTypes.has(type)) {
         if (!matchedCodes.includes(code)) matchedCodes.push(code);
       }
     }
@@ -445,7 +464,12 @@ function createCsvProcessor(acc) {
 // CMS Standard JSON (v2.0 / v2.2 / v3.0.0) streaming object scanner
 // ============================================================================
 
-function createJsonProcessor(acc) {
+function createJsonProcessor(acc, options = {}) {
+  const acceptedCodeTypes = new Set(
+    (options.acceptedCodeTypes || ['CPT', 'HCPCS']).map((t) => String(t).trim().toUpperCase())
+  );
+  const preferFacilityBillingClass = Boolean(options.preferFacilityBillingClass);
+
   let state = 'seek_key'; // seek_key -> in_array -> done
   let headerSample = '';
   let carry = '';
@@ -472,13 +496,16 @@ function createJsonProcessor(acc) {
     for (const ci of item.code_information || []) {
       const code = String(ci.code || '').trim().toUpperCase();
       const type = String(ci.type || '').trim().toUpperCase();
-      if (PROCEDURE_CODE_SET.has(code) && (type === 'CPT' || type === 'HCPCS')) {
+      if (PROCEDURE_CODE_SET.has(code) && acceptedCodeTypes.has(type)) {
         if (!matchedCodes.includes(code)) matchedCodes.push(code);
       }
     }
     if (matchedCodes.length === 0) return;
 
     for (const sc of item.standard_charges || []) {
+      if (preferFacilityBillingClass && String(sc.billing_class || '').trim().toLowerCase() === 'professional') {
+        continue;
+      }
       const setting = normalizeSetting(sc.setting);
       const modifiers = normalizeModifiers(sc.modifier_code ?? sc.modifiers);
       const gross = sc.gross_charge ?? sc.gross ?? null;
@@ -637,7 +664,26 @@ function createJsonProcessor(acc) {
 // Core streaming driver: hashes raw bytes, auto-detects ZIP/JSON/CSV
 // ============================================================================
 
-export async function extractFromStream(byteStream, { hospitalId, hospitalName, sourceUrl }) {
+export async function extractFromStream(
+  byteStream,
+  {
+    hospitalId,
+    hospitalName,
+    sourceUrl,
+    adapter = null,
+    transformCsvCols = null,
+    acceptedCodeTypes = null,
+    preferFacilityBillingClass = false
+  }
+) {
+  const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;
+  const adapterOpts = adapterObj?.createExtractorOptions ? adapterObj.createExtractorOptions() : {};
+  const processorOpts = {
+    transformCsvCols: transformCsvCols || adapterOpts.transformCsvCols || null,
+    acceptedCodeTypes: acceptedCodeTypes || adapterOpts.acceptedCodeTypes || null,
+    preferFacilityBillingClass: preferFacilityBillingClass || Boolean(adapterOpts.preferFacilityBillingClass)
+  };
+
   const t0 = Date.now();
   const hash = crypto.createHash('sha256');
   let sourceBytes = 0;
@@ -658,9 +704,9 @@ export async function extractFromStream(byteStream, { hospitalId, hospitalName, 
       while (i < buf.length && (buf[i] === 0x20 || buf[i] === 0x09 || buf[i] === 0x0a || buf[i] === 0x0d)) i++;
       const lead = buf[i];
       if (lead === 0x7b) {
-        processor = createJsonProcessor(acc);
+        processor = createJsonProcessor(acc, processorOpts);
       } else {
-        processor = createCsvProcessor(acc);
+        processor = createCsvProcessor(acc, processorOpts);
       }
     }
     processor.push(decoder.decode(buf, { stream: true }));
@@ -791,6 +837,7 @@ export async function extractFromStream(byteStream, { hospitalId, hospitalName, 
     record,
     canonical,
     stats: {
+      adapter: adapterObj ? adapterObj.name : null,
       elapsed_ms: elapsedMs,
       source_bytes: sourceBytes,
       uncompressed_bytes: uncompressedBytes,
@@ -805,32 +852,47 @@ export async function extractFromStream(byteStream, { hospitalId, hospitalName, 
   };
 }
 
-export async function extractFromUrl(sourceUrl, { hospitalId, hospitalName }) {
-  const res = await fetch(sourceUrl, {
+export async function extractFromUrl(sourceUrl, { hospitalId, hospitalName, adapter = null, slot = null } = {}) {
+  const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;
+  if (adapterObj?.localFileOnly) {
+    throw new Error(
+      `Adapter "${adapterObj.name}" is local-file-only and refuses remote fetches (use --local-file <path>)`
+    );
+  }
+  let targetUrl = sourceUrl;
+  if (adapterObj?.verifySourceUrl && slot) {
+    const verified = await adapterObj.verifySourceUrl(slot);
+    targetUrl = verified.mrfUrl || sourceUrl;
+  }
+
+  const res = await fetch(targetUrl, {
     headers: {
       'User-Agent': 'Loopfunder-HospitalPriceAtlas/0.1 (+https://loopfunder.com)'
     },
     redirect: 'follow'
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} fetching ${sourceUrl}`);
+    throw new Error(`HTTP ${res.status} fetching ${targetUrl}`);
   }
   if (!res.body) {
-    throw new Error(`Empty response body from ${sourceUrl}`);
+    throw new Error(`Empty response body from ${targetUrl}`);
   }
   return extractFromStream(Readable.fromWeb(res.body), {
     hospitalId,
     hospitalName,
-    sourceUrl
+    sourceUrl: targetUrl,
+    adapter: adapterObj
   });
 }
 
-export async function extractFromFile(filePath, { hospitalId, hospitalName, sourceUrl }) {
+export async function extractFromFile(filePath, { hospitalId, hospitalName, sourceUrl, adapter = null, ...opts }) {
   const stream = fs.createReadStream(filePath, { highWaterMark: 256 * 1024 });
   return extractFromStream(stream, {
     hospitalId,
     hospitalName,
-    sourceUrl
+    sourceUrl,
+    adapter,
+    ...opts
   });
 }
 
@@ -843,8 +905,9 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--slot') args.slot = argv[++i];
-    else if (a === '--url') args.url = argv[++i];
-    else if (a === '--file') args.file = argv[++i];
+    else if (a === '--url' || a === '--source-url') args.url = argv[++i];
+    else if (a === '--file' || a === '--local-file') args.file = argv[++i];
+    else if (a === '--adapter') args.adapter = argv[++i];
     else if (a === '--id') args.id = argv[++i];
     else if (a === '--name') args.name = argv[++i];
     else if (a === '--out') args.out = argv[++i];
@@ -860,9 +923,9 @@ async function main() {
   if (args.help || (!args.slot && !args.url && !args.file)) {
     console.error(
       'Usage:\n' +
-        '  node tools/extract.mjs --slot desk/items/<id>.json [--out data/hospitals/<id>.json] [--stats]\n' +
-        '  node tools/extract.mjs --url <mrf_url> --id <hospital_id> --name "<hospital_name>" [--out <path>] [--stats]\n' +
-        '  node tools/extract.mjs --file <local_mrf> --url <source_url> --id <hospital_id> [--name "<name>"] [--out <path>] [--stats]'
+        '  node tools/extract.mjs --slot desk/items/<id>.json [--adapter <name>] [--out data/hospitals/<id>.json] [--stats]\n' +
+        '  node tools/extract.mjs --url <mrf_url> --id <hospital_id> --name "<hospital_name>" [--adapter <name>] [--out <path>] [--stats]\n' +
+        '  node tools/extract.mjs --local-file <local_mrf> --slot desk/items/<id>.json [--adapter <name>] [--source-url <url>] [--out <path>] [--stats]'
     );
     process.exit(args.help ? 0 : 1);
   }
@@ -870,24 +933,40 @@ async function main() {
   let hospitalId = args.id;
   let hospitalName = args.name;
   let sourceUrl = args.url;
+  let adapter = args.adapter || null;
+  let slot = null;
 
   if (args.slot) {
-    const slot = JSON.parse(fs.readFileSync(args.slot, 'utf8'));
-    if (slot.status === 'needs_adapter') {
+    slot = JSON.parse(fs.readFileSync(args.slot, 'utf8'));
+    adapter = adapter || slot.adapter || null;
+    if (slot.status === 'permanently_closed') {
+      throw new Error(`Slot "${slot.id}" is permanently_closed: ${slot.status_reason || slot.needs_adapter_reason || 'facility closed'}`);
+    }
+    if (slot.status === 'blocked_by_antibot_challenge' && !args.file) {
+      throw new Error(
+        `Slot "${slot.id}" is blocked_by_antibot_challenge: ${slot.status_reason || slot.needs_adapter_reason}. Download the official MRF in a browser and pass --local-file <path>.`
+      );
+    }
+    if (slot.status === 'needs_adapter' && !adapter) {
       throw new Error(`Slot "${slot.id}" is marked needs_adapter: ${slot.needs_adapter_reason}`);
     }
     hospitalId = hospitalId || slot.id;
     hospitalName = hospitalName || slot.hospital_name;
-    sourceUrl = sourceUrl || slot.mrf_url;
+    sourceUrl = sourceUrl || slot.mrf_url || slot.source_page_url;
   }
 
   if (!hospitalId || !sourceUrl) {
     throw new Error('Both hospital id and source URL are required');
   }
 
+  const adapterObj = adapter ? getAdapter(adapter) : null;
+  if (adapterObj?.sanitizeSourceUrl) {
+    sourceUrl = adapterObj.sanitizeSourceUrl(sourceUrl);
+  }
+
   const result = args.file
-    ? await extractFromFile(args.file, { hospitalId, hospitalName, sourceUrl })
-    : await extractFromUrl(sourceUrl, { hospitalId, hospitalName });
+    ? await extractFromFile(args.file, { hospitalId, hospitalName, sourceUrl, adapter: adapterObj })
+    : await extractFromUrl(sourceUrl, { hospitalId, hospitalName, adapter: adapterObj, slot });
 
   if (args.out) {
     fs.writeFileSync(args.out, result.canonical, 'utf8');

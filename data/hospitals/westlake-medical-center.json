@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "westlake-medical-center",
+  "hospital_name": "The Hospital at Westlake Medical Center",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    },
+    "70551": {
+      "cash_price": 482.25,
+      "gross_charge": 2197.00,
+      "max_negotiated": 1592.87,
+      "min_negotiated": 204.15,
+      "payer_rate_count": 25
+    },
+    "74177": {
+      "cash_price": 758.86,
+      "gross_charge": 2297.88,
+      "max_negotiated": 1893.88,
+      "min_negotiated": 318.09,
+      "payer_rate_count": 24
+    },
+    "76700": {
+      "cash_price": 218.55,
+      "gross_charge": 680.21,
+      "max_negotiated": 559.05,
+      "min_negotiated": 98.34,
+      "payer_rate_count": 25
+    },
+    "80053": {
+      "cash_price": 11.62,
+      "gross_charge": 154.40,
+      "max_negotiated": 108.08,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 24
+    },
+    "85025": {
+      "cash_price": 8.55,
+      "gross_charge": 54.30,
+      "max_negotiated": 38.01,
+      "min_negotiated": 6.53,
+      "payer_rate_count": 24
+    },
+    "93005": {
+      "cash_price": 119.54,
+      "gross_charge": 347.44,
+      "max_negotiated": 243.21,
+      "min_negotiated": 54.71,
+      "payer_rate_count": 25
+    },
+    "93306": {
+      "cash_price": 1062.38,
+      "gross_charge": 3014.30,
+      "max_negotiated": 2110.01,
+      "min_negotiated": 446.00,
+      "payer_rate_count": 25
+    },
+    "99283": {
+      "cash_price": 533.77,
+      "gross_charge": 1445.70,
+      "max_negotiated": 1445.70,
+      "min_negotiated": 51.36,
+      "payer_rate_count": 25
+    },
+    "99284": {
+      "cash_price": 829.88,
+      "gross_charge": 2270.54,
+      "max_negotiated": 2270.54,
+      "min_negotiated": 359.65,
+      "payer_rate_count": 25
+    }
+  },
+  "source_bytes": 80035738,
+  "source_sha256": "2c745415cf3bf45576a896fd3cf4dd5c7454e0f8c116eb447d5de29fa5dfced9",
+  "source_url": "https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv",
+  "template_version": "2.0.0"
+}

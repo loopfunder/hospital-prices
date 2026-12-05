@@ -1,0 +1,189 @@
+{
+  "hospital_name": "St. David's Medical Center",
+  "last_updated_on": "2026-07-01",
+  "version": "3.0.0",
+  "standard_charge_information": [
+    {
+      "description": "VAGINAL DELIVERY ONLY",
+      "code_information": [{ "code": "59409", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "inpatient",
+          "gross_charge": 9200.00,
+          "discounted_cash": 3680.00,
+          "minimum": 2100.00,
+          "maximum": 5400.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 3100.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "MRI BRAIN W/O CONTRAST",
+      "code_information": [{ "code": "70551", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "professional",
+          "setting": "outpatient",
+          "gross_charge": 450.00,
+          "discounted_cash": 200.00,
+          "minimum": 150.00,
+          "maximum": 300.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 220.00 }
+          ]
+        },
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 4800.00,
+          "discounted_cash": 1920.00,
+          "minimum": 980.00,
+          "maximum": 3100.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 1450.00 },
+            { "payer_name": "BCBS TX", "plan_name": "Blue Choice", "standard_charge_dollar": 1620.50 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "CT ABDOMEN PELVIS W CONTRAST",
+      "code_information": [{ "code": "74177", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 6400.00,
+          "discounted_cash": 2560.00,
+          "minimum": 1100.00,
+          "maximum": 4200.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 1850.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "US ABDOMEN COMPLETE",
+      "code_information": [{ "code": "76700", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 1250.00,
+          "discounted_cash": 500.00,
+          "minimum": 240.00,
+          "maximum": 880.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 410.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "COMPREHENSIVE METABOLIC PANEL",
+      "code_information": [{ "code": "80053", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 310.00,
+          "discounted_cash": 124.00,
+          "minimum": 22.50,
+          "maximum": 190.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 65.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "CBC WITH DIFF",
+      "code_information": [{ "code": "85025", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 160.00,
+          "discounted_cash": 64.00,
+          "minimum": 12.00,
+          "maximum": 95.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 38.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "ECG TRACING ONLY",
+      "code_information": [{ "code": "93005", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 520.00,
+          "discounted_cash": 208.00,
+          "minimum": 75.00,
+          "maximum": 360.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 140.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "ECHOCARDIOGRAM TTE DOPPLER",
+      "code_information": [{ "code": "93306", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 4100.00,
+          "discounted_cash": 1640.00,
+          "minimum": 680.00,
+          "maximum": 2950.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 1320.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "ED VISIT LEVEL 3",
+      "code_information": [{ "code": "99283", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 2150.00,
+          "discounted_cash": 860.00,
+          "minimum": 390.00,
+          "maximum": 1620.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 780.00 }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "ED VISIT LEVEL 4",
+      "code_information": [{ "code": "99284", "type": "CPT" }],
+      "standard_charges": [
+        {
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "gross_charge": 3650.00,
+          "discounted_cash": 1460.00,
+          "minimum": 640.00,
+          "maximum": 2740.00,
+          "payers_information": [
+            { "payer_name": "Aetna", "plan_name": "PPO", "standard_charge_dollar": 1290.00 }
+          ]
+        }
+      ]
+    }
+  ]
+}

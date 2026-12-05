@@ -589,7 +589,7 @@ export async function extractFromStream(
 ) {
   const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;
   const adapterOpts = adapterObj?.createExtractorOptions ? adapterObj.createExtractorOptions() : {};
-  const resourceLimits = {maxRecordBytes: 32 * 1024 * 1024, maxAccumulatorEntries: 200000, maxAccumulatorBytes: 128 * 1024 * 1024, maxSourceBytes: 32 * 1024 ** 3, maxExpandedBytes: 64 * 1024 ** 3, ...limits};
+  const resourceLimits = {maxRecordBytes: 32 * 1024 * 1024, maxAccumulatorEntries: 200000, maxAccumulatorBytes: 128 * 1024 * 1024, maxSourceBytes: 32 * 1024 ** 3, maxExpandedBytes: 64 * 1024 ** 3, maxExpansionRatio: 1000, ...limits};
   const processorOpts = {
     maxRecordBytes: resourceLimits.maxRecordBytes,
     transformCsvCols: transformCsvCols || adapterOpts.transformCsvCols || null,
@@ -612,6 +612,7 @@ export async function extractFromStream(
   function onPayloadChunk(buf) {
     uncompressedBytes += buf.length;
     if (uncompressedBytes > resourceLimits.maxExpandedBytes) throw new Error('Expanded MRF byte limit exceeded');
+    if (isZip && uncompressedBytes > Math.max(1024 * 1024, sourceBytes * resourceLimits.maxExpansionRatio)) throw new Error('ZIP expansion ratio limit exceeded');
     let text = decoder.decode(buf, { stream: true });
     if (!processor) {
       payloadPrefix += text;

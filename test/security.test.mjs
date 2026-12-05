@@ -126,3 +126,8 @@ test('multi-chunk ZIP parser failures reject and stop decompression cleanly', {t
  const parts=Array.from({length:payload.length},(_,i)=>payload.subarray(i,i+1));
  await assert.rejects(()=>extractFromStream(Readable.from(parts),{...opts,limits:{maxRecordBytes:1024}}),/limit/i);
 });
+
+test('rejects a high-ratio ZIP even when individual records are small', async()=>{
+ const payload=zip(Buffer.from(fixture+' '.repeat(2*1024*1024)));
+ await assert.rejects(()=>extractFromStream(Readable.from([payload]),{...opts,limits:{maxExpansionRatio:100}}),/expansion ratio/i);
+});

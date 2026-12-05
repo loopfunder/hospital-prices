@@ -1,0 +1,1412 @@
+[
+  {
+    "hospital_id": "ascension-seton-austin",
+    "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 257412838,
+    "observed_source_sha256": "e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 2827
+    },
+    "random_samples": [
+      {
+        "code": "99284",
+        "locator": "CSV record 15520474; ending physical line 15520474",
+        "fields": {
+          "description": "EMERGENCY DEPT VISIT MOD MDM",
+          "code|1": "99284",
+          "code|1|type": "CPT",
+          "code|2": "",
+          "code|2|type": "",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "",
+          "standard_charge|discounted_cash": "",
+          "payer_name": "WELLPOINT CHIP/CHIP PERINATE",
+          "plan_name": "4157_AMERIGROUP CHIP/STAR KIDS (CHI,DCN) OUTPATIENT 20241201",
+          "standard_charge|negotiated_dollar": "469.62",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "200.0",
+          "standard_charge|max": "3360.0",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS IN FEE SCHEDULE"
+        }
+      },
+      {
+        "code": "85025",
+        "locator": "CSV record 14677862; ending physical line 14677862",
+        "fields": {
+          "description": "CBC W/AUTO DIFF",
+          "code|1": "142220",
+          "code|1|type": "CDM",
+          "code|2": "85025",
+          "code|2|type": "CPT",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "98.000000000",
+          "standard_charge|discounted_cash": "35.280000000",
+          "payer_name": "CHAMPVA",
+          "plan_name": "1135_CHAMPVA REST_TX 20180301",
+          "standard_charge|negotiated_dollar": "9.34",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "1.99",
+          "standard_charge|max": "57.82",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS LINKED TO CDM"
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "ascension-seton-cedar-park",
+    "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/203904667_cedar-park-regional-medical-center_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 28257546,
+    "observed_source_sha256": "f8f754a6c3eeea15efc7722a9eef8ac9297b53eaa6780e17a86d7ca0a31bb9d5",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 1446
+    },
+    "random_samples": [
+      {
+        "code": "76700",
+        "locator": "CSV record 843146; ending physical line 843146",
+        "fields": {
+          "description": "US-ABDOMEN COMP WO",
+          "code|1": "1621513",
+          "code|1|type": "CDM",
+          "code|2": "76700",
+          "code|2|type": "CPT",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "1628.97",
+          "standard_charge|discounted_cash": "586.43",
+          "payer_name": "WELLPOINT STAR PLUS",
+          "plan_name": "4208_CHIRP WELLPOINT/AMERIGROUP STAR PLUS (CHI,DCN) OUTPATIENT 20241201",
+          "standard_charge|negotiated_dollar": "106.88",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "85.91",
+          "standard_charge|max": "927.63",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS LINKED TO CDM"
+        }
+      },
+      {
+        "code": "70551",
+        "locator": "CSV record 1497021; ending physical line 1497021",
+        "fields": {
+          "description": "MRI BRAIN STEM W/O DYE",
+          "code|1": "70551",
+          "code|1|type": "CPT",
+          "code|2": "",
+          "code|2|type": "",
+          "modifiers": "",
+          "setting": "BOTH",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "",
+          "standard_charge|discounted_cash": "",
+          "payer_name": "DELL CHIP/CHIP PERINATE",
+          "plan_name": "4179_DELL CHIP/STAR KIDS (CHI,DCN) OUTPATIENT 20241201",
+          "standard_charge|negotiated_dollar": "217.85",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "162.73",
+          "standard_charge|max": "2747.87",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS IN FEE SCHEDULE"
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "bsw-medical-center-austin",
+    "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--austin_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 401652084,
+    "observed_source_sha256": "d2a246381766847a161bbe893f25b0ab2ea0c8c320c04f54553de0de0f8adac3",
+    "same_source_version": true,
+    "billing_classes": {
+      "facility": 603
+    },
+    "random_samples": [
+      {
+        "code": "80053",
+        "locator": "CSV record 683237; ending physical line 683237",
+        "fields": {
+          "description": "HC COMPREHENSIVE METABOLIC PANEL",
+          "code|1": "30000005",
+          "code|1|type": "CDM",
+          "code|2": "300",
+          "code|2|type": "RC",
+          "code|3": "80053",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "371.50000",
+          "standard_charge|discounted_cash": "222.90000",
+          "payer_name": "HealthSpring",
+          "plan_name": "Medicare Advantage",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "11.09",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "8.87",
+          "standard_charge|max": "278.62",
+          "standard_charge|methodology": "fee schedule",
+          "additional_generic_notes": ""
+        }
+      },
+      {
+        "code": "59409",
+        "locator": "CSV record 918061; ending physical line 918061",
+        "fields": {
+          "description": "HC OBSTETRICAL CARE",
+          "code|1": "76102916",
+          "code|1|type": "CDM",
+          "code|2": "761",
+          "code|2|type": "RC",
+          "code|3": "59409",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "inpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "5722.94000",
+          "standard_charge|discounted_cash": "3433.76000",
+          "payer_name": "First Health",
+          "plan_name": "PPO",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "4006.06",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "3147.62",
+          "standard_charge|max": "4006.06",
+          "standard_charge|methodology": "percent of total billed charges",
+          "additional_generic_notes": ""
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "bsw-medical-center-lakeway",
+    "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/203749695_baylor-scott--white-medical-center--lakeway_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 536063183,
+    "observed_source_sha256": "f3ff971f13b9fa1394df2ea15d2df8de39c87bf05ad324f0a147019bd6dbe157",
+    "same_source_version": true,
+    "billing_classes": {
+      "facility": 758
+    },
+    "random_samples": [
+      {
+        "code": "76700",
+        "locator": "CSV record 1185231; ending physical line 1185231",
+        "fields": {
+          "description": "HC US ABDOMEN COMPLETE",
+          "code|1": "40200017",
+          "code|1|type": "CDM",
+          "code|2": "402",
+          "code|2|type": "RC",
+          "code|3": "76700",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "931.54000",
+          "standard_charge|discounted_cash": "558.92000",
+          "payer_name": "Humana",
+          "plan_name": "Commercial HMO",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "605.50",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "99.77",
+          "standard_charge|max": "838.39",
+          "standard_charge|methodology": "percent of total billed charges",
+          "additional_generic_notes": ""
+        }
+      },
+      {
+        "code": "93005",
+        "locator": "CSV record 1851342; ending physical line 1851342",
+        "fields": {
+          "description": "HC ECG ROUTINE TRACING ONLY",
+          "code|1": "45000453",
+          "code|1|type": "CDM",
+          "code|2": "450",
+          "code|2|type": "RC",
+          "code|3": "93005",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "492.39000",
+          "standard_charge|discounted_cash": "295.43000",
+          "payer_name": "TriWest",
+          "plan_name": "Community Care Network",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "59.26",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "56.30",
+          "standard_charge|max": "946.00",
+          "standard_charge|methodology": "fee schedule",
+          "additional_generic_notes": ""
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "bsw-medical-center-round-rock",
+    "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/203749695_baylor-scott--white-medical-center--round-rock_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 603680573,
+    "observed_source_sha256": "73c0572408bf0ab3e42e3afb791759f201cd1e0e2a755468449a52f15422c09e",
+    "same_source_version": true,
+    "billing_classes": {
+      "facility": 837
+    },
+    "random_samples": [
+      {
+        "code": "76700",
+        "locator": "CSV record 1565873; ending physical line 1565873",
+        "fields": {
+          "description": "HC US ABDOMEN COMPLETE",
+          "code|1": "40200017",
+          "code|1|type": "CDM",
+          "code|2": "402",
+          "code|2|type": "RC",
+          "code|3": "76700",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "931.54000",
+          "standard_charge|discounted_cash": "558.92000",
+          "payer_name": "Mark Cuban",
+          "plan_name": "Commercial",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "272.35",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "99.77",
+          "standard_charge|max": "838.39",
+          "standard_charge|methodology": "fee schedule",
+          "additional_generic_notes": ""
+        }
+      },
+      {
+        "code": "80053",
+        "locator": "CSV record 1794182; ending physical line 1794182",
+        "fields": {
+          "description": "HC COMPREHEN METABOLIC PANEL - MEDFUSION",
+          "code|1": "30000692",
+          "code|1|type": "CDM",
+          "code|2": "300",
+          "code|2|type": "RC",
+          "code|3": "80053",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "371.50000",
+          "standard_charge|discounted_cash": "222.90000",
+          "payer_name": "Sedgwick",
+          "plan_name": "Preferred Network",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "15.79",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "8.87",
+          "standard_charge|max": "334.35",
+          "standard_charge|methodology": "fee schedule",
+          "additional_generic_notes": "If facility does not send in separate implant invoices, reimbursement is instead at 230% Medicare payment rate."
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "christus-santa-rosa-san-marcos",
+    "source_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json",
+    "seed": 20261205,
+    "observed_source_bytes": 171344773,
+    "observed_source_sha256": "50243b197b5f3a9bd652c293fca4fd2aca22539a5c77e6deb951494b724c4ae6",
+    "same_source_version": true,
+    "billing_classes": {
+      "facility": 10
+    },
+    "random_samples": [
+      {
+        "code": "74177",
+        "locator": "standard_charge_information[3536].standard_charges[0]",
+        "fields": {
+          "description": "CT ABD & PELV W/CONTRAST",
+          "code_information": [
+            {
+              "code": "74177",
+              "type": "CPT"
+            }
+          ],
+          "minimum": 252.74,
+          "maximum": 2176.55,
+          "estimated_discounted_cash": 4852.0,
+          "setting": "outpatient",
+          "payers_information": [
+            {
+              "payer_name": "Aetna",
+              "plan_name": "HMO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "MM",
+              "standard_charge_dollar": 353.01,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "New Business",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 37.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "POS",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Allwell",
+              "plan_name": "Superior Medicare Advantage",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "MM",
+              "standard_charge_dollar": 373.78,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "Star KM",
+              "standard_charge_dollar": 487.43,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Beech Street",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Blue Advantage HMO",
+              "standard_charge_dollar": 1958.89,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HEB",
+              "standard_charge_dollar": 2176.55,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HMO",
+              "standard_charge_dollar": 1466.3,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 1603.77,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star KM",
+              "standard_charge_dollar": 473.5,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star Kids KM",
+              "standard_charge_dollar": 473.5,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "HIX",
+              "standard_charge_dollar": 484.53,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "Med Adv MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "Healthspring Medicare Advantage MM",
+              "standard_charge_dollar": 356.47,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "New Business",
+              "standard_charge_dollar": 1176.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 1493.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Community First",
+              "plan_name": "Star Kids KM",
+              "standard_charge_dollar": 464.22,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Community First Health Plan",
+              "plan_name": "HMO",
+              "additional_payer_notes": "Service/Procedure/Item is paid as: Per Procedure.",
+              "standard_charge_dollar": 673.0,
+              "methodology": "other"
+            },
+            {
+              "payer_name": "Coventry",
+              "plan_name": "First Health",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 65.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Devoted Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 373.78,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Five Point Credit Union",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 1500.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Health Management Network",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Healthcare Highways",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 875.61,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Healthsmart",
+              "plan_name": "Preferred",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "Choicecare",
+              "standard_charge_dollar": 713.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Naphcare Inc.",
+              "plan_name": "RRMB",
+              "standard_charge_dollar": 692.18,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Partners Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 356.47,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Select",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Sendero",
+              "plan_name": "HMO HIX",
+              "standard_charge_dollar": 591.81,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Shared Health Insurance Company",
+              "plan_name": "MM",
+              "standard_charge_dollar": 363.39,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Chip KM",
+              "additional_payer_notes": "TMHP Rad MCD FS",
+              "standard_charge_dollar": 533.85,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "TMHP Rad MCD FS",
+              "standard_charge_dollar": 533.85,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "TMHP Rad MCD FS",
+              "standard_charge_dollar": 533.85,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Texas Childrens Health Plan",
+              "plan_name": "Star Plus KM",
+              "standard_charge_dollar": 487.43,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Triwest",
+              "plan_name": "VA MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "All Payer",
+              "standard_charge_dollar": 1161.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star KM",
+              "standard_charge_dollar": 252.74,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star Kids KM",
+              "standard_charge_dollar": 252.74,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Washington National",
+              "plan_name": "Supp MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Wellcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 346.09,
+              "methodology": "fee schedule"
+            }
+          ],
+          "billing_class": "facility"
+        }
+      },
+      {
+        "code": "99283",
+        "locator": "standard_charge_information[7254].standard_charges[0]",
+        "fields": {
+          "description": "EMERGENCY DEPT VISIT LOW MDM",
+          "code_information": [
+            {
+              "code": "99283",
+              "type": "CPT"
+            }
+          ],
+          "minimum": 37.41,
+          "maximum": 2280.0,
+          "estimated_discounted_cash": 2361.55,
+          "setting": "outpatient",
+          "payers_information": [
+            {
+              "payer_name": "Aetna",
+              "plan_name": "HMO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "MM",
+              "standard_charge_dollar": 273.7,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "POS",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Allwell",
+              "plan_name": "Superior Medicare Advantage",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "MM",
+              "standard_charge_dollar": 289.8,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Beech Street",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Blue Advantage HMO",
+              "standard_charge_dollar": 1722.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HEB",
+              "standard_charge_dollar": 1862.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HMO",
+              "standard_charge_dollar": 806.26,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 37.41,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Traditional",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 49.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "HIX",
+              "standard_charge_dollar": 375.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "Med Adv MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "Healthspring Medicare Advantage MM",
+              "standard_charge_dollar": 276.38,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "New Business",
+              "standard_charge_dollar": 1766.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 2241.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Community First Health Plan",
+              "plan_name": "HMO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 48.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Coventry",
+              "plan_name": "First Health",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 65.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Devoted Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 289.8,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Five Point Credit Union",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 2128.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Health Management Network",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Healthcare Highways",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 678.87,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Healthsmart",
+              "plan_name": "Preferred",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "Choicecare",
+              "standard_charge_dollar": 2280.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Naphcare Inc.",
+              "plan_name": "RRMB",
+              "standard_charge_dollar": 536.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Partners Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 276.38,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Select",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Sendero",
+              "plan_name": "HMO HIX",
+              "standard_charge_dollar": 458.84,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Shared Health Insurance Company",
+              "plan_name": "MM",
+              "standard_charge_dollar": 281.75,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Chip KM",
+              "additional_payer_notes": "Non-Emgergency Care Services",
+              "standard_charge_dollar": 78.91,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "Non-Emgergency Care Services",
+              "standard_charge_dollar": 78.91,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "Non-Emgergency Care Services",
+              "standard_charge_dollar": 78.91,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Texas Childrens Health Plan",
+              "plan_name": "Star Plus KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Triwest",
+              "plan_name": "VA MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "All Payer",
+              "standard_charge_dollar": 2040.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star KM",
+              "standard_charge_dollar": 51.36,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star Kids KM",
+              "standard_charge_dollar": 51.36,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Washington National",
+              "plan_name": "Supp MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Wellcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 268.33,
+              "methodology": "fee schedule"
+            }
+          ],
+          "billing_class": "facility"
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "dell-seton-ut",
+    "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1093810327_ascension-seton_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 227780628,
+    "observed_source_sha256": "eb66cf17ab118e084adbce5b24fec842cdd4e09fd7dca08af6cdcb8411c38a23",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 2355
+    },
+    "random_samples": [
+      {
+        "code": "93306",
+        "locator": "CSV record 13793857; ending physical line 13793857",
+        "fields": {
+          "description": "TTE W/DOPPLER COMPLETE",
+          "code|1": "93306",
+          "code|1|type": "CPT",
+          "code|2": "",
+          "code|2|type": "",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "",
+          "standard_charge|discounted_cash": "",
+          "payer_name": "BCBS BAV EXCHANGE",
+          "plan_name": "4127_BLUE CROSS BLUE SHIELD BAV EXCHANGE 20250101",
+          "standard_charge|negotiated_dollar": "231.72",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "141.68",
+          "standard_charge|max": "5641.88",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS IN FEE SCHEDULE"
+        }
+      },
+      {
+        "code": "99283",
+        "locator": "CSV record 13083573; ending physical line 13083573",
+        "fields": {
+          "description": "VISIT ER LVL III",
+          "code|1": "3070123",
+          "code|1|type": "CDM",
+          "code|2": "99283",
+          "code|2|type": "CPT",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "1450.000000000",
+          "standard_charge|discounted_cash": "522.000000000",
+          "payer_name": "WELLPOINT CHIP/CHIP PERINATE",
+          "plan_name": "4157_WELLPOINT/AMERIGROUP CHIP (CHI,DCN) OUTPATIENT 20241201",
+          "standard_charge|negotiated_dollar": "51.36",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "11.12",
+          "standard_charge|max": "1450.0",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS LINKED TO CDM"
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "encompass-health-austin",
+    "source_url": "https://edge.sitecorecloud.io/encompasshee178-encompasshed9db-prodb258-07da/media/Project/EncompassHealth/encompasshealth/Files/1-price-transparency/261408389_Encompass-Health-Rehabilitation-Hospital-of-Austin_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 8273688,
+    "observed_source_sha256": "7f0f61a764dddb672795131d09f9db9d3d36e9d1945c6a21b0075c954f65be23",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 14
+    },
+    "random_samples": [
+      {
+        "code": "80053",
+        "locator": "CSV record 50007; ending physical line 50007",
+        "fields": {
+          "description": "COMPREHENSIVE METABOLIC PANEL",
+          "code|1": "80053",
+          "code|1|type": "CDM",
+          "modifiers": "",
+          "setting": "inpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "43",
+          "standard_charge|discounted_cash": "32.25",
+          "payer_name": "MULTIPLAN WC",
+          "plan_name": "MULW",
+          "standard_charge|negotiated_dollar": "30.1",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "percent of total billed charges",
+          "standard_charge|min": "30.1",
+          "standard_charge|max": "32.25",
+          "additional_generic_notes": ""
+        }
+      },
+      {
+        "code": "74177",
+        "locator": "CSV record 49925; ending physical line 49925",
+        "fields": {
+          "description": "CT ABDOMEN/PELVIS W/ CONTRAST",
+          "code|1": "74177",
+          "code|1|type": "CDM",
+          "modifiers": "",
+          "setting": "inpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "1376",
+          "standard_charge|discounted_cash": "1032",
+          "payer_name": "MULTIPLAN WC",
+          "plan_name": "MULW",
+          "standard_charge|negotiated_dollar": "963.2",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|methodology": "percent of total billed charges",
+          "standard_charge|min": "963.2",
+          "standard_charge|max": "1032",
+          "additional_generic_notes": ""
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "northwest-hills-surgical",
+    "source_url": "https://northwesthillssurgical.com/582028767_Northwest_Hills_Surgical_Hospital_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 867942189,
+    "observed_source_sha256": "89b5a1db73850efd460bfc85701b8d9ab8e4e03c6e8826759a727d7ac63f6e27",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 658
+    },
+    "random_samples": [
+      {
+        "code": "93306",
+        "locator": "CSV record 2232285; ending physical line 2232285",
+        "fields": {
+          "description": "TTE W/DOPPLER COMPLETE",
+          "code|1": "93306",
+          "code|1|type": "CPT",
+          "code|2": "",
+          "code|2|type": "",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "",
+          "standard_charge|discounted_cash": "",
+          "payer_name": "AETNA SHA AISD",
+          "plan_name": "4335_AETNA SHA AISD 20250101",
+          "standard_charge|negotiated_dollar": "",
+          "standard_charge|negotiated_percentage": "46",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "0",
+          "standard_charge|methodology": "PERCENT OF TOTAL BILLED CHARGES",
+          "standard_charge|min": "141.68",
+          "standard_charge|max": "1542",
+          "additional_generic_notes": "% CHARGE (W/O CARVE OUTS) - CPT/HCPCS IN SERVICE RULES - NO SERVICES PERFORMED DURING 15-MONTH LOOKBACK PERIOD."
+        }
+      },
+      {
+        "code": "70551",
+        "locator": "CSV record 2880244; ending physical line 2880244",
+        "fields": {
+          "description": "MRI BRAIN STEM W/O DYE",
+          "code|1": "70551",
+          "code|1|type": "CPT",
+          "code|2": "",
+          "code|2|type": "",
+          "modifiers": "",
+          "setting": "BOTH",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "",
+          "standard_charge|discounted_cash": "",
+          "payer_name": "SUPERIOR STAR",
+          "plan_name": "3509_CHIRP SUPERIOR STAR (CHI,DCN) INPATIENT 20240901",
+          "standard_charge|negotiated_dollar": "",
+          "standard_charge|negotiated_percentage": "40",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "0",
+          "standard_charge|methodology": "FEE SCHEDULE",
+          "standard_charge|min": "162.73",
+          "standard_charge|max": "1969",
+          "additional_generic_notes": "FEE SCHEDULE - CPT/HCPCS IN FEE SCHEDULE - NO SERVICES PERFORMED DURING 15-MONTH LOOKBACK PERIOD."
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "texas-childrens-north-austin",
+    "source_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
+    "seed": 20261205,
+    "observed_source_bytes": 40814659,
+    "observed_source_sha256": "711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801",
+    "same_source_version": true,
+    "billing_classes": {
+      "facility": 1450
+    },
+    "random_samples": [
+      {
+        "code": "74177",
+        "locator": "CSV record 904233; ending physical line 904263",
+        "fields": {
+          "description": "TC CT ABDOMEN & PELVIS W/ CONTRAST",
+          "code|1": "4242260",
+          "code|1|type": "CDM",
+          "code|2": "350",
+          "code|2|type": "RC",
+          "code|3": "74177",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "7303.00000",
+          "standard_charge|discounted_cash": "4893.01000",
+          "payer_name": "First Care Health Plan",
+          "plan_name": "First Care HMO/PPO/EPO",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "4673.92",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "312.08",
+          "standard_charge|max": "6937.85",
+          "standard_charge|methodology": "percent of total billed charges",
+          "additional_generic_notes": ""
+        }
+      },
+      {
+        "code": "85025",
+        "locator": "CSV record 1343610; ending physical line 1343652",
+        "fields": {
+          "description": "TC CBC HEMOGRAM & PLATELET COUNT, AUTODIFF",
+          "code|1": "2710550",
+          "code|1|type": "CDM",
+          "code|2": "305",
+          "code|2|type": "RC",
+          "code|3": "85025",
+          "code|3|type": "CPT",
+          "code|4": "",
+          "code|4|type": "",
+          "billing_class": "facility",
+          "setting": "outpatient",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "212.00000",
+          "standard_charge|discounted_cash": "142.04000",
+          "payer_name": "Superior CHIP",
+          "plan_name": "Superior CHIP/Superior Perinate CHIP",
+          "modifiers": "",
+          "standard_charge|negotiated_dollar": "8.16",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "median_amount": "",
+          "10th_percentile": "",
+          "90th_percentile": "",
+          "count": "",
+          "standard_charge|min": "7.77",
+          "standard_charge|max": "201.40",
+          "standard_charge|methodology": "fee schedule",
+          "additional_generic_notes": ""
+        }
+      }
+    ]
+  },
+  {
+    "hospital_id": "westlake-medical-center",
+    "source_url": "https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv",
+    "seed": 20261205,
+    "observed_source_bytes": 80035738,
+    "observed_source_sha256": "2c745415cf3bf45576a896fd3cf4dd5c7454e0f8c116eb447d5de29fa5dfced9",
+    "same_source_version": true,
+    "billing_classes": {
+      "unknown": 286
+    },
+    "random_samples": [
+      {
+        "code": "70551",
+        "locator": "CSV record 267210; ending physical line 267210",
+        "fields": {
+          "description": "MRI BRAIN W/O CONTRA",
+          "code|1": "70551",
+          "code|1|type": "HCPCS",
+          "code|2": "611",
+          "code|2|type": "RC",
+          "code|3": "4230013",
+          "code|3|type": "CDM",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "     2197.00",
+          "standard_charge|discounted_cash": "      482.25",
+          "payer_name": "SENDERO",
+          "plan_name": "SENDERO HEALTH PLANS",
+          "standard_charge|negotiated_dollar": "      219.18",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "APC",
+          "estimated_amount": "      510.33",
+          "standard_charge|methodology": "OTHER",
+          "standard_charge|min": "      204.15",
+          "standard_charge|max": "     1592.87",
+          "additional_generic_notes": "APC",
+          "westlake": "WESTLAKE"
+        }
+      },
+      {
+        "code": "99283",
+        "locator": "CSV record 325076; ending physical line 325076",
+        "fields": {
+          "description": "ER VISIT LEVEL 3",
+          "code|1": "99283",
+          "code|1|type": "HCPCS",
+          "code|2": "450",
+          "code|2|type": "RC",
+          "code|3": "4040011",
+          "code|3|type": "CDM",
+          "modifiers": "",
+          "setting": "OUTPATIENT",
+          "drug_unit_of_measurement": "",
+          "drug_type_of_measurement": "",
+          "standard_charge|gross": "     1445.70",
+          "standard_charge|discounted_cash": "      533.77",
+          "payer_name": "TX_FREE_MARKET",
+          "plan_name": "TEXAS FREE MARKET",
+          "standard_charge|negotiated_dollar": "",
+          "standard_charge|negotiated_percentage": "",
+          "standard_charge|negotiated_algorithm": "",
+          "estimated_amount": "         .01",
+          "standard_charge|methodology": "",
+          "standard_charge|min": "",
+          "standard_charge|max": "",
+          "additional_generic_notes": "CODE COMBINATION NOT COVERED BY THIS PLAN",
+          "westlake": "WESTLAKE"
+        }
+      }
+    ]
+  }
+]

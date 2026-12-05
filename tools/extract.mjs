@@ -673,7 +673,7 @@ export async function extractFromStream(
     adapter = null,
     transformCsvCols = null,
     acceptedCodeTypes = null,
-    preferFacilityBillingClass = false
+    preferFacilityBillingClass = true
   }
 ) {
   const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;

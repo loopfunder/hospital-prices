@@ -50,3 +50,16 @@ See [`docs/CMS-RULE.md`](docs/CMS-RULE.md) for primary-source citations to 45 CF
 
 - **Data (`data/`, `datapackage.json`):** `CC0-1.0` (Public Domain Dedication)
 - **Code (`tools/`, `test/`, `index.html`, workflows):** `Apache-2.0`
+
+## Use these records
+
+Every built piece is CC0-1.0, free to use for anything with no conditions. To build with them:
+
+- Instructions for an agent or developer: https://loopfunder.github.io/hospital-prices/use.txt
+- The catalogue of verified records and bulk NDJSON/CSV exports with SHA-256 hashes: https://loopfunder.github.io/hospital-prices/catalog.json
+
+Rebuild the catalogue and exports locally:
+
+```sh
+node tools/remix/build-data-catalog.mjs --site dist/atlas --out dist/atlas/catalog.json
+```

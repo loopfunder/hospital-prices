@@ -1,0 +1,40 @@
+{
+  "schema": "loopfunder-remix-project-v1",
+  "kind": "data-atlas",
+  "slug": "hospital-prices",
+  "title": "Austin, TX Hospital Price Atlas",
+  "site_base": "https://loopfunder.github.io/hospital-prices/",
+  "repo_url": "https://github.com/loopfunder/hospital-prices",
+  "catalog": "data",
+  "id_pattern": "^[a-z0-9][a-z0-9._-]*$",
+  "id_first": "ascension-providence-waco",
+  "id_last": "westlake-medical-center",
+  "words": {
+    "item_one": "record",
+    "built_one": "record",
+    "built_many": "records",
+    "whole_name": "data atlas"
+  },
+  "licence": {
+    "assets": "CC0-1.0",
+    "allowed": [
+      "CC0-1.0"
+    ],
+    "code": "Apache-2.0",
+    "credit": "optional",
+    "summary": "Every piece is CC0-1.0 public domain: use, change and sell it with no conditions. Credit is optional; a suggested line is given.",
+    "credit_line": "records from Austin, TX Hospital Price Atlas (Loopfunder) by their credited makers, CC0-1.0.",
+    "credits_intro": [
+      "Every piece below is dedicated to the public domain under CC0-1.0.",
+      "You may use, change and sell it with no conditions. Credit is optional; a suggested line:"
+    ],
+    "files": [
+      "LICENSE",
+      "LICENSE-ASSETS"
+    ]
+  },
+  "probe_file": "prices.json",
+  "record_dir": "data/hospitals",
+  "agree": 2,
+  "harm_notice": "Published by the hospital; not a bill, quote or estimate of what you pay."
+}

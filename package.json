@@ -12,6 +12,7 @@
     "extract": "node tools/extract.mjs",
     "check": "node tools/desk-check/atlas-item.mjs",
     "build": "node tools/build-atlas.mjs",
-    "test": "node --test test/*.mjs"
+    "test": "node --test test/*.mjs",
+    "catalog": "node tools/remix/build-data-catalog.mjs --site dist/atlas --out dist/atlas/catalog.json"
   }
 }

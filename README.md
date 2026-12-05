@@ -28,6 +28,13 @@ npm run build
 - **Blind Agreement (threshold = 2):** Every merged slot requires two independent networks to fetch the official MRF and submit byte-identical canonical `prices.json` files.
   - *Known limitation:* Someone controlling multiple accounts and networks could still manufacture agreement. A trusted weekly CPU audit re-runs `tools/extract.mjs` on merged hospitals as the backstop.
 
+## Data interpretation
+
+- The reference extractor excludes rows explicitly marked `billing_class: professional` by default in JSON, CSV Tall, and CSV Wide. Facility and professional fees for the same CPT are different services and must not share a price range or payer count.
+- Legacy files without a billing-class field remain eligible; their class cannot be verified from an absent field.
+- Only numeric dollar fields contribute negotiated prices. Percentage-only payer records do not become dollar amounts. A hospital-provided dollar amount remains eligible even when its methodology is percent of total billed charges.
+- Unmodified outpatient/both rows take precedence, then unmodified other settings, then modified rows. Gross and cash prices are medians of distinct amounts in the selected tier; negotiated bounds include the hospital's published minimum/maximum and explicit payer dollar amounts.
+
 ## Harm Controls
 
 - Every displayed figure links directly to the hospital's official MRF URL and prints its `source_sha256`.

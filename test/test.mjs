@@ -339,3 +339,46 @@ test('sandbox checker enforces CC0-1.0, attested_original, domain match, code li
   // 7. Non-canonical key order / formatting
   assert.equal(validateAtlasItem(JSON.stringify(JSON.parse(base.canonical)) + '\n', FAKE_SLOT).ok, false);
 });
+
+// Hospital price cards describe facility services. A professional fee for the
+// same CPT must never alter that facility range or its distinct payer count.
+for (const layout of ['json', 'csv-tall', 'csv-wide']) {
+  test(`default ${layout} extraction keeps professional charges out of facility prices`, async () => {
+    let source;
+    if (layout === 'json') {
+      source = JSON.stringify({ hospital_name: 'Mixed billing hospital', version: '3.0.0', standard_charge_information: [{
+        description: 'ER LEVEL 4', code_information: [{ code: '99284', type: 'CPT' }],
+        standard_charges: [
+          { billing_class: 'facility', setting: 'outpatient', gross_charge: 2000, discounted_cash: 1000, minimum: 500, maximum: 1500, payers_information: [{ payer_name: 'Facility insurer', plan_name: 'PPO', standard_charge_dollar: 800 }] },
+          { billing_class: 'professional', setting: 'outpatient', gross_charge: 200, discounted_cash: 100, minimum: 5.69, maximum: 150, payers_information: [{ payer_name: 'Physician insurer', plan_name: 'PPO', standard_charge_dollar: 50 }] }
+        ]
+      }] });
+    } else {
+      const common = 'description,code|1,code|1|type,billing_class,setting,standard_charge|gross,standard_charge|discounted_cash,standard_charge|min,standard_charge|max';
+      const tall = layout === 'csv-tall';
+      const headers = common + (tall ? ',payer_name,plan_name,standard_charge|negotiated_dollar' : ',standard_charge|Facility insurer|PPO|negotiated_dollar,standard_charge|Physician insurer|PPO|negotiated_dollar');
+      source = ['hospital_name,version', 'Mixed billing hospital,3.0.0', headers,
+        'ER LEVEL 4,99284,CPT,facility,outpatient,2000,1000,500,1500' + (tall ? ',Facility insurer,PPO,800' : ',800,'),
+        'ER LEVEL 4,99284,CPT,professional,outpatient,200,100,5.69,150' + (tall ? ',Physician insurer,PPO,50' : ',,50')
+      ].join('\n');
+    }
+    const { record } = await extractFromStream(Readable.from([Buffer.from(source)]), {
+      hospitalId: 'mixed-billing', sourceUrl: 'https://hospital.example.org/mrf'
+    });
+    assert.deepEqual(record.procedures['99284'], {
+      cash_price: 1000, gross_charge: 2000, min_negotiated: 500,
+      max_negotiated: 1500, payer_rate_count: 1
+    });
+  });
+}
+
+test('official CHRISTUS 99284 outlier remains a dollar fee and percentage-only payers stay excluded', async () => {
+  const { record } = await extractFromFile(path.join(FIXTURES, 'christus-99284-source-row.json'), {
+    hospitalId: 'christus-santa-rosa-san-marcos',
+    sourceUrl: 'https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json'
+  });
+  assert.deepEqual(record.procedures['99284'], {
+    cash_price: null, gross_charge: null, min_negotiated: 5.69,
+    max_negotiated: 3549, payer_rate_count: 29
+  });
+});

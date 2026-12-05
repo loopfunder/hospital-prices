@@ -1,0 +1,323 @@
+{
+  "hospital_name": "CHRISTUS Santa Rosa Hospital - San Marcos",
+  "version": "3.0.0",
+  "standard_charge_information": [
+    {
+      "description": "EMERGENCY DEPT VISIT MOD MDM",
+      "code_information": [
+        {
+          "code": "99284",
+          "type": "CPT"
+        }
+      ],
+      "standard_charges": [
+        {
+          "minimum": 5.69,
+          "maximum": 3549.0,
+          "estimated_discounted_cash": 4033.7,
+          "setting": "outpatient",
+          "payers_information": [
+            {
+              "payer_name": "Aetna",
+              "plan_name": "HMO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "MM",
+              "standard_charge_dollar": 420.91,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Aetna",
+              "plan_name": "POS",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 42.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Allwell",
+              "plan_name": "Superior Medicare Advantage",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "MM",
+              "standard_charge_dollar": 445.67,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Amerigroup",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Beech Street",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Blue Advantage HMO",
+              "standard_charge_dollar": 2760.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HEB",
+              "standard_charge_dollar": 2980.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "HMO",
+              "standard_charge_dollar": 1269.96,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 5.69,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Blue Cross Blue Shield Of Texas",
+              "plan_name": "Traditional",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 49.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "HIX",
+              "standard_charge_dollar": 577.72,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Christus Health",
+              "plan_name": "Med Adv MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "Healthspring Medicare Advantage MM",
+              "standard_charge_dollar": 425.04,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "New Business",
+              "standard_charge_dollar": 2648.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Cigna",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 3361.0,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Community First Health Plan",
+              "plan_name": "HMO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 48.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Coventry",
+              "plan_name": "First Health",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 65.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Devoted Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 445.67,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Five Point Credit Union",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 3549.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Health Management Network",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Healthcare Highways",
+              "plan_name": "PPO",
+              "standard_charge_dollar": 1044.03,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Healthsmart",
+              "plan_name": "Preferred",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "Choicecare",
+              "standard_charge_dollar": 2518.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Humana",
+              "plan_name": "MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Naphcare Inc.",
+              "plan_name": "RRMB",
+              "standard_charge_dollar": 825.32,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Partners Health Plan",
+              "plan_name": "MM",
+              "standard_charge_dollar": 425.04,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Provider Select",
+              "plan_name": "PPO",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 80.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Sendero",
+              "plan_name": "HMO HIX",
+              "standard_charge_dollar": 705.65,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Shared Health Insurance Company",
+              "plan_name": "MM",
+              "standard_charge_dollar": 433.29,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Chip KM",
+              "additional_payer_notes": "Emergency Room Services",
+              "standard_charge_dollar": 552.42,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "Emergency Room Services",
+              "standard_charge_dollar": 552.42,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Superior",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "Emergency Room Services",
+              "standard_charge_dollar": 552.42,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "Texas Childrens Health Plan",
+              "plan_name": "Star Plus KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 8.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Triwest",
+              "plan_name": "VA MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "All Payer",
+              "standard_charge_dollar": 2730.0,
+              "methodology": "case rate"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 10.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "United Healthcare",
+              "plan_name": "Star Kids KM",
+              "additional_payer_notes": "No historical data found for payer/plan and coding combination",
+              "standard_charge_percentage": 10.0,
+              "count": "0",
+              "methodology": "percent of total billed charges"
+            },
+            {
+              "payer_name": "Washington National",
+              "plan_name": "Supp MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            },
+            {
+              "payer_name": "Wellcare",
+              "plan_name": "MM",
+              "standard_charge_dollar": 412.66,
+              "methodology": "fee schedule"
+            }
+          ],
+          "billing_class": "facility"
+        }
+      ]
+    }
+  ]
+}

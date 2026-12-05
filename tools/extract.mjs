@@ -17,6 +17,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
+import { publicFetch } from './public-fetch.mjs';
+import { createJsonDocumentScanner } from './json-document.mjs';
 import { getAdapter } from '../adapters/index.mjs';
 import { PROCEDURE_CODES, PROCEDURE_CODE_SET } from './procedures.mjs';
 import { round2, serializeCanonicalPrices } from './canonical.mjs';
@@ -64,13 +66,22 @@ function makeTierBucket() {
   };
 }
 
-function createAccumulator() {
+function createAccumulator(maxEntries, maxBytes) {
   // 4 preference tiers per CPT code:
   // 0: unmodified + (outpatient | both)
   // 1: unmodified + other setting (inpatient/unknown)
   // 2: modified + (outpatient | both)
   // 3: modified + other setting
   const map = new Map();
+  let entries = 0;
+  let retainedBytes = 0;
+  map.addValue = (set, value) => {
+    if (set.has(value)) return;
+    retainedBytes += typeof value === 'string' ? Buffer.byteLength(value) : 8;
+    if (retainedBytes > maxBytes) throw new Error('Accumulator retained byte limit exceeded');
+    if (++entries > maxEntries) throw new Error('Accumulator unique value limit exceeded');
+    set.add(value);
+  };
   for (const code of PROCEDURE_CODES) {
     map.set(code, [makeTierBucket(), makeTierBucket(), makeTierBucket(), makeTierBucket()]);
   }
@@ -93,10 +104,10 @@ function recordCharge(acc, code, { setting, modifiers, gross, cash, min, max, pa
   bucket.rowCount++;
 
   const g = parsePositiveNumber(gross);
-  if (g !== null) bucket.grossValues.add(round2(g));
+  if (g !== null) acc.addValue(bucket.grossValues, round2(g));
 
   const c = parsePositiveNumber(cash);
-  if (c !== null) bucket.cashValues.add(round2(c));
+  if (c !== null) acc.addValue(bucket.cashValues, round2(c));
 
   const mn = parsePositiveNumber(min);
   if (mn !== null) {
@@ -118,7 +129,7 @@ function recordCharge(acc, code, { setting, modifiers, gross, cash, min, max, pa
     if (bucket.minNegotiated === null || r < bucket.minNegotiated) bucket.minNegotiated = r;
     if (bucket.maxNegotiated === null || r > bucket.maxNegotiated) bucket.maxNegotiated = r;
     const pk = `${String(payerName || '').trim().toUpperCase()}||${String(planName || '').trim().toUpperCase()}`;
-    if (pk !== '||') bucket.payerKeys.add(pk);
+    if (pk !== '||') acc.addValue(bucket.payerKeys, pk);
   }
 }
 
@@ -400,6 +411,7 @@ function createCsvProcessor(acc, options = {}) {
   }
 
   function pushLine(line) {
+    if (Buffer.byteLength(line) + Buffer.byteLength(pendingRecord) > options.maxRecordBytes) throw new Error('CSV record size limit exceeded');
     if (pendingRecord) {
       pendingRecord += '\n' + line;
       if (hasOddQuotes(line)) pendingQuoteOdd = !pendingQuoteOdd;
@@ -435,6 +447,7 @@ function createCsvProcessor(acc, options = {}) {
         start = nl + 1;
       }
       if (start > 0) rem = rem.slice(start);
+      if (Buffer.byteLength(rem) + Buffer.byteLength(pendingRecord) > options.maxRecordBytes) throw new Error('CSV record size limit exceeded');
     },
     finish() {
       if (rem.length > 0) {
@@ -442,6 +455,7 @@ function createCsvProcessor(acc, options = {}) {
         rem = '';
         pushLine(line);
       }
+      if (pendingQuoteOdd) throw new Error('Incomplete quoted CSV record');
       if (pendingRecord) {
         const rec = pendingRecord;
         pendingRecord = '';
@@ -470,18 +484,7 @@ function createJsonProcessor(acc, options = {}) {
   );
   const preferFacilityBillingClass = Boolean(options.preferFacilityBillingClass);
 
-  let state = 'seek_key'; // seek_key -> in_array -> done
-  let headerSample = '';
-  let carry = '';
-  let inStr = false;
-  let esc = false;
-  let depth = 0;
-  let objChunks = [];
-  let itemCount = 0;
-  let firstChunk = true;
-
   function handleItem(jsonStr) {
-    itemCount++;
     let maybeMatch = false;
     for (let i = 0; i < PROCEDURE_CODES.length; i++) {
       if (jsonStr.includes(`"${PROCEDURE_CODES[i]}"`)) {
@@ -564,100 +567,7 @@ function createJsonProcessor(acc, options = {}) {
     }
   }
 
-  function parseArraySlice(s) {
-    let start = depth > 0 ? 0 : -1;
-    for (let i = 0; i < s.length; i++) {
-      const ch = s.charCodeAt(i);
-      if (inStr) {
-        if (esc) {
-          esc = false;
-        } else if (ch === 92) {
-          // '\\'
-          esc = true;
-        } else if (ch === 34) {
-          // '"'
-          inStr = false;
-        }
-        continue;
-      }
-      if (ch === 34) {
-        inStr = true;
-      } else if (ch === 123) {
-        // '{'
-        if (depth === 0) {
-          start = i;
-          objChunks = [];
-        }
-        depth++;
-      } else if (ch === 125) {
-        // '}'
-        depth--;
-        if (depth === 0) {
-          objChunks.push(s.slice(start, i + 1));
-          handleItem(objChunks.join(''));
-          objChunks = [];
-          start = -1;
-        }
-      } else if (ch === 93 && depth === 0) {
-        // ']'
-        state = 'done';
-        return;
-      }
-    }
-    if (depth > 0 && start >= 0) {
-      objChunks.push(s.slice(start));
-    }
-  }
-
-  return {
-    push(textChunk) {
-      let text = textChunk;
-      if (firstChunk) {
-        firstChunk = false;
-        if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-      }
-      if (headerSample.length < 8192) {
-        headerSample += text.slice(0, 8192 - headerSample.length);
-      }
-      if (state === 'done') return;
-      if (state === 'seek_key') {
-        carry += text;
-        const kIdx = carry.indexOf('"standard_charge_information"');
-        if (kIdx === -1) {
-          if (carry.length > 64) carry = carry.slice(-64);
-          return;
-        }
-        const arrIdx = carry.indexOf('[', kIdx);
-        if (arrIdx === -1) {
-          carry = carry.slice(kIdx);
-          return;
-        }
-        state = 'in_array';
-        const rest = carry.slice(arrIdx + 1);
-        carry = '';
-        parseArraySlice(rest);
-        return;
-      }
-      if (state === 'in_array') {
-        parseArraySlice(text);
-      }
-    },
-    finish() {
-      if (state === 'seek_key') {
-        throw new Error('Non-standard CMS JSON: missing "standard_charge_information" array');
-      }
-      const hnMatch = headerSample.match(/"hospital_name"\s*:\s*"((?:\\.|[^"\\])*)"/);
-      const verMatch = headerSample.match(/"version"\s*:\s*"((?:\\.|[^"\\])*)"/);
-      const hospitalName = hnMatch ? JSON.parse(`"${hnMatch[1]}"`) : null;
-      const templateVersion = verMatch ? JSON.parse(`"${verMatch[1]}"`) : 'unknown';
-      return {
-        hospitalName,
-        templateVersion,
-        format: 'json',
-        recordsProcessed: itemCount
-      };
-    }
-  };
+  return createJsonDocumentScanner(handleItem, options);
 }
 
 // ============================================================================
@@ -673,12 +583,15 @@ export async function extractFromStream(
     adapter = null,
     transformCsvCols = null,
     acceptedCodeTypes = null,
-    preferFacilityBillingClass = true
+    preferFacilityBillingClass = true,
+    limits = {}
   }
 ) {
   const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;
   const adapterOpts = adapterObj?.createExtractorOptions ? adapterObj.createExtractorOptions() : {};
+  const resourceLimits = {maxRecordBytes: 32 * 1024 * 1024, maxAccumulatorEntries: 200000, maxAccumulatorBytes: 128 * 1024 * 1024, maxSourceBytes: 32 * 1024 ** 3, maxExpandedBytes: 64 * 1024 ** 3, maxExpansionRatio: 1000, ...limits};
   const processorOpts = {
+    maxRecordBytes: resourceLimits.maxRecordBytes,
     transformCsvCols: transformCsvCols || adapterOpts.transformCsvCols || null,
     acceptedCodeTypes: acceptedCodeTypes || adapterOpts.acceptedCodeTypes || null,
     preferFacilityBillingClass: preferFacilityBillingClass || Boolean(adapterOpts.preferFacilityBillingClass)
@@ -691,25 +604,26 @@ export async function extractFromStream(
   let isZip = false;
   let zipEntryName = null;
 
-  const acc = createAccumulator();
-  const decoder = new TextDecoder('utf-8');
+  const acc = createAccumulator(resourceLimits.maxAccumulatorEntries, resourceLimits.maxAccumulatorBytes);
+  const decoder = new TextDecoder('utf-8', {fatal: true});
   let processor = null;
 
+  let payloadPrefix = '';
   function onPayloadChunk(buf) {
     uncompressedBytes += buf.length;
+    if (uncompressedBytes > resourceLimits.maxExpandedBytes) throw new Error('Expanded MRF byte limit exceeded');
+    if (isZip && uncompressedBytes > Math.max(1024 * 1024, sourceBytes * resourceLimits.maxExpansionRatio)) throw new Error('ZIP expansion ratio limit exceeded');
+    let text = decoder.decode(buf, { stream: true });
     if (!processor) {
-      // Sniff leading non-BOM/non-whitespace byte: '{' -> JSON, else CSV
-      let i = 0;
-      if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) i = 3;
-      while (i < buf.length && (buf[i] === 0x20 || buf[i] === 0x09 || buf[i] === 0x0a || buf[i] === 0x0d)) i++;
-      const lead = buf[i];
-      if (lead === 0x7b) {
-        processor = createJsonProcessor(acc, processorOpts);
-      } else {
-        processor = createCsvProcessor(acc, processorOpts);
-      }
+      payloadPrefix += text;
+      if (Buffer.byteLength(payloadPrefix) > resourceLimits.maxRecordBytes) throw new Error('MRF leading whitespace size limit exceeded');
+      const trimmed = payloadPrefix.replace(/^\uFEFF/, '').trimStart();
+      if (!trimmed) return;
+      processor = trimmed[0] === '{' ? createJsonProcessor(acc, processorOpts) : createCsvProcessor(acc, processorOpts);
+      text = payloadPrefix.replace(/^\uFEFF/, '').trimStart();
+      payloadPrefix = '';
     }
-    processor.push(decoder.decode(buf, { stream: true }));
+    processor.push(text);
   }
 
   let sniffed = false;
@@ -724,6 +638,7 @@ export async function extractFromStream(
     const buf = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
     hash.update(buf);
     sourceBytes += buf.length;
+    if (sourceBytes > resourceLimits.maxSourceBytes) throw new Error('Source MRF byte limit exceeded');
 
     if (!sniffed) {
       sniffBuf = Buffer.concat([sniffBuf, buf]);
@@ -747,7 +662,9 @@ export async function extractFromStream(
         if (method === 8) {
           zipMode = 'deflate';
           inflate = zlib.createInflateRaw();
-          inflate.on('data', onPayloadChunk);
+          inflate.on('data', chunk => {
+            try { onPayloadChunk(chunk); } catch (error) { inflate.destroy(error); }
+          });
           inflatePromise = new Promise((resolve, reject) => {
             inflate.on('end', () => {
               inflateDone = true;
@@ -759,6 +676,8 @@ export async function extractFromStream(
               else reject(err);
             });
           });
+          // Attach a handler immediately; rejection is awaited at the end.
+          inflatePromise.catch(() => {});
           if (firstData.length > 0) inflate.write(firstData);
         } else if (method === 0) {
           zipMode = 'store';
@@ -782,7 +701,11 @@ export async function extractFromStream(
       if (!inflateDone) {
         const ok = inflate.write(buf);
         if (!ok) {
-          await new Promise((resolve) => inflate.once('drain', resolve));
+          await new Promise((resolve, reject) => {
+            const done = error => { inflate.off('drain', onDrain); inflate.off('error', onError); error ? reject(error) : resolve(); };
+            const onDrain = () => done(); const onError = error => done(error);
+            inflate.once('drain', onDrain); inflate.once('error', onError);
+          });
         }
       }
     } else if (zipMode === 'store') {
@@ -795,6 +718,9 @@ export async function extractFromStream(
       onPayloadChunk(buf);
     }
   }
+
+  if (zipMode === 'store' && zipRemainingStore > 0) throw new Error('Truncated stored ZIP payload');
+  if (!sniffed && sniffBuf.length >= 4 && sniffBuf.readUInt32LE(0) === 0x04034b50) throw new Error('Truncated ZIP header');
 
   // Handle tiny non-ZIP files (< 4 bytes)
   if (!sniffed && sniffBuf.length > 0) {
@@ -865,11 +791,11 @@ export async function extractFromUrl(sourceUrl, { hospitalId, hospitalName, adap
     targetUrl = verified.mrfUrl || sourceUrl;
   }
 
-  const res = await fetch(targetUrl, {
+  const res = await publicFetch(targetUrl, {
     headers: {
       'User-Agent': 'Loopfunder-HospitalPriceAtlas/0.1 (+https://loopfunder.com)'
     },
-    redirect: 'follow'
+    timeoutMs: 120000
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} fetching ${targetUrl}`);

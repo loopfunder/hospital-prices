@@ -20,7 +20,7 @@ export const ADAPTERS = Object.freeze({
 
 export function getAdapter(adapterName) {
   if (!adapterName) return null;
-  const adapter = ADAPTERS[adapterName];
+  const adapter = Object.hasOwn(ADAPTERS, adapterName) ? ADAPTERS[adapterName] : null;
   if (!adapter) {
     throw new Error(
       `Unknown adapter "${adapterName}". Available adapters: ${Object.keys(ADAPTERS).join(', ')}`

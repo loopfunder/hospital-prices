@@ -1,3 +1,4 @@
+import { publicFetch, boundedText } from '../tools/public-fetch.mjs';
 /**
  * Adapter: Encompass Health Rehabilitation Hospital of Austin (encompass-health)
  *
@@ -26,13 +27,13 @@ const USER_AGENT = 'Loopfunder-HospitalPriceAtlas/0.1 (+https://loopfunder.com)'
  */
 export function parseCmsHptTxt(text) {
   const blocks = [];
-  let cur = {};
+  let cur = Object.create(null);
   for (const rawLine of String(text || '').split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) {
       if (Object.keys(cur).length > 0) {
         blocks.push(cur);
-        cur = {};
+        cur = Object.create(null);
       }
       continue;
     }
@@ -42,7 +43,7 @@ export function parseCmsHptTxt(text) {
     const val = line.slice(colon + 1).trim();
     if (key === 'location-name' && Object.keys(cur).length > 0) {
       blocks.push(cur);
-      cur = {};
+      cur = Object.create(null);
     }
     cur[key] = val;
   }
@@ -54,7 +55,7 @@ export function parseCmsHptTxt(text) {
  * Verify that `slot.cms_hpt_url` on `slot.registered_domain` explicitly declares
  * `mrf-url` matching `slot.mrf_url`.
  */
-export async function verifySourceUrl(slot, { fetchImpl = fetch } = {}) {
+export async function verifySourceUrl(slot, { fetchImpl = null } = {}) {
   if (!slot?.cms_hpt_url || !slot?.registered_domain || !slot?.mrf_url) {
     throw new Error('encompass-health adapter requires slot.cms_hpt_url, slot.registered_domain, and slot.mrf_url');
   }
@@ -66,14 +67,15 @@ export async function verifySourceUrl(slot, { fetchImpl = fetch } = {}) {
     );
   }
 
-  const res = await fetchImpl(slot.cms_hpt_url, {
+  const res = await publicFetch(slot.cms_hpt_url, {
+    fetchImpl, allowedHost: slot.registered_domain,
     headers: { 'User-Agent': USER_AGENT },
-    redirect: 'follow'
+    timeoutMs: 30000
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} fetching ${slot.cms_hpt_url}`);
   }
-  const text = await res.text();
+  const text = await boundedText(res);
   const blocks = parseCmsHptTxt(text);
   const match = blocks.find((b) => b['mrf-url'] === slot.mrf_url);
   if (!match) {

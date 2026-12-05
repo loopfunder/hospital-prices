@@ -12,6 +12,6 @@
     "extract": "node tools/extract.mjs",
     "check": "node tools/desk-check/atlas-item.mjs",
     "build": "node tools/build-atlas.mjs",
-    "test": "node --test test/test.mjs"
+    "test": "node --test test/*.mjs"
   }
 }

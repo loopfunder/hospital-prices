@@ -1,0 +1,34 @@
+{
+  "project": "hospital-prices",
+  "licence": "CC0-1.0",
+  "metro": "Austin-Round Rock-San Marcos, TX",
+  "items": [
+    {
+      "id": "ascension-seton-austin",
+      "hospital_name": "Ascension Seton Medical Center Austin",
+      "path": "data/hospitals/ascension-seton-austin.json",
+      "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+      "source_sha256": "e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
+      "template_version": "3.0.0",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "christus-santa-rosa-san-marcos",
+      "hospital_name": "CHRISTUS Santa Rosa Hospital - San Marcos",
+      "path": "data/hospitals/christus-santa-rosa-san-marcos.json",
+      "source_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json",
+      "source_sha256": "50243b197b5f3a9bd652c293fca4fd2aca22539a5c77e6deb951494b724c4ae6",
+      "template_version": "3.0.0",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "texas-childrens-north-austin",
+      "hospital_name": "Texas Children's Hospital North Austin Campus",
+      "path": "data/hospitals/texas-childrens-north-austin.json",
+      "source_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
+      "source_sha256": "711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801",
+      "template_version": "3.0.0",
+      "licence": "CC0-1.0"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ascension-seton-austin",
+  "hospital_name": "Ascension Seton Medical Center Austin",
+  "health_system": "Ascension Seton",
+  "city": "Austin",
+  "state": "TX",
+  "address": "1201 W 38th St, Austin, TX 78705",
+  "type_2_npi": "1164526786",
+  "registered_domain": "healthcare.ascension.org",
+  "cms_hpt_url": "https://healthcare.ascension.org/cms-hpt.txt",
+  "source_page_url": "https://healthcare.ascension.org/price-transparency",
+  "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+  "expected_format": "csv-tall-zip",
+  "status": "ready",
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,66 @@
+{
+  "hospital_name": "Fixture General Hospital",
+  "last_updated_on": "2026-02-01",
+  "version": "3.0.0",
+  "location_name": ["Fixture General Hospital"],
+  "hospital_address": ["100 Main St, Austin, TX 78701"],
+  "type_2_npi": ["1234567890"],
+  "license_information": { "license_number": "100001", "state": "TX" },
+  "attestation": {
+    "attestation": "To the best of its knowledge and belief, this hospital has included all applicable standard charge information in accordance with the requirements of 45 CFR 180.50.",
+    "confirm_attestation": true,
+    "attester_name": "Jane Attester"
+  },
+  "standard_charge_information": [
+    {
+      "description": "VAGINAL DELIVERY ONLY",
+      "code_information": [{ "code": "59409", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 4200, "discounted_cash": 2100.5, "minimum": 1200, "maximum": 3800, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 2400.25, "methodology": "case rate" }] }]
+    },
+    {
+      "description": "MRI BRAIN WO CONTRAST",
+      "code_information": [{ "code": "70551", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 3500.1, "discounted_cash": 1400, "minimum": 450, "maximum": 2200, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 900, "methodology": "fee schedule" }, { "payer_name": "Payer B", "plan_name": "HMO", "standard_charge_dollar": 1100.5, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "CT ABD PELVIS W CONTRAST",
+      "code_information": [{ "code": "74177", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 6800, "discounted_cash": 2720, "minimum": 500, "maximum": 4100, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 1950, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "US ABDOMEN COMPLETE",
+      "code_information": [{ "code": "76700", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 1100, "discounted_cash": 440, "minimum": 120, "maximum": 880, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 320, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "COMP METABOLIC PANEL",
+      "code_information": [{ "code": "80053", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 310, "discounted_cash": 124, "minimum": 12.5, "maximum": 190, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 45, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "CBC WITH DIFF",
+      "code_information": [{ "code": "85025", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 180, "discounted_cash": 72, "minimum": 8.25, "maximum": 115, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 28, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "ECG TRACING ONLY",
+      "code_information": [{ "code": "93005", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 420, "discounted_cash": 168, "minimum": 22, "maximum": 295, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 85, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "ECHO TTE DOPPLER",
+      "code_information": [{ "code": "93306", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 3900, "discounted_cash": 1560, "minimum": 340, "maximum": 2800, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 1150, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "ER VISIT LEVEL 3",
+      "code_information": [{ "code": "99283", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 1850, "discounted_cash": 740, "minimum": 180, "maximum": 1700, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 640, "methodology": "fee schedule" }] }]
+    },
+    {
+      "description": "ER VISIT LEVEL 4",
+      "code_information": [{ "code": "99284", "type": "CPT" }],
+      "standard_charges": [{ "setting": "outpatient", "gross_charge": 3400, "discounted_cash": 1360, "minimum": 320, "maximum": 3100, "payers_information": [{ "payer_name": "Payer A", "plan_name": "PPO", "standard_charge_dollar": 1220, "methodology": "fee schedule" }] }]
+    }
+  ]
+}

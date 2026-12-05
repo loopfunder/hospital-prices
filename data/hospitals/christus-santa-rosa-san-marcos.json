@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "christus-santa-rosa-san-marcos",
+  "hospital_name": "CHRISTUS Santa Rosa Hospital - San Marcos",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 9326.00,
+      "min_negotiated": 2997.72,
+      "payer_rate_count": 26
+    },
+    "70551": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2251.00,
+      "min_negotiated": 218.85,
+      "payer_rate_count": 37
+    },
+    "74177": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2176.55,
+      "min_negotiated": 252.74,
+      "payer_rate_count": 37
+    },
+    "76700": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 1408.00,
+      "min_negotiated": 103.05,
+      "payer_rate_count": 35
+    },
+    "80053": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 145.00,
+      "min_negotiated": 9.86,
+      "payer_rate_count": 35
+    },
+    "85025": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 145.00,
+      "min_negotiated": 7.25,
+      "payer_rate_count": 35
+    },
+    "93005": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 471.00,
+      "min_negotiated": 37.81,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2743.00,
+      "min_negotiated": 330.64,
+      "payer_rate_count": 23
+    },
+    "99283": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2280.00,
+      "min_negotiated": 37.41,
+      "payer_rate_count": 31
+    },
+    "99284": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 3549.00,
+      "min_negotiated": 5.69,
+      "payer_rate_count": 29
+    }
+  },
+  "source_bytes": 171344773,
+  "source_sha256": "50243b197b5f3a9bd652c293fca4fd2aca22539a5c77e6deb951494b724c4ae6",
+  "source_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json",
+  "template_version": "3.0.0"
+}

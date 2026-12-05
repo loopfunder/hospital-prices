@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "ascension-seton-austin",
+  "hospital_name": "Ascension Seton Medical Center Austin",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 1052.19,
+      "gross_charge": 2922.75,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 109
+    },
+    "74177": {
+      "cash_price": 3447.00,
+      "gross_charge": 9575.00,
+      "max_negotiated": 4308.75,
+      "min_negotiated": 228.53,
+      "payer_rate_count": 109
+    },
+    "76700": {
+      "cash_price": 292.23,
+      "gross_charge": 811.75,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 109
+    },
+    "80053": {
+      "cash_price": 95.13,
+      "gross_charge": 264.25,
+      "max_negotiated": 118.91,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 108
+    },
+    "85025": {
+      "cash_price": 47.43,
+      "gross_charge": 131.75,
+      "max_negotiated": 74.48,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 108
+    },
+    "93005": {
+      "cash_price": 154.35,
+      "gross_charge": 428.75,
+      "max_negotiated": 364.44,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 45
+    },
+    "93306": {
+      "cash_price": 2389.50,
+      "gross_charge": 6637.50,
+      "max_negotiated": 5641.88,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 45
+    },
+    "99283": {
+      "cash_price": 626.71,
+      "gross_charge": 1740.88,
+      "max_negotiated": 2031.75,
+      "min_negotiated": 11.12,
+      "payer_rate_count": 108
+    },
+    "99284": {
+      "cash_price": 1126.08,
+      "gross_charge": 3128.00,
+      "max_negotiated": 3360.00,
+      "min_negotiated": 200.00,
+      "payer_rate_count": 108
+    }
+  },
+  "source_bytes": 257412838,
+  "source_sha256": "e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+  "template_version": "3.0.0"
+}

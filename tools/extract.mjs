@@ -1,0 +1,909 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency streaming extractor for CMS 45 CFR Part 180 Hospital Price
+ * Transparency Machine-Readable Files (MRFs).
+ *
+ * Supports:
+ * - CMS Standard JSON (v2.0 / v2.2 / v3.0.0) via incremental object streaming
+ * - CMS Standard CSV Tall & Wide (v2.0 / v2.2 / v3.0.0) via streaming line parser
+ * - Single-entry ZIP containers (method 8 deflate / method 0 store), including
+ *   hospitals that serve ZIP archives under a `.csv` or `.json` URL
+ *
+ * Computes exact SHA-256 and byte count over the raw source bytes as they stream,
+ * and emits a single byte-deterministic, < 64 KiB canonical `prices.json` (no timestamps).
+ */
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { Readable } from 'node:stream';
+import zlib from 'node:zlib';
+import { PROCEDURE_CODES, PROCEDURE_CODE_SET } from './procedures.mjs';
+import { round2, serializeCanonicalPrices } from './canonical.mjs';
+
+function parsePositiveNumber(raw) {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw > 0 ? raw : null;
+  }
+  const s = String(raw).trim();
+  if (!s) return null;
+  // Reject non-numeric placeholders like "N/A", "See notes", etc.
+  if (!/^[0-9]+(\.[0-9]+)?$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function normalizeSetting(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === 'outpatient' || s === 'inpatient' || s === 'both') return s;
+  return 'unknown';
+}
+
+function normalizeModifiers(raw) {
+  if (!raw) return '';
+  if (Array.isArray(raw)) {
+    return raw.map((x) => String(x || '').trim().toUpperCase()).filter(Boolean).sort().join('|');
+  }
+  return String(raw)
+    .split(/[|,;\s]+/)
+    .map((x) => x.trim().toUpperCase())
+    .filter(Boolean)
+    .sort()
+    .join('|');
+}
+
+function makeTierBucket() {
+  return {
+    grossValues: new Set(),
+    cashValues: new Set(),
+    minNegotiated: null,
+    maxNegotiated: null,
+    payerKeys: new Set(),
+    rowCount: 0
+  };
+}
+
+function createAccumulator() {
+  // 4 preference tiers per CPT code:
+  // 0: unmodified + (outpatient | both)
+  // 1: unmodified + other setting (inpatient/unknown)
+  // 2: modified + (outpatient | both)
+  // 3: modified + other setting
+  const map = new Map();
+  for (const code of PROCEDURE_CODES) {
+    map.set(code, [makeTierBucket(), makeTierBucket(), makeTierBucket(), makeTierBucket()]);
+  }
+  return map;
+}
+
+function tierIndex(setting, modifiers) {
+  const isMod = modifiers.length > 0;
+  const isOut = setting === 'outpatient' || setting === 'both';
+  if (!isMod && isOut) return 0;
+  if (!isMod && !isOut) return 1;
+  if (isMod && isOut) return 2;
+  return 3;
+}
+
+function recordCharge(acc, code, { setting, modifiers, gross, cash, min, max, payerName, planName, negotiatedDollar }) {
+  const tiers = acc.get(code);
+  if (!tiers) return;
+  const bucket = tiers[tierIndex(setting, modifiers)];
+  bucket.rowCount++;
+
+  const g = parsePositiveNumber(gross);
+  if (g !== null) bucket.grossValues.add(round2(g));
+
+  const c = parsePositiveNumber(cash);
+  if (c !== null) bucket.cashValues.add(round2(c));
+
+  const mn = parsePositiveNumber(min);
+  if (mn !== null) {
+    const r = round2(mn);
+    if (bucket.minNegotiated === null || r < bucket.minNegotiated) bucket.minNegotiated = r;
+    if (bucket.maxNegotiated === null || r > bucket.maxNegotiated) bucket.maxNegotiated = r;
+  }
+
+  const mx = parsePositiveNumber(max);
+  if (mx !== null) {
+    const r = round2(mx);
+    if (bucket.maxNegotiated === null || r > bucket.maxNegotiated) bucket.maxNegotiated = r;
+    if (bucket.minNegotiated === null || r < bucket.minNegotiated) bucket.minNegotiated = r;
+  }
+
+  const nd = parsePositiveNumber(negotiatedDollar);
+  if (nd !== null) {
+    const r = round2(nd);
+    if (bucket.minNegotiated === null || r < bucket.minNegotiated) bucket.minNegotiated = r;
+    if (bucket.maxNegotiated === null || r > bucket.maxNegotiated) bucket.maxNegotiated = r;
+    const pk = `${String(payerName || '').trim().toUpperCase()}||${String(planName || '').trim().toUpperCase()}`;
+    if (pk !== '||') bucket.payerKeys.add(pk);
+  }
+}
+
+function medianOfSortedSet(set) {
+  if (set.size === 0) return null;
+  const arr = [...set].sort((a, b) => a - b);
+  const mid = Math.floor(arr.length / 2);
+  if (arr.length % 2 === 1) return round2(arr[mid]);
+  return round2((arr[mid - 1] + arr[mid]) / 2);
+}
+
+function finalizeProcedures(acc) {
+  const procedures = {};
+  for (const code of PROCEDURE_CODES) {
+    const tiers = acc.get(code);
+    // Pick highest-priority non-empty tier
+    const chosen = tiers.find((t) => t.rowCount > 0) || makeTierBucket();
+    // If chosen tier lacks gross/cash but another unmodified tier has it, keep strictly
+    // within chosen tier so gross/cash/min/max come from a consistent setting slice.
+    const gross_charge = medianOfSortedSet(chosen.grossValues);
+    const cash_price = medianOfSortedSet(chosen.cashValues);
+    const min_negotiated = chosen.minNegotiated;
+    const max_negotiated = chosen.maxNegotiated;
+    const payer_rate_count = chosen.payerKeys.size;
+
+    procedures[code] = {
+      cash_price,
+      gross_charge,
+      max_negotiated,
+      min_negotiated,
+      payer_rate_count
+    };
+  }
+  return procedures;
+}
+
+// ============================================================================
+// RFC 4180 CSV parser + CMS Tall/Wide streaming handler
+// ============================================================================
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQ = false;
+        }
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQ = true;
+    } else if (ch === ',') {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function hasOddQuotes(str) {
+  let count = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str.charCodeAt(i) === 34) count++;
+  }
+  return (count & 1) === 1;
+}
+
+function createCsvProcessor(acc) {
+  let recordNum = 0;
+  let pendingRecord = '';
+  let pendingQuoteOdd = false;
+  let rem = '';
+  let metaHeaders = null;
+  let metaValues = null;
+  let hospitalName = null;
+  let templateVersion = null;
+  let layout = null; // 'csv-tall' | 'csv-wide'
+
+  let colMap = null;
+  let codeCols = [];
+  let widePayerCols = []; // [{ idx, payerName, planName }]
+  let idxSetting = -1;
+  let idxModifiers = -1;
+  let idxGross = -1;
+  let idxCash = -1;
+  let idxMin = -1;
+  let idxMax = -1;
+  let idxPayer = -1;
+  let idxPlan = -1;
+  let idxNegDollar = -1;
+  let firstChunk = true;
+
+  function processRecord(record) {
+    recordNum++;
+    if (recordNum === 1) {
+      const cols = parseCsvLine(record).map((c) => c.trim().toLowerCase());
+      if (cols[0] !== 'hospital_name') {
+        throw new Error(
+          `Non-standard CMS CSV: row 1 col 0 is "${cols[0]}", expected "hospital_name" (hospital needs adapter)`
+        );
+      }
+      metaHeaders = cols;
+      return;
+    }
+    if (recordNum === 2) {
+      metaValues = parseCsvLine(record).map((c) => c.trim());
+      const hnIdx = metaHeaders.indexOf('hospital_name');
+      const verIdx = metaHeaders.indexOf('version');
+      hospitalName = hnIdx >= 0 ? metaValues[hnIdx] || null : null;
+      templateVersion = verIdx >= 0 ? metaValues[verIdx] || null : null;
+      return;
+    }
+    if (recordNum === 3) {
+      const cols = parseCsvLine(record).map((c) => c.trim());
+      const lower = cols.map((c) => c.toLowerCase());
+      if (lower[0] !== 'description') {
+        throw new Error(
+          `Non-standard CMS CSV: row 3 col 0 is "${lower[0]}", expected "description" (hospital needs adapter)`
+        );
+      }
+      colMap = new Map(lower.map((c, i) => [c, i]));
+
+      for (let i = 1; i <= 20; i++) {
+        const ci = colMap.get(`code|${i}`);
+        const ti = colMap.get(`code|${i}|type`);
+        if (ci !== undefined && ti !== undefined) {
+          codeCols.push([ci, ti]);
+        }
+      }
+      if (codeCols.length === 0) {
+        throw new Error('Non-standard CMS CSV: no code|1 and code|1|type columns found');
+      }
+
+      idxSetting = colMap.get('setting') ?? -1;
+      idxModifiers = colMap.get('modifiers') ?? -1;
+      idxGross = colMap.get('standard_charge|gross') ?? -1;
+      idxCash = colMap.get('standard_charge|discounted_cash') ?? -1;
+      idxMin = colMap.get('standard_charge|min') ?? -1;
+      idxMax = colMap.get('standard_charge|max') ?? -1;
+      idxPayer = colMap.get('payer_name') ?? -1;
+      idxPlan = colMap.get('plan_name') ?? -1;
+      idxNegDollar = colMap.get('standard_charge|negotiated_dollar') ?? -1;
+
+      if (idxPayer >= 0 && idxPlan >= 0) {
+        layout = 'csv-tall';
+      } else {
+        // Detect Wide CSV payer columns: standard_charge|<payer>|<plan>|negotiated_dollar
+        for (let i = 0; i < cols.length; i++) {
+          const parts = cols[i].split('|');
+          if (
+            parts.length === 4 &&
+            parts[0].toLowerCase() === 'standard_charge' &&
+            parts[3].toLowerCase() === 'negotiated_dollar'
+          ) {
+            widePayerCols.push({
+              idx: i,
+              payerName: parts[1],
+              planName: parts[2]
+            });
+          }
+        }
+        layout = 'csv-wide';
+      }
+      return;
+    }
+
+    // Fast pre-filter before full CSV parsing (crucial for 15M+ row MRFs)
+    let maybeMatch = false;
+    for (let i = 0; i < PROCEDURE_CODES.length; i++) {
+      if (record.includes(PROCEDURE_CODES[i])) {
+        maybeMatch = true;
+        break;
+      }
+    }
+    if (!maybeMatch) return;
+
+    const cols = parseCsvLine(record);
+    const matchedCodes = [];
+    for (let i = 0; i < codeCols.length; i++) {
+      const [ci, ti] = codeCols[i];
+      const code = (cols[ci] || '').trim().toUpperCase();
+      const type = (cols[ti] || '').trim().toUpperCase();
+      if (PROCEDURE_CODE_SET.has(code) && (type === 'CPT' || type === 'HCPCS')) {
+        if (!matchedCodes.includes(code)) matchedCodes.push(code);
+      }
+    }
+    if (matchedCodes.length === 0) return;
+
+    const setting = idxSetting >= 0 ? normalizeSetting(cols[idxSetting]) : 'unknown';
+    const modifiers = idxModifiers >= 0 ? normalizeModifiers(cols[idxModifiers]) : '';
+    const gross = idxGross >= 0 ? cols[idxGross] : null;
+    const cash = idxCash >= 0 ? cols[idxCash] : null;
+    const min = idxMin >= 0 ? cols[idxMin] : null;
+    const max = idxMax >= 0 ? cols[idxMax] : null;
+
+    if (layout === 'csv-tall') {
+      const payerName = idxPayer >= 0 ? cols[idxPayer] : '';
+      const planName = idxPlan >= 0 ? cols[idxPlan] : '';
+      const negotiatedDollar = idxNegDollar >= 0 ? cols[idxNegDollar] : null;
+      for (const code of matchedCodes) {
+        recordCharge(acc, code, {
+          setting,
+          modifiers,
+          gross,
+          cash,
+          min,
+          max,
+          payerName,
+          planName,
+          negotiatedDollar
+        });
+      }
+    } else {
+      // Wide CSV: record base charge once, then each positive payer negotiated_dollar column
+      for (const code of matchedCodes) {
+        let sawPayer = false;
+        for (let j = 0; j < widePayerCols.length; j++) {
+          const wp = widePayerCols[j];
+          const nd = cols[wp.idx];
+          if (parsePositiveNumber(nd) !== null) {
+            sawPayer = true;
+            recordCharge(acc, code, {
+              setting,
+              modifiers,
+              gross,
+              cash,
+              min,
+              max,
+              payerName: wp.payerName,
+              planName: wp.planName,
+              negotiatedDollar: nd
+            });
+          }
+        }
+        if (!sawPayer) {
+          recordCharge(acc, code, {
+            setting,
+            modifiers,
+            gross,
+            cash,
+            min,
+            max,
+            payerName: '',
+            planName: '',
+            negotiatedDollar: null
+          });
+        }
+      }
+    }
+  }
+
+  function pushLine(line) {
+    if (pendingRecord) {
+      pendingRecord += '\n' + line;
+      if (hasOddQuotes(line)) pendingQuoteOdd = !pendingQuoteOdd;
+      if (!pendingQuoteOdd) {
+        const rec = pendingRecord;
+        pendingRecord = '';
+        processRecord(rec);
+      }
+      return;
+    }
+    if (line.includes('"') && hasOddQuotes(line)) {
+      pendingRecord = line;
+      pendingQuoteOdd = true;
+      return;
+    }
+    if (line.length > 0) processRecord(line);
+  }
+
+  return {
+    push(textChunk) {
+      let chunk = textChunk;
+      if (firstChunk) {
+        firstChunk = false;
+        if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1);
+      }
+      rem += chunk;
+      let start = 0;
+      let nl;
+      while ((nl = rem.indexOf('\n', start)) !== -1) {
+        let end = nl;
+        if (end > start && rem.charCodeAt(end - 1) === 13) end--;
+        pushLine(rem.slice(start, end));
+        start = nl + 1;
+      }
+      if (start > 0) rem = rem.slice(start);
+    },
+    finish() {
+      if (rem.length > 0) {
+        const line = rem.endsWith('\r') ? rem.slice(0, -1) : rem;
+        rem = '';
+        pushLine(line);
+      }
+      if (pendingRecord) {
+        const rec = pendingRecord;
+        pendingRecord = '';
+        processRecord(rec);
+      }
+      if (recordNum < 3) {
+        throw new Error(`Incomplete CMS CSV: only ${recordNum} records found`);
+      }
+      return {
+        hospitalName,
+        templateVersion: templateVersion || 'unknown',
+        format: layout || 'csv-tall',
+        recordsProcessed: recordNum
+      };
+    }
+  };
+}
+
+// ============================================================================
+// CMS Standard JSON (v2.0 / v2.2 / v3.0.0) streaming object scanner
+// ============================================================================
+
+function createJsonProcessor(acc) {
+  let state = 'seek_key'; // seek_key -> in_array -> done
+  let headerSample = '';
+  let carry = '';
+  let inStr = false;
+  let esc = false;
+  let depth = 0;
+  let objChunks = [];
+  let itemCount = 0;
+  let firstChunk = true;
+
+  function handleItem(jsonStr) {
+    itemCount++;
+    let maybeMatch = false;
+    for (let i = 0; i < PROCEDURE_CODES.length; i++) {
+      if (jsonStr.includes(`"${PROCEDURE_CODES[i]}"`)) {
+        maybeMatch = true;
+        break;
+      }
+    }
+    if (!maybeMatch) return;
+
+    const item = JSON.parse(jsonStr);
+    const matchedCodes = [];
+    for (const ci of item.code_information || []) {
+      const code = String(ci.code || '').trim().toUpperCase();
+      const type = String(ci.type || '').trim().toUpperCase();
+      if (PROCEDURE_CODE_SET.has(code) && (type === 'CPT' || type === 'HCPCS')) {
+        if (!matchedCodes.includes(code)) matchedCodes.push(code);
+      }
+    }
+    if (matchedCodes.length === 0) return;
+
+    for (const sc of item.standard_charges || []) {
+      const setting = normalizeSetting(sc.setting);
+      const modifiers = normalizeModifiers(sc.modifier_code ?? sc.modifiers);
+      const gross = sc.gross_charge ?? sc.gross ?? null;
+      const cash = sc.discounted_cash ?? null;
+      const min = sc.minimum ?? null;
+      const max = sc.maximum ?? null;
+      const payers = Array.isArray(sc.payers_information) ? sc.payers_information : [];
+
+      for (const code of matchedCodes) {
+        if (payers.length === 0) {
+          recordCharge(acc, code, {
+            setting,
+            modifiers,
+            gross,
+            cash,
+            min,
+            max,
+            payerName: '',
+            planName: '',
+            negotiatedDollar: null
+          });
+        } else {
+          let recordedAny = false;
+          for (const pi of payers) {
+            const nd = pi.standard_charge_dollar ?? pi.negotiated_dollar ?? null;
+            if (parsePositiveNumber(nd) !== null) {
+              recordedAny = true;
+              recordCharge(acc, code, {
+                setting,
+                modifiers,
+                gross,
+                cash,
+                min,
+                max,
+                payerName: pi.payer_name || '',
+                planName: pi.plan_name || '',
+                negotiatedDollar: nd
+              });
+            }
+          }
+          if (!recordedAny) {
+            recordCharge(acc, code, {
+              setting,
+              modifiers,
+              gross,
+              cash,
+              min,
+              max,
+              payerName: '',
+              planName: '',
+              negotiatedDollar: null
+            });
+          }
+        }
+      }
+    }
+  }
+
+  function parseArraySlice(s) {
+    let start = depth > 0 ? 0 : -1;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      if (inStr) {
+        if (esc) {
+          esc = false;
+        } else if (ch === 92) {
+          // '\\'
+          esc = true;
+        } else if (ch === 34) {
+          // '"'
+          inStr = false;
+        }
+        continue;
+      }
+      if (ch === 34) {
+        inStr = true;
+      } else if (ch === 123) {
+        // '{'
+        if (depth === 0) {
+          start = i;
+          objChunks = [];
+        }
+        depth++;
+      } else if (ch === 125) {
+        // '}'
+        depth--;
+        if (depth === 0) {
+          objChunks.push(s.slice(start, i + 1));
+          handleItem(objChunks.join(''));
+          objChunks = [];
+          start = -1;
+        }
+      } else if (ch === 93 && depth === 0) {
+        // ']'
+        state = 'done';
+        return;
+      }
+    }
+    if (depth > 0 && start >= 0) {
+      objChunks.push(s.slice(start));
+    }
+  }
+
+  return {
+    push(textChunk) {
+      let text = textChunk;
+      if (firstChunk) {
+        firstChunk = false;
+        if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+      }
+      if (headerSample.length < 8192) {
+        headerSample += text.slice(0, 8192 - headerSample.length);
+      }
+      if (state === 'done') return;
+      if (state === 'seek_key') {
+        carry += text;
+        const kIdx = carry.indexOf('"standard_charge_information"');
+        if (kIdx === -1) {
+          if (carry.length > 64) carry = carry.slice(-64);
+          return;
+        }
+        const arrIdx = carry.indexOf('[', kIdx);
+        if (arrIdx === -1) {
+          carry = carry.slice(kIdx);
+          return;
+        }
+        state = 'in_array';
+        const rest = carry.slice(arrIdx + 1);
+        carry = '';
+        parseArraySlice(rest);
+        return;
+      }
+      if (state === 'in_array') {
+        parseArraySlice(text);
+      }
+    },
+    finish() {
+      if (state === 'seek_key') {
+        throw new Error('Non-standard CMS JSON: missing "standard_charge_information" array');
+      }
+      const hnMatch = headerSample.match(/"hospital_name"\s*:\s*"((?:\\.|[^"\\])*)"/);
+      const verMatch = headerSample.match(/"version"\s*:\s*"((?:\\.|[^"\\])*)"/);
+      const hospitalName = hnMatch ? JSON.parse(`"${hnMatch[1]}"`) : null;
+      const templateVersion = verMatch ? JSON.parse(`"${verMatch[1]}"`) : 'unknown';
+      return {
+        hospitalName,
+        templateVersion,
+        format: 'json',
+        recordsProcessed: itemCount
+      };
+    }
+  };
+}
+
+// ============================================================================
+// Core streaming driver: hashes raw bytes, auto-detects ZIP/JSON/CSV
+// ============================================================================
+
+export async function extractFromStream(byteStream, { hospitalId, hospitalName, sourceUrl }) {
+  const t0 = Date.now();
+  const hash = crypto.createHash('sha256');
+  let sourceBytes = 0;
+  let uncompressedBytes = 0;
+  let isZip = false;
+  let zipEntryName = null;
+
+  const acc = createAccumulator();
+  const decoder = new TextDecoder('utf-8');
+  let processor = null;
+
+  function onPayloadChunk(buf) {
+    uncompressedBytes += buf.length;
+    if (!processor) {
+      // Sniff leading non-BOM/non-whitespace byte: '{' -> JSON, else CSV
+      let i = 0;
+      if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) i = 3;
+      while (i < buf.length && (buf[i] === 0x20 || buf[i] === 0x09 || buf[i] === 0x0a || buf[i] === 0x0d)) i++;
+      const lead = buf[i];
+      if (lead === 0x7b) {
+        processor = createJsonProcessor(acc);
+      } else {
+        processor = createCsvProcessor(acc);
+      }
+    }
+    processor.push(decoder.decode(buf, { stream: true }));
+  }
+
+  let sniffed = false;
+  let sniffBuf = Buffer.alloc(0);
+  let zipMode = null; // 'deflate' | 'store'
+  let zipRemainingStore = 0;
+  let inflate = null;
+  let inflateDone = false;
+  let inflatePromise = null;
+
+  for await (const rawChunk of byteStream) {
+    const buf = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk);
+    hash.update(buf);
+    sourceBytes += buf.length;
+
+    if (!sniffed) {
+      sniffBuf = Buffer.concat([sniffBuf, buf]);
+      if (sniffBuf.length < 4) continue;
+      if (sniffBuf.readUInt32LE(0) === 0x04034b50) {
+        // ZIP local file header
+        if (sniffBuf.length < 30) continue;
+        const method = sniffBuf.readUInt16LE(8);
+        const compressedSize = sniffBuf.readUInt32LE(18);
+        const nameLen = sniffBuf.readUInt16LE(26);
+        const extraLen = sniffBuf.readUInt16LE(28);
+        const dataStart = 30 + nameLen + extraLen;
+        if (sniffBuf.length < dataStart) continue;
+
+        isZip = true;
+        zipEntryName = sniffBuf.subarray(30, 30 + nameLen).toString('utf8');
+        sniffed = true;
+        const firstData = sniffBuf.subarray(dataStart);
+        sniffBuf = null;
+
+        if (method === 8) {
+          zipMode = 'deflate';
+          inflate = zlib.createInflateRaw();
+          inflate.on('data', onPayloadChunk);
+          inflatePromise = new Promise((resolve, reject) => {
+            inflate.on('end', () => {
+              inflateDone = true;
+              resolve();
+            });
+            inflate.on('error', (err) => {
+              // Ignore trailing ZIP central directory bytes once stream finishes
+              if (inflateDone) resolve();
+              else reject(err);
+            });
+          });
+          if (firstData.length > 0) inflate.write(firstData);
+        } else if (method === 0) {
+          zipMode = 'store';
+          zipRemainingStore = compressedSize;
+          const slice = firstData.subarray(0, Math.min(firstData.length, zipRemainingStore));
+          zipRemainingStore -= slice.length;
+          if (slice.length > 0) onPayloadChunk(slice);
+        } else {
+          throw new Error(`Unsupported ZIP compression method ${method} for entry "${zipEntryName}"`);
+        }
+      } else {
+        sniffed = true;
+        const firstData = sniffBuf;
+        sniffBuf = null;
+        onPayloadChunk(firstData);
+      }
+      continue;
+    }
+
+    if (zipMode === 'deflate') {
+      if (!inflateDone) {
+        const ok = inflate.write(buf);
+        if (!ok) {
+          await new Promise((resolve) => inflate.once('drain', resolve));
+        }
+      }
+    } else if (zipMode === 'store') {
+      if (zipRemainingStore > 0) {
+        const slice = buf.subarray(0, Math.min(buf.length, zipRemainingStore));
+        zipRemainingStore -= slice.length;
+        if (slice.length > 0) onPayloadChunk(slice);
+      }
+    } else {
+      onPayloadChunk(buf);
+    }
+  }
+
+  // Handle tiny non-ZIP files (< 4 bytes)
+  if (!sniffed && sniffBuf.length > 0) {
+    onPayloadChunk(sniffBuf);
+  }
+
+  if (inflate && !inflateDone) {
+    inflate.end();
+  }
+  if (inflatePromise) {
+    await inflatePromise;
+  }
+
+  const tail = decoder.decode();
+  if (tail && processor) processor.push(tail);
+  if (!processor) {
+    throw new Error('Empty MRF stream; no parseable CMS JSON or CSV content');
+  }
+
+  const meta = processor.finish();
+  const procedures = finalizeProcedures(acc);
+  const sourceSha256 = hash.digest('hex');
+  const elapsedMs = Date.now() - t0;
+
+  const record = {
+    attested_original: true,
+    hospital_id: hospitalId,
+    hospital_name: hospitalName || meta.hospitalName || hospitalId,
+    licence: 'CC0-1.0',
+    procedures,
+    source_bytes: sourceBytes,
+    source_sha256: sourceSha256,
+    source_url: sourceUrl,
+    template_version: meta.templateVersion
+  };
+
+  const canonical = serializeCanonicalPrices(record);
+
+  return {
+    record,
+    canonical,
+    stats: {
+      elapsed_ms: elapsedMs,
+      source_bytes: sourceBytes,
+      uncompressed_bytes: uncompressedBytes,
+      is_zip: isZip,
+      zip_entry: zipEntryName,
+      detected_format: meta.format,
+      records_processed: meta.recordsProcessed,
+      output_bytes: Buffer.byteLength(canonical, 'utf8'),
+      output_sha256: crypto.createHash('sha256').update(canonical, 'utf8').digest('hex'),
+      peak_rss_mb: Math.round((process.memoryUsage().rss / 1048576) * 10) / 10
+    }
+  };
+}
+
+export async function extractFromUrl(sourceUrl, { hospitalId, hospitalName }) {
+  const res = await fetch(sourceUrl, {
+    headers: {
+      'User-Agent': 'Loopfunder-HospitalPriceAtlas/0.1 (+https://loopfunder.com)'
+    },
+    redirect: 'follow'
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} fetching ${sourceUrl}`);
+  }
+  if (!res.body) {
+    throw new Error(`Empty response body from ${sourceUrl}`);
+  }
+  return extractFromStream(Readable.fromWeb(res.body), {
+    hospitalId,
+    hospitalName,
+    sourceUrl
+  });
+}
+
+export async function extractFromFile(filePath, { hospitalId, hospitalName, sourceUrl }) {
+  const stream = fs.createReadStream(filePath, { highWaterMark: 256 * 1024 });
+  return extractFromStream(stream, {
+    hospitalId,
+    hospitalName,
+    sourceUrl
+  });
+}
+
+// ============================================================================
+// CLI entrypoint
+// ============================================================================
+
+function parseArgs(argv) {
+  const args = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--slot') args.slot = argv[++i];
+    else if (a === '--url') args.url = argv[++i];
+    else if (a === '--file') args.file = argv[++i];
+    else if (a === '--id') args.id = argv[++i];
+    else if (a === '--name') args.name = argv[++i];
+    else if (a === '--out') args.out = argv[++i];
+    else if (a === '--stats') args.stats = true;
+    else if (a === '--help' || a === '-h') args.help = true;
+    else throw new Error(`Unknown argument: ${a}`);
+  }
+  return args;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help || (!args.slot && !args.url && !args.file)) {
+    console.error(
+      'Usage:\n' +
+        '  node tools/extract.mjs --slot desk/items/<id>.json [--out data/hospitals/<id>.json] [--stats]\n' +
+        '  node tools/extract.mjs --url <mrf_url> --id <hospital_id> --name "<hospital_name>" [--out <path>] [--stats]\n' +
+        '  node tools/extract.mjs --file <local_mrf> --url <source_url> --id <hospital_id> [--name "<name>"] [--out <path>] [--stats]'
+    );
+    process.exit(args.help ? 0 : 1);
+  }
+
+  let hospitalId = args.id;
+  let hospitalName = args.name;
+  let sourceUrl = args.url;
+
+  if (args.slot) {
+    const slot = JSON.parse(fs.readFileSync(args.slot, 'utf8'));
+    if (slot.status === 'needs_adapter') {
+      throw new Error(`Slot "${slot.id}" is marked needs_adapter: ${slot.needs_adapter_reason}`);
+    }
+    hospitalId = hospitalId || slot.id;
+    hospitalName = hospitalName || slot.hospital_name;
+    sourceUrl = sourceUrl || slot.mrf_url;
+  }
+
+  if (!hospitalId || !sourceUrl) {
+    throw new Error('Both hospital id and source URL are required');
+  }
+
+  const result = args.file
+    ? await extractFromFile(args.file, { hospitalId, hospitalName, sourceUrl })
+    : await extractFromUrl(sourceUrl, { hospitalId, hospitalName });
+
+  if (args.out) {
+    fs.writeFileSync(args.out, result.canonical, 'utf8');
+  } else {
+    process.stdout.write(result.canonical);
+  }
+
+  if (args.stats) {
+    console.error(JSON.stringify(result.stats, null, 2));
+  }
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${fs.realpathSync(process.argv[1])}`).href;
+if (isMain) {
+  main().catch((err) => {
+    console.error(`extract error: ${err.message}`);
+    process.exit(1);
+  });
+}

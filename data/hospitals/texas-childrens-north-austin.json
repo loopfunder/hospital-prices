@@ -1,0 +1,82 @@
+{
+  "attested_original": true,
+  "hospital_id": "texas-childrens-north-austin",
+  "hospital_name": "Texas Children's Hospital North Austin Campus",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 2848.17,
+      "gross_charge": 4251.00,
+      "max_negotiated": 5382.70,
+      "min_negotiated": 1147.23,
+      "payer_rate_count": 29
+    },
+    "70551": {
+      "cash_price": 2782.51,
+      "gross_charge": 4153.00,
+      "max_negotiated": 3945.35,
+      "min_negotiated": 202.15,
+      "payer_rate_count": 31
+    },
+    "74177": {
+      "cash_price": 4893.01,
+      "gross_charge": 7303.00,
+      "max_negotiated": 6937.85,
+      "min_negotiated": 312.08,
+      "payer_rate_count": 31
+    },
+    "76700": {
+      "cash_price": 947.38,
+      "gross_charge": 1414.00,
+      "max_negotiated": 1344.25,
+      "min_negotiated": 104.75,
+      "payer_rate_count": 31
+    },
+    "80053": {
+      "cash_price": 714.56,
+      "gross_charge": 1066.50,
+      "max_negotiated": 1025.05,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 30
+    },
+    "85025": {
+      "cash_price": 130.99,
+      "gross_charge": 195.50,
+      "max_negotiated": 201.40,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 31
+    },
+    "93005": {
+      "cash_price": 435.84,
+      "gross_charge": 650.50,
+      "max_negotiated": 827.45,
+      "min_negotiated": 123.39,
+      "payer_rate_count": 29
+    },
+    "93306": {
+      "cash_price": 2742.98,
+      "gross_charge": 4094.00,
+      "max_negotiated": 3890.25,
+      "min_negotiated": 1105.11,
+      "payer_rate_count": 29
+    },
+    "99283": {
+      "cash_price": 1361.44,
+      "gross_charge": 2032.00,
+      "max_negotiated": 1930.40,
+      "min_negotiated": 51.36,
+      "payer_rate_count": 29
+    },
+    "99284": {
+      "cash_price": 2562.08,
+      "gross_charge": 3824.00,
+      "max_negotiated": 3632.80,
+      "min_negotiated": 1032.48,
+      "payer_rate_count": 29
+    }
+  },
+  "source_bytes": 40814659,
+  "source_sha256": "711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801",
+  "source_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
+  "template_version": "3.0.0"
+}

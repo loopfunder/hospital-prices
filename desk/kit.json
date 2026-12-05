@@ -1,0 +1,30 @@
+{
+  "slug": "hospital-prices",
+  "title": "Austin, TX Hospital Price Atlas",
+  "archetype": "data-atlas",
+  "metro": "Austin-Round Rock-San Marcos, TX",
+  "licence": "CC0-1.0",
+  "codeLicence": "Apache-2.0",
+  "slotKind": "file",
+  "probeFile": "prices.json",
+  "maxBytes": 65536,
+  "blindAgreement": {
+    "required": true,
+    "threshold": 2,
+    "hashAlgorithm": "sha256",
+    "knownLimit": "Independent agreement across 2 networks proves two runs fetched the same file and produced identical bytes, but an actor controlling multiple accounts and networks could manufacture agreement; a trusted weekly CPU audit re-runs the reference extractor as the backstop."
+  },
+  "attestationText": "By sending this you confirm you or your agent made it and you can publish it under CC0.",
+  "harmControls": {
+    "mandatoryNotice": "Published by the hospital; not a bill, quote or estimate of what you pay.",
+    "noRankings": true,
+    "sourceHashRequired": true,
+    "correctionsContact": "corrections@loopfunder.com"
+  },
+  "use": {
+    "formats": ["application/json", "application/x-ndjson"],
+    "index": "datapackage.json",
+    "combined": "data/all.ndjson",
+    "itemPattern": "data/hospitals/<id>.json"
+  }
+}

@@ -1,0 +1,13 @@
+hospital_name,last_updated_on,version,location_name,hospital_address,license_number|TX,type_2_npi,"Attestation",attester_name
+Fixture Wide CSV Hospital,2026-01-20,3.0.0,Fixture Wide CSV Hospital,"300 Lamar Blvd, Austin, TX 78704",100003|TX,1234567892,TRUE,Alex Attester
+description,code|1,code|1|type,modifiers,setting,standard_charge|gross,standard_charge|discounted_cash,standard_charge|Aetna|PPO|negotiated_dollar,standard_charge|BCBS|HMO|negotiated_dollar,standard_charge|min,standard_charge|max
+VAGINAL DELIVERY ONLY,59409,CPT,,outpatient,4000,2000,2200,1900,1900,2200
+MRI BRAIN WO,70551,CPT,,outpatient,3200,1280,900,1050.25,900,1050.25
+CT ABD PELVIS W,74177,CPT,,outpatient,6100,2440,1700,1950,1700,1950
+US ABDOMEN COMP,76700,CPT,,outpatient,990,396,300,340,300,340
+COMP METAB PANEL,80053,CPT,,outpatient,260,104,35,44.5,35,44.5
+CBC W DIFF,85025,CPT,,outpatient,150,60,21,25,21,25
+ECG TRACING,93005,CPT,,outpatient,370,148,75,88,75,88
+ECHO TTE DOPP,93306,CPT,,outpatient,3500,1400,1020,1190,1020,1190
+ED VISIT LVL 3,99283,CPT,,outpatient,1600,640,580,690,580,690
+ED VISIT LVL 4,99284,CPT,,outpatient,3100,1240,1120,1290,1120,1290

@@ -1,0 +1,16 @@
+﻿hospital_name,last_updated_on,version,location_name,hospital_address,license_number|TX,type_2_npi,"To the best of its knowledge and belief,
+this hospital has included all applicable standard charge information.",attester_name
+Fixture Tall CSV Hospital,2026-01-15,3.0.0,Fixture Tall CSV Hospital,"200 Congress Ave, Austin, TX 78701",100002|TX,1234567891,TRUE,John Attester
+description,code|1,code|1|type,modifiers,setting,standard_charge|gross,standard_charge|discounted_cash,payer_name,plan_name,standard_charge|negotiated_dollar,standard_charge|min,standard_charge|max,standard_charge|methodology
+VAGINAL DELIVERY ONLY,59409,CPT,,outpatient,4100.00,2050.00,Aetna,PPO,2100.00,1100.00,3500.00,case rate
+MRI BRAIN WO,70551,CPT,,outpatient,3600.00,1440.00,Aetna,PPO,950.00,400.00,2400.00,fee schedule
+MRI BRAIN WO,70551,CPT,,outpatient,3600.00,1440.00,BCBS,HMO,1250.50,400.00,2400.00,fee schedule
+MRI BRAIN WO MOD,70551,CPT,52,outpatient,1800.00,720.00,Aetna,PPO,500.00,200.00,1000.00,fee schedule
+CT ABD PELVIS W,74177,CPT,,outpatient,6500.00,2600.00,Aetna,PPO,1800.00,480.00,3900.00,fee schedule
+US ABDOMEN COMP,76700,CPT,,outpatient,1050.00,420.00,Aetna,PPO,310.00,110.00,820.00,fee schedule
+COMP METAB PANEL,80053,CPT,,outpatient,290.00,116.00,Aetna,PPO,42.00,10.00,180.00,fee schedule
+CBC W DIFF,85025,CPT,,outpatient,175.00,70.00,Aetna,PPO,26.00,7.50,110.00,fee schedule
+ECG TRACING,93005,CPT,,outpatient,400.00,160.00,Aetna,PPO,80.00,20.00,280.00,fee schedule
+ECHO TTE DOPP,93306,CPT,,outpatient,3800.00,1520.00,Aetna,PPO,1100.00,320.00,2700.00,fee schedule
+ED VISIT LVL 3,99283,CPT,,outpatient,1750.00,700.00,Aetna,PPO,610.00,170.00,1600.00,fee schedule
+ED VISIT LVL 4,99284,CPT,,outpatient,3300.00,1320.00,Aetna,PPO,1180.00,310.00,3000.00,fee schedule

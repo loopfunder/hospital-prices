@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Austin, TX Hospital Price Atlas — Public CMS MRF Lookup</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-muted: #f3f2ee;
+      --ink: #16181d;
+      --ink-muted: #525866;
+      --border: #dfddd6;
+      --accent: #0f6b64;
+      --accent-soft: #e7f3f2;
+      --notice-bg: #f6f3e8;
+      --notice-border: #d6c89a;
+      --notice-ink: #4a3d14;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 20px 20px;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 15px;
+      max-width: 740px;
+    }
+    .notice-banner {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      border-radius: 8px;
+      color: var(--notice-ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    main {
+      padding: 24px 20px 48px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .proc-summary {
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .proc-summary strong { color: var(--ink); }
+    .proc-code {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-weight: 600;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--bg);
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .metric-value.missing {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .inline-notice {
+      font-size: 13px;
+      color: var(--notice-ink);
+      background: var(--notice-bg);
+      border-left: 3px solid var(--notice-border);
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 12px 0 18px;
+    }
+    .provenance {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: grid;
+      gap: 6px;
+    }
+    .provenance a {
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .hash {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .pill.ready {
+      background: var(--accent-soft);
+      border-color: #b7dbd7;
+      color: var(--accent);
+    }
+    .note-box {
+      font-size: 13px;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    footer .wrap {
+      display: grid;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow">45 CFR Part 180 · Austin–Round Rock–San Marcos, TX Sample</div>
+      <h1>Austin, TX Hospital Price Atlas</h1>
+      <p class="subtitle">
+        Direct, canonical extractions from hospital-published CMS Machine-Readable Files (MRFs).
+        Hospitals are always listed alphabetically with no rankings, no ratings, and no editorial claims.
+      </p>
+      <div class="notice-banner" role="note">
+        Published by the hospital; not a bill, quote or estimate of what you pay.
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="Lookup views">
+        <button class="tab-btn" role="tab" id="tab-single" aria-selected="true" aria-controls="view-single">
+          Single Hospital Lookup
+        </button>
+        <button class="tab-btn" role="tab" id="tab-compare" aria-selected="false" aria-controls="view-compare">
+          Side-by-Side (Alphabetical)
+        </button>
+        <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
+          Austin Coverage &amp; Adapter Queue
+        </button>
+      </div>
+
+      <!-- VIEW 1: Single hospital + procedure -->
+      <section id="view-single" class="panel" role="tabpanel" aria-labelledby="tab-single">
+        <div class="controls">
+          <div>
+            <label for="hospital-select">Hospital (alphabetical)</label>
+            <select id="hospital-select"></select>
+          </div>
+          <div>
+            <label for="procedure-select">Procedure (10 common CPT codes)</label>
+            <select id="procedure-select"></select>
+          </div>
+        </div>
+
+        <div id="single-proc-summary" class="proc-summary"></div>
+
+        <div id="single-metrics" class="metrics"></div>
+
+        <div class="inline-notice">
+          Published by the hospital; not a bill, quote or estimate of what you pay.
+          Actual patient responsibility depends on your insurance benefits, deductible, coinsurance, facility vs. physician billing, and clinical circumstances.
+        </div>
+
+        <div id="single-provenance" class="provenance"></div>
+      </section>
+
+      <!-- VIEW 2: Alphabetical side-by-side by procedure -->
+      <section id="view-compare" class="panel hidden" role="tabpanel" aria-labelledby="tab-compare">
+        <div class="controls">
+          <div>
+            <label for="compare-procedure-select">Procedure (10 common CPT codes)</label>
+            <select id="compare-procedure-select"></select>
+          </div>
+        </div>
+
+        <div id="compare-proc-summary" class="proc-summary"></div>
+
+        <div class="inline-notice">
+          Published by the hospital; not a bill, quote or estimate of what you pay.
+          Hospitals are ordered strictly alphabetically (A–Z). Missing cells indicate the hospital omitted that field from its published CMS file.
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Hospital (Alphabetical)</th>
+                <th class="num">Gross Charge</th>
+                <th class="num">Cash Price</th>
+                <th class="num">Min Negotiated</th>
+                <th class="num">Max Negotiated</th>
+                <th class="num">Payer Plans</th>
+                <th>Official MRF &amp; SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Austin coverage & needs_adapter -->
+      <section id="view-coverage" class="panel hidden" role="tabpanel" aria-labelledby="tab-coverage">
+        <h2 style="margin-top:0; font-size:18px;">Austin Metro Survey Status</h2>
+        <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">
+          Version 1 extracts hospitals whose published files conform to the CMS standard JSON or CSV template and are reachable without browser-only bot challenges. Hospitals that deviate are listed transparently as <code>needs_adapter</code>.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Hospital (Alphabetical)</th>
+                <th>Status</th>
+                <th>Registered Domain</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="coverage-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <strong>Mandatory Notice:</strong> Published by the hospital; not a bill, quote or estimate of what you pay.
+      </div>
+      <div>
+        <strong>Corrections &amp; Data Issues:</strong> Spot a transcription issue, broken MRF URL, or updated hospital filing? Contact <a href="mailto:corrections@loopfunder.com">corrections@loopfunder.com</a>.
+      </div>
+      <div class="note-box">
+        <strong>Verification &amp; Known Limitation:</strong> Each hospital file in this atlas requires blind agreement (threshold = 2) across independent networks producing byte-identical SHA-256 outputs. Blind agreement proves two independent runs fetched the same published file and computed identical results, but someone controlling multiple accounts and networks could still manufacture agreement; a trusted weekly CPU audit re-runs the reference extractor as the backstop.
+      </div>
+      <div>
+        Data licence: <strong>CC0-1.0</strong> · Extractor &amp; checker code: <strong>Apache-2.0</strong> · Federal rule: <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180" target="_blank" rel="noopener noreferrer">45 CFR Part 180</a>
+      </div>
+    </div>
+  </footer>
+
+  <script id="atlas-data" type="application/json">{"metro":"Austin–Round Rock–San Marcos, TX","notice":"Published by the hospital; not a bill, quote or estimate of what you pay.","corrections_contact":"corrections@loopfunder.com","procedures":[{"code":"59409","code_type":"CPT","category":"Obstetrics","label":"Vaginal Delivery Only","description":"Facility charge for vaginal delivery only (excluding antepartum and postpartum office visits)."},{"code":"70551","code_type":"CPT","category":"Imaging — MRI","label":"Brain MRI without Contrast","description":"Magnetic resonance imaging of brain including brain stem, without contrast material."},{"code":"74177","code_type":"CPT","category":"Imaging — CT","label":"CT Abdomen & Pelvis with Contrast","description":"Computed tomography of abdomen and pelvis with contrast material(s)."},{"code":"76700","code_type":"CPT","category":"Imaging — Ultrasound","label":"Abdominal Ultrasound, Complete","description":"Complete real-time ultrasound of the abdomen with image documentation."},{"code":"80053","code_type":"CPT","category":"Laboratory","label":"Comprehensive Metabolic Panel (CMP)","description":"Standard 14-test blood chemistry panel measuring liver, kidney, electrolyte, and glucose levels."},{"code":"85025","code_type":"CPT","category":"Laboratory","label":"Complete Blood Count (CBC) with Differential","description":"Automated complete blood count including white blood cell differential and platelet count."},{"code":"93005","code_type":"CPT","category":"Cardiology","label":"Electrocardiogram (ECG/EKG), Tracing Only","description":"Hospital facility technical tracing for a routine 12-lead electrocardiogram."},{"code":"93306","code_type":"CPT","category":"Cardiology","label":"Echocardiogram (TTE) with Doppler","description":"Complete transthoracic echocardiography with spectral and color flow Doppler."},{"code":"99283","code_type":"CPT","category":"Emergency","label":"Emergency Department Visit, Level 3","description":"Emergency department facility visit for evaluation and management of low-to-moderate severity."},{"code":"99284","code_type":"CPT","category":"Emergency","label":"Emergency Department Visit, Level 4","description":"Emergency department facility visit for evaluation and management of moderate severity."}],"hospitals":[{"attested_original":true,"hospital_id":"ascension-seton-austin","hospital_name":"Ascension Seton Medical Center Austin","licence":"CC0-1.0","procedures":{"59409":{"cash_price":null,"gross_charge":null,"max_negotiated":2922.78,"min_negotiated":941.59,"payer_rate_count":10},"70551":{"cash_price":1052.19,"gross_charge":2922.75,"max_negotiated":1969,"min_negotiated":162.73,"payer_rate_count":109},"74177":{"cash_price":3447,"gross_charge":9575,"max_negotiated":4308.75,"min_negotiated":228.53,"payer_rate_count":109},"76700":{"cash_price":292.23,"gross_charge":811.75,"max_negotiated":927.63,"min_negotiated":85.91,"payer_rate_count":109},"80053":{"cash_price":95.13,"gross_charge":264.25,"max_negotiated":118.91,"min_negotiated":8.87,"payer_rate_count":108},"85025":{"cash_price":47.43,"gross_charge":131.75,"max_negotiated":74.48,"min_negotiated":1.99,"payer_rate_count":108},"93005":{"cash_price":154.35,"gross_charge":428.75,"max_negotiated":364.44,"min_negotiated":8.06,"payer_rate_count":45},"93306":{"cash_price":2389.5,"gross_charge":6637.5,"max_negotiated":5641.88,"min_negotiated":141.68,"payer_rate_count":45},"99283":{"cash_price":626.71,"gross_charge":1740.88,"max_negotiated":2031.75,"min_negotiated":11.12,"payer_rate_count":108},"99284":{"cash_price":1126.08,"gross_charge":3128,"max_negotiated":3360,"min_negotiated":200,"payer_rate_count":108}},"source_bytes":257412838,"source_sha256":"e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f","source_url":"https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv","template_version":"3.0.0","address":"1201 W 38th St, Austin, TX 78705","city":"Austin","health_system":"Ascension Seton","registered_domain":"healthcare.ascension.org","source_page_url":"https://healthcare.ascension.org/price-transparency","cms_hpt_url":"https://healthcare.ascension.org/cms-hpt.txt","canonical_sha256":"3dda4ef9c01b98981db1d91c19553ce9b539b269e8ff5ed135097a4d50fd8e6e","canonical_bytes":2243},{"attested_original":true,"hospital_id":"christus-santa-rosa-san-marcos","hospital_name":"CHRISTUS Santa Rosa Hospital - San Marcos","licence":"CC0-1.0","procedures":{"59409":{"cash_price":null,"gross_charge":null,"max_negotiated":9326,"min_negotiated":2997.72,"payer_rate_count":26},"70551":{"cash_price":null,"gross_charge":null,"max_negotiated":2251,"min_negotiated":218.85,"payer_rate_count":37},"74177":{"cash_price":null,"gross_charge":null,"max_negotiated":2176.55,"min_negotiated":252.74,"payer_rate_count":37},"76700":{"cash_price":null,"gross_charge":null,"max_negotiated":1408,"min_negotiated":103.05,"payer_rate_count":35},"80053":{"cash_price":null,"gross_charge":null,"max_negotiated":145,"min_negotiated":9.86,"payer_rate_count":35},"85025":{"cash_price":null,"gross_charge":null,"max_negotiated":145,"min_negotiated":7.25,"payer_rate_count":35},"93005":{"cash_price":null,"gross_charge":null,"max_negotiated":471,"min_negotiated":37.81,"payer_rate_count":23},"93306":{"cash_price":null,"gross_charge":null,"max_negotiated":2743,"min_negotiated":330.64,"payer_rate_count":23},"99283":{"cash_price":null,"gross_charge":null,"max_negotiated":2280,"min_negotiated":37.41,"payer_rate_count":31},"99284":{"cash_price":null,"gross_charge":null,"max_negotiated":3549,"min_negotiated":5.69,"payer_rate_count":29}},"source_bytes":171344773,"source_sha256":"50243b197b5f3a9bd652c293fca4fd2aca22539a5c77e6deb951494b724c4ae6","source_url":"https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json","template_version":"3.0.0","address":"1301 Wonder World Dr, San Marcos, TX 78666","city":"San Marcos","health_system":"CHRISTUS Health","registered_domain":"www.christushealth.org","source_page_url":"https://www.christushealth.org/plan-care/bill-pay/pricing-transparency","cms_hpt_url":"https://www.christushealth.org/cms-hpt.txt","canonical_sha256":"b32ca2c1f1b556e1e8f21e202fc5fd88303ee1cea50cef54d3dc919c1443f78f","canonical_bytes":2210},{"attested_original":true,"hospital_id":"texas-childrens-north-austin","hospital_name":"Texas Children's Hospital North Austin Campus","licence":"CC0-1.0","procedures":{"59409":{"cash_price":2848.17,"gross_charge":4251,"max_negotiated":5382.7,"min_negotiated":1147.23,"payer_rate_count":29},"70551":{"cash_price":2782.51,"gross_charge":4153,"max_negotiated":3945.35,"min_negotiated":202.15,"payer_rate_count":31},"74177":{"cash_price":4893.01,"gross_charge":7303,"max_negotiated":6937.85,"min_negotiated":312.08,"payer_rate_count":31},"76700":{"cash_price":947.38,"gross_charge":1414,"max_negotiated":1344.25,"min_negotiated":104.75,"payer_rate_count":31},"80053":{"cash_price":714.56,"gross_charge":1066.5,"max_negotiated":1025.05,"min_negotiated":10.56,"payer_rate_count":30},"85025":{"cash_price":130.99,"gross_charge":195.5,"max_negotiated":201.4,"min_negotiated":7.77,"payer_rate_count":31},"93005":{"cash_price":435.84,"gross_charge":650.5,"max_negotiated":827.45,"min_negotiated":123.39,"payer_rate_count":29},"93306":{"cash_price":2742.98,"gross_charge":4094,"max_negotiated":3890.25,"min_negotiated":1105.11,"payer_rate_count":29},"99283":{"cash_price":1361.44,"gross_charge":2032,"max_negotiated":1930.4,"min_negotiated":51.36,"payer_rate_count":29},"99284":{"cash_price":2562.08,"gross_charge":3824,"max_negotiated":3632.8,"min_negotiated":1032.48,"payer_rate_count":29}},"source_bytes":40814659,"source_sha256":"711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801","source_url":"https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip","template_version":"3.0.0","address":"9835 N. Lake Creek Parkway, Austin, TX 78717","city":"Austin","health_system":"Texas Children's Hospital","registered_domain":"www.texaschildrens.org","source_page_url":"https://www.texaschildrens.org/patients-families/insurance-and-billing/cost-estimate","cms_hpt_url":"https://www.texaschildrens.org/cms-hpt.txt","canonical_sha256":"9614281e568b80a4fa9261d962cdd7de15d500591af1dd3f77ad71d0180738ce","canonical_bytes":2250}],"needs_adapter":[{"id":"bsw-medical-center-austin","hospital_name":"Baylor Scott & White Medical Center - Austin","health_system":"Baylor Scott & White Health","city":"Austin","state":"TX","address":"5245 W US Hwy 290, Austin, TX 78735","registered_domain":"www.bswhealth.com","cms_hpt_url":"https://www.bswhealth.com/cms-hpt.txt","status":"needs_adapter","needs_adapter_reason":"/cms-hpt.txt rewrites via Next.js (/en/txt-file?name=cms-hpt) to an HTML document containing no plain-text CMS location-name or mrf-url entries."},{"id":"st-davids-medical-center","hospital_name":"St. David's Medical Center","health_system":"St. David's HealthCare / HCA Healthcare","city":"Austin","state":"TX","address":"919 E 32nd St, Austin, TX 78705","registered_domain":"www.stdavids.com","cms_hpt_url":"https://www.stdavids.com/cms-hpt.txt","status":"needs_adapter","needs_adapter_reason":"HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks non-browser automated fetch of /cms-hpt.txt on both www.stdavids.com and www.hcahealthcare.com."},{"id":"westlake-medical-center","hospital_name":"The Hospital at Westlake Medical Center","health_system":"Westlake Medical Center","city":"Austin","state":"TX","address":"5656 Bee Caves Rd, Austin, TX 78746","registered_domain":"www.westlakemedical.com","cms_hpt_url":"https://www.westlakemedical.com/cms-hpt.txt","source_page_url":"https://www.westlakemedical.com/pricing-transparency-2/","mrf_url":"https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv","status":"needs_adapter","needs_adapter_reason":"Published CSV violates the CMS v2.0/v3.0 template by prepending an extra Excel row-number column (1, 2, 3...) before column A (hospital_name/description), using ALL-CAPS headers, and appending a trailing WESTLAKE column."}]}</script>
+  <script>
+    (function () {
+      const DATA = JSON.parse(document.getElementById('atlas-data').textContent);
+      const hospitals = [...DATA.hospitals].sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'));
+      const procedures = DATA.procedures;
+      const procByCode = new Map(procedures.map((p) => [p.code, p]));
+
+      const fmtMoney = (v) =>
+        v === null || v === undefined
+          ? null
+          : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const fmtBytes = (b) => {
+        if (b >= 1073741824) return (b / 1073741824).toFixed(2) + ' GiB';
+        if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MiB';
+        return (b / 1024).toFixed(1) + ' KiB';
+      };
+
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+      // Populate dropdowns
+      const hospSel = document.getElementById('hospital-select');
+      const procSel = document.getElementById('procedure-select');
+      const cmpSel = document.getElementById('compare-procedure-select');
+
+      hospitals.forEach((h, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = h.hospital_name;
+        hospSel.appendChild(opt);
+      });
+
+      procedures.forEach((p) => {
+        const label = 'CPT ' + p.code + ' — ' + p.label + ' (' + p.category + ')';
+        [procSel, cmpSel].forEach((sel) => {
+          const opt = document.createElement('option');
+          opt.value = p.code;
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+      });
+
+      // Default to Brain MRI (70551) — rich illustrative procedure
+      procSel.value = '70551';
+      cmpSel.value = '70551';
+
+      function renderSingle() {
+        const h = hospitals[Number(hospSel.value) || 0];
+        const code = procSel.value;
+        const meta = procByCode.get(code);
+        const rec = h.procedures[code];
+
+        document.getElementById('single-proc-summary').innerHTML =
+          '<span class="proc-code">CPT ' + esc(meta.code) + '</span>' +
+          '<strong>' + esc(meta.label) + '</strong> · ' + esc(meta.category) +
+          '<div style="color:var(--ink-muted);margin-top:4px;">' + esc(meta.description) + '</div>';
+
+        const cards = [
+          { label: 'Gross Charge (Chargemaster)', value: fmtMoney(rec.gross_charge), missing: 'Not published in MRF' },
+          { label: 'Discounted Cash Price', value: fmtMoney(rec.cash_price), missing: 'Not published in MRF' },
+          { label: 'Minimum Negotiated Rate', value: fmtMoney(rec.min_negotiated), missing: 'Not published in MRF' },
+          { label: 'Maximum Negotiated Rate', value: fmtMoney(rec.max_negotiated), missing: 'Not published in MRF' },
+          { label: 'Payer Plans with Dollar Rates', value: String(rec.payer_rate_count) + ' plans', missing: '0 plans' }
+        ];
+
+        document.getElementById('single-metrics').innerHTML = cards
+          .map(
+            (c) =>
+              '<div class="metric">' +
+              '<div class="metric-label">' + esc(c.label) + '</div>' +
+              '<div class="metric-value' + (c.value === null ? ' missing' : '') + '">' +
+              esc(c.value === null ? c.missing : c.value) +
+              '</div></div>'
+          )
+          .join('');
+
+        document.getElementById('single-provenance').innerHTML =
+          '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + '</div>' +
+          '<div><strong>Official Hospital MRF File:</strong> <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_url) + '</a></div>' +
+          (h.source_page_url
+            ? '<div><strong>Hospital Transparency Page:</strong> <a href="' + esc(h.source_page_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_page_url) + '</a></div>'
+            : '') +
+          '<div><strong>Source File Size &amp; Schema:</strong> ' + esc(fmtBytes(h.source_bytes)) + ' (' + h.source_bytes.toLocaleString('en-US') + ' bytes) · CMS Template v' + esc(h.template_version) + ' · Domain verified: <code>' + esc(h.registered_domain) + '</code></div>' +
+          '<div><strong>Source MRF SHA-256:</strong> <span class="hash">' + esc(h.source_sha256) + '</span></div>' +
+          '<div><strong>Canonical prices.json SHA-256:</strong> <span class="hash">' + esc(h.canonical_sha256) + '</span> (' + h.canonical_bytes + ' bytes)</div>';
+      }
+
+      function renderCompare() {
+        const code = cmpSel.value;
+        const meta = procByCode.get(code);
+
+        document.getElementById('compare-proc-summary').innerHTML =
+          '<span class="proc-code">CPT ' + esc(meta.code) + '</span>' +
+          '<strong>' + esc(meta.label) + '</strong> · ' + esc(meta.category) +
+          '<div style="color:var(--ink-muted);margin-top:4px;">' + esc(meta.description) + '</div>';
+
+        const tbody = document.getElementById('compare-tbody');
+        tbody.innerHTML = hospitals
+          .map((h) => {
+            const r = h.procedures[code];
+            const cell = (v) =>
+              v === null
+                ? '<span style="color:var(--ink-muted);font-size:12px;">Not published</span>'
+                : esc(fmtMoney(v));
+            return (
+              '<tr>' +
+              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(h.address) + '</div></td>' +
+              '<td class="num">' + cell(r.gross_charge) + '</td>' +
+              '<td class="num">' + cell(r.cash_price) + '</td>' +
+              '<td class="num">' + cell(r.min_negotiated) + '</td>' +
+              '<td class="num">' + cell(r.max_negotiated) + '</td>' +
+              '<td class="num">' + esc(String(r.payer_rate_count)) + '</td>' +
+              '<td><a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px;">Official MRF (v' + esc(h.template_version) + ')</a>' +
+              '<div style="margin-top:4px;"><span class="hash" title="' + esc(h.source_sha256) + '">' + esc(h.source_sha256.slice(0, 16)) + '…</span></div></td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+      }
+
+      function renderCoverage() {
+        const rows = [
+          ...hospitals.map((h) => ({
+            name: h.hospital_name,
+            address: h.address,
+            status: 'extracted',
+            domain: h.registered_domain,
+            detail: 'CMS v' + h.template_version + ' · ' + fmtBytes(h.source_bytes) + ' · Verified SHA-256: ' + h.source_sha256.slice(0, 16) + '…'
+          })),
+          ...DATA.needs_adapter.map((s) => ({
+            name: s.hospital_name,
+            address: s.address || '',
+            status: 'needs_adapter',
+            domain: s.registered_domain || '',
+            detail: s.needs_adapter_reason || 'Deviates from CMS standard template.'
+          }))
+        ].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+        document.getElementById('coverage-tbody').innerHTML = rows
+          .map(
+            (row) =>
+              '<tr>' +
+              '<td><strong>' + esc(row.name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(row.address) + '</div></td>' +
+              '<td><span class="pill ' + (row.status === 'extracted' ? 'ready' : '') + '">' + esc(row.status) + '</span></td>' +
+              '<td><code>' + esc(row.domain) + '</code></td>' +
+              '<td style="font-size:13px;color:var(--ink-muted);">' + esc(row.detail) + '</td>' +
+              '</tr>'
+          )
+          .join('');
+      }
+
+      // Tabs
+      const tabs = [
+        ['tab-single', 'view-single'],
+        ['tab-compare', 'view-compare'],
+        ['tab-coverage', 'view-coverage']
+      ];
+      tabs.forEach(([btnId, panelId]) => {
+        document.getElementById(btnId).addEventListener('click', () => {
+          tabs.forEach(([b, p]) => {
+            const active = b === btnId;
+            document.getElementById(b).setAttribute('aria-selected', active ? 'true' : 'false');
+            document.getElementById(p).classList.toggle('hidden', !active);
+          });
+        });
+      });
+
+      hospSel.addEventListener('change', renderSingle);
+      procSel.addEventListener('change', renderSingle);
+      cmpSel.addEventListener('change', renderCompare);
+
+      renderSingle();
+      renderCompare();
+      renderCoverage();
+    })();
+  </script>
+</body>
+</html>

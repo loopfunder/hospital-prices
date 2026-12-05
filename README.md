@@ -1,0 +1,44 @@
+# Austin, TX Hospital Price Atlas (`hospital-prices`)
+
+> **Mandatory Notice:** *Published by the hospital; not a bill, quote or estimate of what you pay.*
+
+A `data-atlas` project extracting 10 common hospital CPT procedures from official **45 CFR Part 180** hospital Machine-Readable Files (MRFs) in the Austin–Round Rock–San Marcos, TX metro area into small (< 64 KiB), byte-deterministic, blind-agreed `CC0-1.0` JSON files.
+
+## Quick Start
+
+```bash
+# Run unit, fixture, and sandbox-checker tests (Node >= 20, zero dependencies)
+npm test
+
+# Extract a hospital slot into canonical prices.json
+node tools/extract.mjs --slot desk/items/texas-childrens-north-austin.json --stats
+
+# Validate all hospital files against the deterministic sandbox checker
+npm run check -- --all
+
+# Rebuild data/all.ndjson, datapackage.json, and standalone index.html
+npm run build
+```
+
+## Architecture & Verification
+
+- **Reference Streaming Extractor (`tools/extract.mjs`):** Zero-dependency Node.js streaming extractor supporting CMS v2.0/v2.2/v3.0.0 standard JSON, CSV Tall, CSV Wide, UTF-8 BOM, and single-entry ZIP archives (including ZIP-wrapped `.csv` URLs). Streams multi-gigabyte MRFs in constant memory (~100 MB RSS) while hashing raw source bytes (`source_sha256`, `source_bytes`).
+- **Deterministic Sandbox Checker (`tools/desk-check/atlas-item.mjs`):** Enforces `ALLOWED_LICENCES = ['CC0-1.0']`, `"attested_original": true`, `< 64 KiB`, exact sorted-key 2-decimal canonical formatting (no timestamps), exact 10-procedure CPT list, HTTPS `source_url` hostname matching the slot's `registered_domain`, and numeric sanity (`min_negotiated <= max_negotiated`, positive currency values, integer counts).
+- **Blind Agreement (threshold = 2):** Every merged slot requires two independent networks to fetch the official MRF and submit byte-identical canonical `prices.json` files.
+  - *Known limitation:* Someone controlling multiple accounts and networks could still manufacture agreement. A trusted weekly CPU audit re-runs `tools/extract.mjs` on merged hospitals as the backstop.
+
+## Harm Controls
+
+- Every displayed figure links directly to the hospital's official MRF URL and prints its `source_sha256`.
+- Fixed notice near every price: *"Published by the hospital; not a bill, quote or estimate of what you pay."*
+- Strict alphabetical ordering only — no rankings, no "cheapest/most expensive" framing, and no editorial claims.
+- Corrections contact: `corrections@loopfunder.com`.
+
+## Primary Regulatory Reference
+
+See [`docs/CMS-RULE.md`](docs/CMS-RULE.md) for primary-source citations to 45 CFR Part 180, `cms-hpt.txt`, and the CMS v3.0.0 JSON/CSV data dictionaries.
+
+## Licences
+
+- **Data (`data/`, `datapackage.json`):** `CC0-1.0` (Public Domain Dedication)
+- **Code (`tools/`, `test/`, `index.html`, workflows):** `Apache-2.0`

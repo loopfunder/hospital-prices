@@ -1,0 +1,12 @@
+{
+  "id": "bsw-medical-center-austin",
+  "hospital_name": "Baylor Scott & White Medical Center - Austin",
+  "health_system": "Baylor Scott & White Health",
+  "city": "Austin",
+  "state": "TX",
+  "address": "5245 W US Hwy 290, Austin, TX 78735",
+  "registered_domain": "www.bswhealth.com",
+  "cms_hpt_url": "https://www.bswhealth.com/cms-hpt.txt",
+  "status": "needs_adapter",
+  "needs_adapter_reason": "/cms-hpt.txt rewrites via Next.js (/en/txt-file?name=cms-hpt) to an HTML document containing no plain-text CMS location-name or mrf-url entries."
+}

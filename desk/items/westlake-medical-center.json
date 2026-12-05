@@ -1,0 +1,14 @@
+{
+  "id": "westlake-medical-center",
+  "hospital_name": "The Hospital at Westlake Medical Center",
+  "health_system": "Westlake Medical Center",
+  "city": "Austin",
+  "state": "TX",
+  "address": "5656 Bee Caves Rd, Austin, TX 78746",
+  "registered_domain": "www.westlakemedical.com",
+  "cms_hpt_url": "https://www.westlakemedical.com/cms-hpt.txt",
+  "source_page_url": "https://www.westlakemedical.com/pricing-transparency-2/",
+  "mrf_url": "https://www.westlakemedical.com/wp-content/uploads/2024/10/820578078_westlake-surgical_standardcharges.csv",
+  "status": "needs_adapter",
+  "needs_adapter_reason": "Published CSV violates the CMS v2.0/v3.0 template by prepending an extra Excel row-number column (1, 2, 3...) before column A (hospital_name/description), using ALL-CAPS headers, and appending a trailing WESTLAKE column."
+}

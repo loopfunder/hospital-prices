@@ -1,0 +1,17 @@
+{
+  "name": "hospital-prices",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Austin, TX Hospital Price Atlas — canonical, blind-agreed extractions from official CMS 45 CFR Part 180 hospital machine-readable files.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "extract": "node tools/extract.mjs",
+    "check": "node tools/desk-check/atlas-item.mjs",
+    "build": "node tools/build-atlas.mjs",
+    "test": "node --test test/test.mjs"
+  }
+}

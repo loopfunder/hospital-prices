@@ -1,0 +1,226 @@
+{
+  "profile": "data-package",
+  "name": "austin-tx-hospital-prices",
+  "title": "Austin, TX Hospital Price Atlas",
+  "description": "Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) in the Austin-Round Rock-San Marcos, TX metro area. Published by each hospital; not a bill, quote or estimate of what you pay.",
+  "version": "0.1.0",
+  "licenses": [
+    {
+      "name": "CC0-1.0",
+      "title": "Creative Commons Zero v1.0 Universal",
+      "path": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Ascension Seton Medical Center Austin",
+      "path": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+      "hash": "sha256:e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
+      "bytes": 257412838
+    },
+    {
+      "title": "CHRISTUS Santa Rosa Hospital - San Marcos",
+      "path": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json",
+      "hash": "sha256:50243b197b5f3a9bd652c293fca4fd2aca22539a5c77e6deb951494b724c4ae6",
+      "bytes": 171344773
+    },
+    {
+      "title": "Texas Children's Hospital North Austin Campus",
+      "path": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
+      "hash": "sha256:711439e401069027bde172df6fd02bf20a89b7f6edf7901aaf25c607d958e801",
+      "bytes": 40814659
+    }
+  ],
+  "resources": [
+    {
+      "name": "all-hospitals-ndjson",
+      "path": "data/all.ndjson",
+      "format": "ndjson",
+      "mediatype": "application/x-ndjson",
+      "encoding": "utf-8",
+      "bytes": 4978,
+      "hash": "sha256:5e88050bf88251016156f929c24152e076abe07d4d347361c734868d5a0d95a7",
+      "description": "Combined newline-delimited JSON containing one canonical hospital record per line."
+    },
+    {
+      "name": "ascension-seton-austin",
+      "title": "Ascension Seton Medical Center Austin",
+      "path": "data/hospitals/ascension-seton-austin.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2243,
+      "hash": "sha256:3dda4ef9c01b98981db1d91c19553ce9b539b269e8ff5ed135097a4d50fd8e6e",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "christus-santa-rosa-san-marcos",
+      "title": "CHRISTUS Santa Rosa Hospital - San Marcos",
+      "path": "data/hospitals/christus-santa-rosa-san-marcos.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2210,
+      "hash": "sha256:b32ca2c1f1b556e1e8f21e202fc5fd88303ee1cea50cef54d3dc919c1443f78f",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    },
+    {
+      "name": "texas-childrens-north-austin",
+      "title": "Texas Children's Hospital North Austin Campus",
+      "path": "data/hospitals/texas-childrens-north-austin.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 2250,
+      "hash": "sha256:9614281e568b80a4fa9261d962cdd7de15d500591af1dd3f77ad71d0180738ce",
+      "schema": {
+        "fields": [
+          {
+            "name": "hospital_id",
+            "type": "string",
+            "description": "Stable slot identifier."
+          },
+          {
+            "name": "hospital_name",
+            "type": "string",
+            "description": "Hospital facility name."
+          },
+          {
+            "name": "source_url",
+            "type": "string",
+            "format": "uri",
+            "description": "Direct HTTPS URL to the hospital official CMS MRF."
+          },
+          {
+            "name": "source_sha256",
+            "type": "string",
+            "description": "Lowercase hex SHA-256 of the exact raw bytes fetched from source_url."
+          },
+          {
+            "name": "source_bytes",
+            "type": "integer",
+            "description": "Exact byte length of the raw MRF downloaded from source_url."
+          },
+          {
+            "name": "template_version",
+            "type": "string",
+            "description": "CMS standard template version declared in the MRF (e.g. 3.0.0)."
+          },
+          {
+            "name": "licence",
+            "type": "string",
+            "description": "CC0-1.0 public domain dedication for the extracted JSON."
+          },
+          {
+            "name": "attested_original",
+            "type": "boolean",
+            "description": "Contributor attestation that the submission was independently generated."
+          },
+          {
+            "name": "procedures",
+            "type": "object",
+            "description": "Map keyed by the 10 canonical CPT codes, each with gross_charge, cash_price, min_negotiated, max_negotiated, payer_rate_count."
+          }
+        ]
+      }
+    }
+  ]
+}

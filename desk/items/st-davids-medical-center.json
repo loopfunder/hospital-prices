@@ -1,0 +1,12 @@
+{
+  "id": "st-davids-medical-center",
+  "hospital_name": "St. David's Medical Center",
+  "health_system": "St. David's HealthCare / HCA Healthcare",
+  "city": "Austin",
+  "state": "TX",
+  "address": "919 E 32nd St, Austin, TX 78705",
+  "registered_domain": "www.stdavids.com",
+  "cms_hpt_url": "https://www.stdavids.com/cms-hpt.txt",
+  "status": "needs_adapter",
+  "needs_adapter_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks non-browser automated fetch of /cms-hpt.txt on both www.stdavids.com and www.hcahealthcare.com."
+}

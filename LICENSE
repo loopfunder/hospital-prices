@@ -1,0 +1,11 @@
+Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+Code in this repository (tools/, test/, index.html, workflows) is licensed under
+the Apache License, Version 2.0.
+
+Extracted hospital pricing data under data/ (data/hospitals/*.json, data/all.ndjson)
+and datapackage.json is dedicated to the public domain under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/). Original charge data is
+published by each hospital pursuant to 45 CFR Part 180.

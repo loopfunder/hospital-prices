@@ -10,5 +10,5 @@
   "source_page_url": "https://www.stdavids.com/patients-and-visitors/patient-financial-resources/pricing-estimates-and-information",
   "adapter": "hca-local-file",
   "status": "blocked_by_antibot_challenge",
-  "status_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks automated fetch on www.stdavids.com and www.hcahealthcare.com, and HCA Azure Blob MRF URLs require short-lived SAS tokens. Never bypassed; use adapters/hca-local-file.mjs with a user-downloaded official MRF."
+  "status_reason": "HTTP 429 Vercel Security Checkpoint (x-vercel-mitigated: challenge) blocks automated fetch on www.stdavids.com and www.hcahealthcare.com, and HCA Azure Blob MRF URLs require short-lived signed links. Never bypassed; use adapters/hca-local-file.mjs with a user-downloaded official MRF."
 }

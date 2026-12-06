@@ -64,9 +64,13 @@ export function parseAtlasState(search, hash, data) {
 
   const params = extractQueryParams(search, hash);
   let hadUnknownParams = false;
-  for (const key of params.keys()) {
+  // Counts of what a link asked for that is not in the published data. Only
+  // counts are kept, never the raw values, so a message can never echo them.
+  const ignored = { hospitals: 0, cpt: false, hospital: false, other: 0 };
+  for (const key of new Set(params.keys())) {
     if (!KNOWN_PARAM_SET.has(key)) {
       hadUnknownParams = true;
+      ignored.other += 1;
     }
   }
 
@@ -97,6 +101,7 @@ export function parseAtlasState(search, hash, data) {
         validIds.add(id);
       } else {
         hadUnknownParams = true;
+        ignored.hospitals += 1;
       }
     }
     selectedHospitals = sortHospitalsAlpha([...validIds].map((id) => hospitalById.get(id))).map(
@@ -126,6 +131,7 @@ export function parseAtlasState(search, hash, data) {
       cpt = rawCpt;
     } else {
       hadUnknownParams = true;
+      ignored.cpt = true;
     }
   }
 
@@ -137,6 +143,7 @@ export function parseAtlasState(search, hash, data) {
       hospital = rawHospital;
     } else {
       hadUnknownParams = true;
+      ignored.hospital = true;
     }
   }
 
@@ -146,18 +153,33 @@ export function parseAtlasState(search, hash, data) {
     hospital,
     hospitals: selectedHospitals,
     city,
-    hadUnknownParams
+    hadUnknownParams,
+    ignored
   };
 }
 
-export function serializeAtlasState(state, defaults = {}) {
+/**
+ * Build the query string for a view. Only published ids are ever written:
+ * the view name, a CPT code and hospital ids. A city filter is written as the
+ * ids of the hospitals it shows (needs `data`); the city itself, and anything
+ * a visitor typed, never goes into a link.
+ */
+export function serializeAtlasState(state, defaults = {}, data = null) {
   const view = VALID_ATLAS_VIEWS.includes(state?.view) ? state.view : 'single';
   const cpt = typeof state?.cpt === 'string' && state.cpt.trim() ? state.cpt.trim() : '';
   const hospital = typeof state?.hospital === 'string' && state.hospital.trim() ? state.hospital.trim() : '';
   const city = typeof state?.city === 'string' && state.city.trim() ? state.city.trim() : '';
-  const hospitals = Array.isArray(state?.hospitals)
+  let hospitals = Array.isArray(state?.hospitals)
     ? [...new Set(state.hospitals.map((s) => String(s || '').trim()).filter(Boolean))]
     : [];
+  if (data && Array.isArray(data.hospitals)) {
+    const known = new Set(data.hospitals.map((h) => h.hospital_id));
+    if (city || hospitals.length > 0) {
+      hospitals = filterCompareHospitals(data.hospitals, { city, selectedIds: hospitals })
+        .map((h) => h.hospital_id)
+        .filter((id) => known.has(id));
+    }
+  }
 
   const defaultView = defaults?.view || 'single';
   const defaultCpt = defaults?.cpt || DEFAULT_CPT_CODE;
@@ -182,7 +204,6 @@ export function serializeAtlasState(state, defaults = {}) {
     if (cpt) params.set('cpt', cpt);
   } else if (view === 'compare') {
     if (cpt) params.set('cpt', cpt);
-    if (city) params.set('city', city);
     if (hospitals.length > 0) params.set('hospitals', hospitals.join(','));
   }
 
@@ -206,4 +227,43 @@ export function filterCompareHospitals(hospitals, { city = '', selectedIds = [] 
     }
     return true;
   });
+}
+
+export const ATLAS_SITE_NAME = 'Texas Hospital Price Atlas';
+export const ATLAS_HOME_TITLE = 'Texas Hospital Price Atlas — Compare Real Published Hospital Prices';
+
+function joinNames(names) {
+  if (names.length <= 1) return names.join('');
+  if (names.length === 2) return names[0] + ' and ' + names[1];
+  return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+}
+
+/**
+ * Plain title and visible heading for the current view, built only from
+ * published names (procedure label, CPT code, hospital names).
+ */
+export function describeAtlasState(state, data, { isDefault = false } = {}) {
+  const home = { heading: ATLAS_SITE_NAME, title: ATLAS_HOME_TITLE };
+  if (isDefault) return home;
+  const procedures = Array.isArray(data?.procedures) ? data.procedures : [];
+  const allHospitals = Array.isArray(data?.hospitals) ? data.hospitals : [];
+  const proc = procedures.find((p) => p.code === state?.cpt);
+  const make = (heading) => ({ heading, title: heading + ' · ' + ATLAS_SITE_NAME });
+
+  if (state?.view === 'coverage') return make('Texas coverage and open hospital slots');
+  if (!proc) return home;
+  const procText = proc.label + ' (CPT ' + proc.code + ')';
+
+  if (state?.view === 'compare') {
+    const shown = filterCompareHospitals(allHospitals, { city: state.city, selectedIds: state.hospitals });
+    const filtered = Boolean(state.city) || (Array.isArray(state.hospitals) && state.hospitals.length > 0);
+    if (shown.length === 0) return make(procText + ': no hospitals selected');
+    if (!filtered) return make(procText + ': published prices at all ' + shown.length + ' hospitals');
+    if (shown.length <= 3) return make(procText + ': published prices at ' + joinNames(shown.map((h) => h.hospital_name)));
+    return make(procText + ': published prices at ' + shown.length + ' selected hospitals');
+  }
+
+  const h = allHospitals.find((x) => x.hospital_id === state?.hospital);
+  if (!h) return home;
+  return make(procText + ': published prices at ' + h.hospital_name);
 }

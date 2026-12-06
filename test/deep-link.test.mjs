@@ -10,6 +10,7 @@ import {
   parseAtlasState,
   serializeAtlasState
 } from '../tools/atlas-state.mjs';
+import { createMockDom } from './helpers/mock-dom.mjs';
 
 const SAMPLE_DATA = {
   procedures: [
@@ -45,7 +46,8 @@ test('parseAtlasState resolves defaults, valid views, aliases, and alphabetical 
     hospital: 'alpha-austin',
     hospitals: [],
     city: '',
-    hadUnknownParams: false
+    hadUnknownParams: false,
+    ignored: { hospitals: 0, cpt: false, hospital: false, other: 0 }
   });
 
   const single = parseAtlasState('?view=single&hospital=zeta-houston&cpt=99284', '', SAMPLE_DATA);
@@ -133,12 +135,13 @@ test('serializeAtlasState produces minimal canonical URLs and filterCompareHospi
     hospitals: ['beta-houston', 'zeta-houston'],
     city: 'Houston'
   });
-  assert.equal(qs, '?view=compare&cpt=99284&city=Houston&hospitals=beta-houston%2Czeta-houston');
+  // The city is never written into a link; only published ids are.
+  assert.equal(qs, '?view=compare&cpt=99284&hospitals=beta-houston%2Czeta-houston');
 
   const parsedBack = parseAtlasState(qs, '', SAMPLE_DATA);
   assert.equal(parsedBack.view, 'compare');
   assert.equal(parsedBack.cpt, '99284');
-  assert.equal(parsedBack.city, 'Houston');
+  assert.equal(parsedBack.city, '');
   assert.deepEqual(parsedBack.hospitals, ['beta-houston', 'zeta-houston']);
 
   assert.equal(serializeAtlasState({ view: 'coverage', cpt: '70551', hospital: 'alpha-austin' }), '?view=coverage');
@@ -160,192 +163,6 @@ test('serializeAtlasState produces minimal canonical URLs and filterCompareHospi
   );
 });
 
-function createMockDom(initialUrl) {
-  const elements = new Map();
-  const urlObj = new URL(initialUrl);
-  const historyCalls = [];
-  const clipboardWrites = [];
-  const windowListeners = new Map();
-
-  function makeClassList(el) {
-    const set = new Set();
-    return {
-      add(cls) { set.add(cls); },
-      remove(cls) { set.delete(cls); },
-      contains(cls) { return set.has(cls); },
-      toggle(cls, force) {
-        if (force === undefined) {
-          if (set.has(cls)) { set.delete(cls); return false; }
-          set.add(cls); return true;
-        }
-        if (force) set.add(cls);
-        else set.delete(cls);
-        return Boolean(force);
-      }
-    };
-  }
-
-  function makeElement(tag, id = '') {
-    const listeners = new Map();
-    const attrs = new Map();
-    const children = [];
-    const el = {
-      tagName: tag.toUpperCase(),
-      id,
-      value: '',
-      checked: false,
-      type: '',
-      className: '',
-      textContent: '',
-      _innerHTML: '',
-      children,
-      classList: null,
-      set innerHTML(html) {
-        el._innerHTML = String(html);
-      },
-      get innerHTML() {
-        return el._innerHTML;
-      },
-      appendChild(child) {
-        children.push(child);
-        if (tag === 'select' && children.length === 1 && !el.value) {
-          el.value = child.value;
-        }
-        return child;
-      },
-      setAttribute(k, v) {
-        attrs.set(k, String(v));
-      },
-      getAttribute(k) {
-        return attrs.has(k) ? attrs.get(k) : null;
-      },
-      addEventListener(type, fn) {
-        if (!listeners.has(type)) listeners.set(type, []);
-        listeners.get(type).push(fn);
-      },
-      async dispatchEvent(type) {
-        const results = [];
-        for (const fn of listeners.get(type) || []) {
-          results.push(await fn({ type, target: el }));
-        }
-        return results;
-      },
-      querySelectorAll(selector) {
-        const found = [];
-        function walk(node) {
-          for (const c of node.children) {
-            if (selector === 'input[type="checkbox"]' && c.tagName === 'INPUT' && c.type === 'checkbox') {
-              found.push(c);
-            }
-            walk(c);
-          }
-        }
-        walk(el);
-        return found;
-      }
-    };
-    el.classList = makeClassList(el);
-    if (id) elements.set(id, el);
-    return el;
-  }
-
-  // Register static DOM IDs from index.html
-  for (const id of [
-    'tab-single',
-    'tab-compare',
-    'tab-coverage',
-    'view-single',
-    'view-compare',
-    'view-coverage',
-    'hospital-select',
-    'procedure-select',
-    'compare-procedure-select',
-    'compare-city-select',
-    'compare-hospital-picker',
-    'compare-clear-btn',
-    'compare-filter-summary',
-    'copy-share-link',
-    'share-status',
-    'single-proc-summary',
-    'single-metrics',
-    'single-provenance',
-    'compare-proc-summary',
-    'compare-tbody',
-    'open-slots-callout',
-    'coverage-tbody'
-  ]) {
-    const tag = id.includes('select') ? 'select' : id.includes('tbody') ? 'tbody' : 'div';
-    const el = makeElement(tag, id);
-    if (id === 'view-compare' || id === 'view-coverage') el.classList.add('hidden');
-  }
-
-  const locationObj = {
-    get origin() { return urlObj.origin; },
-    get pathname() { return urlObj.pathname; },
-    get search() { return urlObj.search; },
-    get hash() { return urlObj.hash; }
-  };
-
-  const historyObj = {
-    pushState(_s, _t, next) {
-      const updated = new URL(next, urlObj.origin);
-      urlObj.pathname = updated.pathname;
-      urlObj.search = updated.search;
-      urlObj.hash = updated.hash;
-      historyCalls.push({ method: 'pushState', url: next });
-    },
-    replaceState(_s, _t, next) {
-      const updated = new URL(next, urlObj.origin);
-      urlObj.pathname = updated.pathname;
-      urlObj.search = updated.search;
-      urlObj.hash = updated.hash;
-      historyCalls.push({ method: 'replaceState', url: next });
-    }
-  };
-
-  const windowObj = {
-    location: locationObj,
-    history: historyObj,
-    addEventListener(type, fn) {
-      if (!windowListeners.has(type)) windowListeners.set(type, []);
-      windowListeners.get(type).push(fn);
-    },
-    triggerPopstate(nextUrl) {
-      const updated = new URL(nextUrl, urlObj.origin);
-      urlObj.pathname = updated.pathname;
-      urlObj.search = updated.search;
-      urlObj.hash = updated.hash;
-      for (const fn of windowListeners.get('popstate') || []) {
-        fn({ type: 'popstate' });
-      }
-    }
-  };
-
-  const documentObj = {
-    getElementById(id) {
-      return elements.get(id) || null;
-    },
-    createElement(tag) {
-      return makeElement(tag);
-    }
-  };
-
-  return {
-    elements,
-    historyCalls,
-    clipboardWrites,
-    windowObj,
-    documentObj,
-    navigatorObj: {
-      clipboard: {
-        async writeText(txt) {
-          clipboardWrites.push(txt);
-        }
-      }
-    }
-  };
-}
-
 test('generated index.html restores deep-linked compare state, switches tabs, syncs URL, and escapes XSS safely', async () => {
   const htmlPath = path.resolve('index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
@@ -361,7 +178,7 @@ test('generated index.html restores deep-linked compare state, switches tabs, sy
   const firstId = embedded.hospitals[0].hospital_id;
   const houstonHosp = embedded.hospitals.find((h) => h.city === 'Houston');
   const wacoHosp = embedded.hospitals.find((h) => h.city === 'Waco');
-  assert.ok(houstonHosp && wacoHosp, 'index.html must include Houston and Waco Wave-3 hospitals');
+  assert.ok(houstonHosp && wacoHosp, 'index.html must include Houston and Waco hospitals');
 
   const initialUrl =
     `https://loopfunder.github.io/hospital-prices/?view=compare&cpt=99284&hospitals=${wacoHosp.hospital_id},${houstonHosp.hospital_id}&bogus=<script>alert(1)</script>`;
@@ -420,7 +237,7 @@ test('generated index.html restores deep-linked compare state, switches tabs, sy
   await dom.elements.get('copy-share-link').dispatchEvent('click');
   assert.equal(dom.clipboardWrites.length, 1);
   assert.match(dom.clipboardWrites[0], new RegExp(`hospital=${houstonHosp.hospital_id}`));
-  assert.equal(dom.elements.get('share-status').textContent, 'Share link copied.');
+  assert.equal(dom.elements.get('share-status').textContent, 'Link copied.');
 
   // Browser popstate restores compare view filtered by city
   dom.windowObj.triggerPopstate('https://loopfunder.github.io/hospital-prices/?view=compare&city=Austin&cpt=70551');

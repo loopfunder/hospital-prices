@@ -9,6 +9,7 @@
  * - index.html (self-contained standalone Austin Hospital Price Lookup page)
  */
 
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -163,6 +164,22 @@ const hospitalFiles = fs
   .filter((f) => f.endsWith('.json') && f !== 'index.json')
   .sort();
 
+// Date (UTC, YYYY-MM-DD) of the last commit that changed a record file. This is
+// the date the extracted record entered or last changed in the atlas. Records
+// carry no timestamps of their own (byte-determinism), so git is the source.
+function recordDateFor(relFile) {
+  try {
+    const out = execFileSync(
+      'git',
+      ['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', relFile],
+      { encoding: 'utf8', env: { ...process.env, TZ: 'UTC' }, stdio: ['ignore', 'pipe', 'ignore'] }
+    ).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : '';
+  } catch {
+    return '';
+  }
+}
+
 const hospitals = hospitalFiles
   .map((f) => {
     const raw = fs.readFileSync(path.join(dataDir, f));
@@ -170,6 +187,7 @@ const hospitals = hospitalFiles
     const slot = slotsById.get(data.hospital_id) || {};
     return {
       file: `data/hospitals/${f}`,
+      record_date: recordDateFor(`data/hospitals/${f}`),
       bytes: raw.length,
       sha256: sha256(raw),
       slot,
@@ -303,7 +321,8 @@ const embeddedPayload = {
     adapter_notes: h.slot.adapter_notes || '',
     specialty_scope: h.slot.specialty_scope || '',
     canonical_sha256: h.sha256,
-    canonical_bytes: h.bytes
+    canonical_bytes: h.bytes,
+    record_date: h.record_date
   })),
   non_extracted: nonExtractedSlots.map((s) => ({
     id: s.id,
@@ -526,6 +545,33 @@ const html = `<!doctype html>
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
     }
+    .metric-source {
+      margin-top: 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+    }
+    .metric-source a { color: var(--accent); }
+    .row-date {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .link-notice {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink-muted);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .link-notice.hidden { display: none; }
+    h1.describes { font-size: 26px; line-height: 1.25; }
+    .row-source-narrow { display: none; }
+    .eyebrow a { color: inherit; text-decoration: underline; }
     .metric-value.missing {
       font-size: 14px;
       font-weight: 500;
@@ -733,6 +779,15 @@ const html = `<!doctype html>
       main { padding: 16px 14px 36px; }
       .panel { padding: 14px; }
       h1 { font-size: 23px; }
+      h1.describes { font-size: 19px; }
+      .row-source-narrow {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--ink-muted);
+        font-weight: 400;
+      }
+      .row-source-narrow a { color: var(--accent); }
       th, td { padding: 9px 8px; font-size: 13px; }
     }
   </style>
@@ -740,8 +795,8 @@ const html = `<!doctype html>
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow">45 CFR Part 180 · Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices" style="color:inherit;text-decoration:underline;">Loopfunder Help Build ↗</a></div>
-      <h1>Texas Hospital Price Atlas</h1>
+      <div class="eyebrow"><a href="./">Texas Hospital Price Atlas</a> · 45 CFR Part 180 · Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
+      <h1 id="page-heading">Texas Hospital Price Atlas</h1>
       <p class="subtitle">
         Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} Texas hospitals for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
       </p>
@@ -753,6 +808,7 @@ const html = `<!doctype html>
 
   <main>
     <div class="wrap">
+      <div id="link-notice" class="link-notice hidden" role="status"></div>
       <div class="toolbar-row">
         <div class="tabs" role="tablist" aria-label="Lookup views">
           <button class="tab-btn" role="tab" id="tab-single" aria-selected="true" aria-controls="view-single">
@@ -766,7 +822,8 @@ const html = `<!doctype html>
           </button>
         </div>
         <div class="share-bar">
-          <button type="button" id="copy-share-link" class="btn-secondary">Copy share link</button>
+          <button type="button" id="copy-share-link" class="btn-secondary">Copy link to this comparison</button>
+          <button type="button" id="share-native" class="btn-secondary hidden">Share…</button>
           <span id="share-status" class="share-status" aria-live="polite"></span>
         </div>
       </div>
@@ -791,6 +848,7 @@ const html = `<!doctype html>
         <div class="inline-notice">
           Published by the hospital; not a bill, quote or estimate of what you pay.
           Actual patient responsibility depends on your insurance benefits, deductible, coinsurance, facility vs. physician billing, and clinical circumstances.
+          “Record dated” is the day (UTC) this hospital's extracted record was last added or changed in the atlas; the hospital's own file may carry a different date.
         </div>
 
         <div id="single-provenance" class="provenance"></div>
@@ -822,6 +880,7 @@ const html = `<!doctype html>
         <div class="inline-notice">
           Published by the hospital; not a bill, quote or estimate of what you pay.
           Hospitals are ordered strictly alphabetically (A–Z). Missing cells indicate the hospital omitted that field or service from its published CMS file.
+          “Record dated” is the day (UTC) this hospital's extracted record was last added or changed in the atlas; the hospital's own file may carry a different date.
         </div>
 
         <div class="table-scroll">
@@ -834,7 +893,7 @@ const html = `<!doctype html>
                 <th class="num">Min Negotiated</th>
                 <th class="num">Max Negotiated</th>
                 <th class="num">Payer Plans</th>
-                <th>Official MRF &amp; SHA-256</th>
+                <th>Source &amp; Date</th>
               </tr>
             </thead>
             <tbody id="compare-tbody"></tbody>
@@ -924,6 +983,13 @@ ${atlasStateSource}
       const filterSummaryEl = document.getElementById('compare-filter-summary');
       const copyShareBtn = document.getElementById('copy-share-link');
       const shareStatusEl = document.getElementById('share-status');
+      const shareNativeBtn = document.getElementById('share-native');
+      const linkNoticeEl = document.getElementById('link-notice');
+      const headingEl = document.getElementById('page-heading');
+      const canShare = typeof navigator !== 'undefined' && navigator && typeof navigator.share === 'function';
+      if (shareNativeBtn) shareNativeBtn.classList.toggle('hidden', !canShare);
+
+      const recordDateText = (h) => (h.record_date ? 'Record dated ' + h.record_date : 'Record date not recorded');
 
       hospitals.forEach((h) => {
         const opt = document.createElement('option');
@@ -1008,11 +1074,67 @@ ${atlasStateSource}
         });
       }
 
+      const COPY_LABELS = {
+        compare: 'Copy link to this comparison',
+        single: 'Copy link to this lookup',
+        coverage: 'Copy link to this page'
+      };
+
+      function updateHeading() {
+        const isDefault = serializeAtlasState(state, { ...defaultState, omitDefaults: true }, DATA) === '';
+        const d = describeAtlasState(state, DATA, { isDefault });
+        if (headingEl) {
+          headingEl.textContent = d.heading;
+          headingEl.classList.toggle('describes', !isDefault);
+        }
+        document.title = d.title;
+        copyShareBtn.textContent = COPY_LABELS[state.view] || COPY_LABELS.compare;
+      }
+
+      function showLinkNotice(parsed) {
+        if (!linkNoticeEl) return;
+        const msgs = [];
+        const ig = parsed.ignored || { hospitals: 0, cpt: false, hospital: false, other: 0 };
+        if (ig.hospitals === 1) {
+          msgs.push('1 hospital in this link is not in the published data and was left out.');
+        } else if (ig.hospitals > 1) {
+          msgs.push(ig.hospitals + ' hospitals in this link are not in the published data and were left out.');
+        }
+        if (ig.cpt) {
+          msgs.push('The procedure code in this link is not in the published data. Showing CPT ' + state.cpt + ' instead.');
+        }
+        if (ig.hospital) {
+          const h = hospitalById.get(state.hospital);
+          msgs.push('The hospital in this link is not in the published data. Showing ' + (h ? h.hospital_name : 'the first hospital') + ' instead.');
+        }
+        if (msgs.length === 0 && parsed.hadUnknownParams) {
+          msgs.push('Parts of this link were not recognised and were left out.');
+        }
+        linkNoticeEl.textContent = msgs.join(' ');
+        linkNoticeEl.classList.toggle('hidden', msgs.length === 0);
+      }
+
+      function clearLinkNotice() {
+        if (!linkNoticeEl) return;
+        linkNoticeEl.textContent = '';
+        linkNoticeEl.classList.add('hidden');
+      }
+
+      function shareUrlForState() {
+        const qs = serializeAtlasState(state, {}, DATA);
+        const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+          ? window.location.origin
+          : '';
+        const pathname = typeof window !== 'undefined' ? (window.location?.pathname || '/') : '/';
+        return origin + pathname + qs;
+      }
+
       function pushUrlState(mode) {
+        updateHeading();
         if (typeof window === 'undefined' || !window.history) return;
         const fn = mode === 'push' ? window.history.pushState : window.history.replaceState;
         if (typeof fn !== 'function') return;
-        const qs = serializeAtlasState(state, { ...defaultState, omitDefaults: true });
+        const qs = serializeAtlasState(state, { ...defaultState, omitDefaults: true }, DATA);
         const pathname = window.location?.pathname || '/';
         const nextUrl = pathname + qs;
         try {
@@ -1042,6 +1164,9 @@ ${atlasStateSource}
           { label: 'Payer Plans with Dollar Rates', value: String(rec.payer_rate_count) + ' plans', missing: '0 plans' }
         ];
 
+        const sourceLine =
+          '<div class="metric-source">Source: <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">hospital price file</a> · ' +
+          esc(recordDateText(h)) + '</div>';
         document.getElementById('single-metrics').innerHTML = cards
           .map(
             (c) =>
@@ -1049,7 +1174,7 @@ ${atlasStateSource}
               '<div class="metric-label">' + esc(c.label) + '</div>' +
               '<div class="metric-value' + (c.value === null ? ' missing' : '') + '">' +
               esc(c.value === null ? c.missing : c.value) +
-              '</div></div>'
+              '</div>' + sourceLine + '</div>'
           )
           .join('');
 
@@ -1067,6 +1192,7 @@ ${atlasStateSource}
           (h.adapter
             ? '<div><strong>Adapter:</strong> <code>adapters/' + esc(h.adapter) + '.mjs</code>' + (h.adapter_notes ? ' — ' + esc(h.adapter_notes) : '') + '</div>'
             : '') +
+          '<div><strong>Record date:</strong> ' + esc(h.record_date || 'not recorded') + ' (day this extracted record was last added or changed in the atlas)</div>' +
           '<div><strong>Source MRF SHA-256:</strong> <span class="hash">' + esc(h.source_sha256) + '</span></div>' +
           '<div><strong>Canonical prices.json SHA-256:</strong> <span class="hash">' + esc(h.canonical_sha256) + '</span> (' + h.canonical_bytes + ' bytes)</div>';
       }
@@ -1106,13 +1232,15 @@ ${atlasStateSource}
             const locationLine = h.address || (h.city ? h.city + ', TX' : '');
             return (
               '<tr data-hospital-id="' + esc(h.hospital_id) + '">' +
-              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(locationLine) + '</div></td>' +
+              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(locationLine) + '</div>' +
+              '<div class="row-source-narrow">Source: <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">hospital price file</a> · ' + esc(recordDateText(h)) + '</div></td>' +
               '<td class="num">' + cell(r.gross_charge) + '</td>' +
               '<td class="num">' + cell(r.cash_price) + '</td>' +
               '<td class="num">' + cell(r.min_negotiated) + '</td>' +
               '<td class="num">' + cell(r.max_negotiated) + '</td>' +
               '<td class="num">' + esc(String(r.payer_rate_count)) + '</td>' +
               '<td><a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px;">Official MRF (v' + esc(h.template_version) + ')</a>' +
+              '<div class="row-date">' + esc(recordDateText(h)) + '</div>' +
               '<div style="margin-top:4px;"><span class="hash" title="' + esc(h.source_sha256) + '">' + esc(h.source_sha256.slice(0, 16)) + '…</span></div></td>' +
               '</tr>'
             );
@@ -1201,7 +1329,9 @@ ${atlasStateSource}
         syncControlsFromState();
         renderSingle();
         renderCompare();
-        if (replaceInvalid && (parsed.hadUnknownParams || (hash && hash.includes('=')))) {
+        updateHeading();
+        showLinkNotice(parsed);
+        if (replaceInvalid && (parsed.hadUnknownParams || parsed.city || (hash && hash.includes('=')))) {
           pushUrlState('replace');
         }
       }
@@ -1211,13 +1341,15 @@ ${atlasStateSource}
         document.getElementById(btnId).addEventListener('click', () => {
           state.view = key;
           setActiveTab(key);
-          pushUrlState('push');
+          clearLinkNotice();
+        pushUrlState('push');
         });
       });
 
       hospSel.addEventListener('change', () => {
         state.hospital = hospSel.value;
         renderSingle();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
@@ -1226,6 +1358,7 @@ ${atlasStateSource}
         cmpSel.value = state.cpt;
         renderSingle();
         renderCompare();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
@@ -1234,12 +1367,14 @@ ${atlasStateSource}
         procSel.value = state.cpt;
         renderSingle();
         renderCompare();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
       citySel.addEventListener('change', () => {
         state.city = citySel.value;
         renderCompare();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
@@ -1250,6 +1385,7 @@ ${atlasStateSource}
         });
         state.hospitals = checked;
         renderCompare();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
@@ -1258,28 +1394,46 @@ ${atlasStateSource}
         state.hospitals = [];
         syncControlsFromState();
         renderCompare();
+        clearLinkNotice();
         pushUrlState('replace');
       });
 
-      copyShareBtn.addEventListener('click', async () => {
-        const qs = serializeAtlasState(state);
-        const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
-          ? window.location.origin
-          : '';
-        const pathname = typeof window !== 'undefined' ? (window.location?.pathname || '/') : '/';
-        const shareUrl = origin + pathname + qs;
-        pushUrlState('replace');
+      async function copyLink(shareUrl) {
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             await navigator.clipboard.writeText(shareUrl);
-            shareStatusEl.textContent = 'Share link copied.';
-          } else {
-            shareStatusEl.textContent = 'Share URL ready: ' + shareUrl;
+            shareStatusEl.textContent = 'Link copied.';
+            return;
           }
         } catch {
-          shareStatusEl.textContent = 'Share URL ready: ' + shareUrl;
+          // fall through to showing the link
         }
+        shareStatusEl.textContent = 'Copy this link: ' + shareUrl;
+      }
+
+      copyShareBtn.addEventListener('click', async () => {
+        const shareUrl = shareUrlForState();
+        pushUrlState('replace');
+        await copyLink(shareUrl);
       });
+
+      if (shareNativeBtn) {
+        shareNativeBtn.addEventListener('click', async () => {
+          const shareUrl = shareUrlForState();
+          pushUrlState('replace');
+          if (!canShare) {
+            await copyLink(shareUrl);
+            return;
+          }
+          try {
+            await navigator.share({ title: document.title, text: headingEl ? headingEl.textContent : document.title, url: shareUrl });
+            shareStatusEl.textContent = '';
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            await copyLink(shareUrl);
+          }
+        });
+      }
 
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         window.addEventListener('popstate', () => {

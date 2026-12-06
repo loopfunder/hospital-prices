@@ -262,3 +262,18 @@ test('each compared row and each single-view figure shows its source and date', 
     assert.ok(card.includes('hospital price file'), 'each figure names its source');
   }
 });
+
+test('comparison view renders horizontal price chart bars, spread badge, and OG card link', () => {
+  const { embedded, html } = loadPage();
+  assert.match(html, /id="save-compare-chart"[^>]*>Save comparison chart PNG<\/button>/);
+  const ids = embedded.hospitals.slice(0, 3).map((h) => h.hospital_id);
+  const { dom } = runPage(
+    `https://loopfunder.github.io/hospital-prices/?view=compare&cpt=70551&hospitals=${ids.join(',')}`
+  );
+  const barsHtml = dom.elements.get('compare-chart-bars').innerHTML;
+  assert.match(barsHtml, /chart-row/);
+  assert.match(barsHtml, /chart-fill/);
+  const ogHref = dom.elements.get('open-compare-card-link').getAttribute('href');
+  assert.ok(ogHref.startsWith('https://loopfunder.com/help-build/hospital-prices/compare?'));
+  assert.ok(ogHref.includes('code=70551'));
+});

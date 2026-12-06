@@ -114,6 +114,13 @@ export function createMockDom(initialUrl) {
     'single-provenance',
     'compare-proc-summary',
     'compare-tbody',
+    'compare-chart-metric',
+    'save-compare-chart',
+    'open-compare-card-link',
+    'compare-chart-spread',
+    'compare-chart-bars',
+    'compare-chart-caption',
+    'compare-chart-status',
     'open-slots-callout',
     'coverage-tbody'
   ]) {

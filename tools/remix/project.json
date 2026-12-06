@@ -6,7 +6,7 @@
   "site_base": "https://loopfunder.github.io/hospital-prices/",
   "repo_url": "https://github.com/loopfunder/hospital-prices",
   "catalog": "data",
-  "id_pattern": "^[a-z0-9][a-z0-9._-]*$",
+  "id_pattern": "^(?:[a-z0-9][a-z0-9-]{1,62})$",
   "id_first": "ascension-providence-waco",
   "id_last": "westlake-medical-center",
   "words": {

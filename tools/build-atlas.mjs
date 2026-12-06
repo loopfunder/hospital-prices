@@ -716,6 +716,158 @@ const html = `<!doctype html>
       border-color: var(--accent);
       color: var(--accent);
     }
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary:hover {
+      background: #0c5852;
+      border-color: #0c5852;
+    }
+    .btn-secondary {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .chart-card-box {
+      border: 1px solid var(--border);
+      background: #faf6ee;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .chart-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chart-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .chart-spread-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #151513;
+      color: #f59e0b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chart-metric-select {
+      width: auto;
+      min-width: 150px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .chart-bars {
+      display: grid;
+      gap: 10px;
+      background: #fffdf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 240px) 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+    .chart-hosp {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chart-hosp-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+    .chart-track {
+      height: 18px;
+      background: #ece5d8;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .chart-fill {
+      height: 100%;
+      border-radius: 5px;
+      min-width: 8px;
+      transition: width 0.2s ease;
+    }
+    .chart-val {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      min-width: 78px;
+    }
+    .chart-val-tag {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .chart-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .chart-status {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    @media (max-width: 600px) {
+      .chart-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+      }
+      .chart-track {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
     .share-status {
       font-size: 13px;
       color: var(--accent);
@@ -877,6 +1029,30 @@ const html = `<!doctype html>
 
         <div id="compare-proc-summary" class="proc-summary"></div>
 
+        <div id="compare-chart-box" class="chart-card-box">
+          <div class="chart-card-head">
+            <div class="chart-card-title-group">
+              <span class="chart-card-title">Price Comparison Chart</span>
+              <span id="compare-chart-spread" class="chart-spread-pill hidden"></span>
+            </div>
+            <div class="chart-card-actions">
+              <select id="compare-chart-metric" class="chart-metric-select" aria-label="Chart price metric">
+                <option value="cash">Cash Price</option>
+                <option value="gross">Gross Charge</option>
+                <option value="max">Max Negotiated</option>
+                <option value="min">Min Negotiated</option>
+              </select>
+              <button type="button" id="save-compare-chart" class="btn-primary">Save comparison chart PNG</button>
+              <a id="open-compare-card-link" class="btn-secondary" href="https://loopfunder.com/help-build/hospital-prices/compare" target="_blank" rel="noopener noreferrer">Share OG card ↗</a>
+            </div>
+          </div>
+          <div id="compare-chart-bars" class="chart-bars"></div>
+          <div class="chart-card-foot">
+            <span id="compare-chart-caption">Visual summary sorted high to low · Exact table below stays strictly A–Z</span>
+            <span id="compare-chart-status" class="chart-status" aria-live="polite"></span>
+          </div>
+        </div>
+
         <div class="inline-notice">
           Published by the hospital; not a bill, quote or estimate of what you pay.
           Hospitals are ordered strictly alphabetically (A–Z). Missing cells indicate the hospital omitted that field or service from its published CMS file.
@@ -986,6 +1162,13 @@ ${atlasStateSource}
       const shareNativeBtn = document.getElementById('share-native');
       const linkNoticeEl = document.getElementById('link-notice');
       const headingEl = document.getElementById('page-heading');
+      const chartMetricSel = document.getElementById('compare-chart-metric');
+      const saveChartBtn = document.getElementById('save-compare-chart');
+      const openCardLinkEl = document.getElementById('open-compare-card-link');
+      const chartSpreadEl = document.getElementById('compare-chart-spread');
+      const chartBarsEl = document.getElementById('compare-chart-bars');
+      const chartCaptionEl = document.getElementById('compare-chart-caption');
+      const chartStatusEl = document.getElementById('compare-chart-status');
       const canShare = typeof navigator !== 'undefined' && navigator && typeof navigator.share === 'function';
       if (shareNativeBtn) shareNativeBtn.classList.toggle('hidden', !canShare);
 
@@ -1216,6 +1399,7 @@ ${atlasStateSource}
         filterSummaryEl.textContent = parts.join(' · ');
 
         const tbody = document.getElementById('compare-tbody');
+        renderCompareChart(filtered, code, meta);
         if (filtered.length === 0) {
           tbody.innerHTML =
             '<tr><td colspan="7" style="color:var(--ink-muted);text-align:center;padding:18px;">No hospitals match the active city and selection filter. Use Clear filter to view all hospitals.</td></tr>';
@@ -1246,6 +1430,365 @@ ${atlasStateSource}
             );
           })
           .join('');
+      }
+
+      const CHART_METRICS = {
+        cash: { key: 'cash', field: 'cash_price', label: 'Cash price', titleLabel: 'discounted cash price' },
+        gross: { key: 'gross', field: 'gross_charge', label: 'Gross charge', titleLabel: 'gross charge' },
+        max: { key: 'max', field: 'max_negotiated', label: 'Max negotiated', titleLabel: 'max negotiated rate' },
+        min: { key: 'min', field: 'min_negotiated', label: 'Min negotiated', titleLabel: 'min negotiated rate' }
+      };
+      const CHART_METRIC_ORDER = ['cash', 'gross', 'max', 'min'];
+
+      function hospitalLocationLabel(h) {
+        if (h.city && h.state) return h.city + ', ' + h.state;
+        const m = typeof h.address === 'string' && h.address.match(/,\s*([A-Z]{2})\s+\d{5}/);
+        if (h.city && m) return h.city + ', ' + m[1];
+        if (h.city) return h.city;
+        return h.metro || '';
+      }
+
+      function fmtChartMoney(v) {
+        if (typeof v !== 'number' || !Number.isFinite(v)) return 'Not published';
+        const decimals = Math.abs(v) >= 100 ? 0 : 2;
+        return '$' + v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      }
+
+      function selectChartModel(filtered, code, requestedKey, maxBars) {
+        const order = [requestedKey, ...CHART_METRIC_ORDER.filter((k) => k !== requestedKey)];
+        let metric = CHART_METRICS[requestedKey] || CHART_METRICS.cash;
+        for (const key of order) {
+          const m = CHART_METRICS[key];
+          if (filtered.some((h) => typeof h.procedures?.[code]?.[m.field] === 'number' && h.procedures[code][m.field] > 0)) {
+            metric = m;
+            break;
+          }
+        }
+        const priced = filtered
+          .map((h) => ({
+            hospital: h,
+            value: typeof h.procedures?.[code]?.[metric.field] === 'number' && h.procedures[code][metric.field] > 0
+              ? h.procedures[code][metric.field]
+              : null
+          }))
+          .sort((a, b) => {
+            if (a.value !== null && b.value !== null && b.value !== a.value) return b.value - a.value;
+            if (a.value !== null && b.value === null) return -1;
+            if (a.value === null && b.value !== null) return 1;
+            return a.hospital.hospital_name.localeCompare(b.hospital.hospital_name, 'en');
+          });
+
+        const withValues = priced.filter((p) => p.value !== null);
+        let rows;
+        if (withValues.length > maxBars && state.hospitals.length === 0) {
+          // Showcase full spread when comparing many hospitals.
+          const picked = [];
+          const used = new Set();
+          const addIdx = (i) => {
+            const c = Math.max(0, Math.min(withValues.length - 1, i));
+            if (!used.has(c)) { used.add(c); picked.push(withValues[c]); }
+          };
+          addIdx(0);
+          const secondHi = withValues.findIndex((p, i) => i > 0 && p.value !== withValues[0].value);
+          addIdx(secondHi >= 0 ? secondHi : 1);
+          addIdx(withValues.length - 1);
+          const secondLo = withValues.findLastIndex((p, i) => i < withValues.length - 1 && p.value !== withValues[withValues.length - 1].value);
+          addIdx(secondLo >= 0 ? secondLo : withValues.length - 2);
+          const rem = maxBars - picked.length;
+          for (let i = 1; i <= rem; i++) addIdx(Math.round((i / (rem + 1)) * (withValues.length - 1)));
+          for (let i = 0; i < withValues.length && picked.length < maxBars; i++) addIdx(i);
+          rows = picked.sort((a, b) => b.value - a.value);
+        } else {
+          rows = priced.slice(0, maxBars);
+        }
+
+        const vals = rows.map((r) => r.value).filter((v) => v !== null);
+        const maxVal = vals.length ? Math.max(...vals) : 0;
+        const minVal = vals.length ? Math.min(...vals) : 0;
+        const ratio = vals.length >= 2 && minVal > 0 ? maxVal / minVal : null;
+        return { metric, rows, totalCount: filtered.length, maxVal, minVal, ratio, pricedCount: vals.length };
+      }
+
+      let lastCompareContext = null;
+
+      function renderCompareChart(filtered, code, meta) {
+        if (!chartBarsEl) return;
+        const reqKey = (chartMetricSel && chartMetricSel.value) || 'cash';
+        const model = selectChartModel(filtered, code, reqKey, 8);
+        lastCompareContext = { filtered, code, meta, reqKey };
+
+        if (openCardLinkEl) {
+          const qs = new URLSearchParams();
+          qs.set('code', code);
+          if (filtered.length > 0 && filtered.length < hospitals.length) {
+            qs.set('hospitals', filtered.slice(0, 12).map((h) => h.hospital_id).join(','));
+          }
+          if (model.metric.key !== 'cash') qs.set('metric', model.metric.key);
+          openCardLinkEl.setAttribute('href', 'https://loopfunder.com/help-build/hospital-prices/compare?' + qs.toString());
+        }
+
+        if (chartSpreadEl) {
+          if (model.ratio && model.ratio >= 1.1) {
+            chartSpreadEl.textContent = model.ratio.toFixed(1) + '× price gap · ' + fmtChartMoney(model.minVal) + ' – ' + fmtChartMoney(model.maxVal);
+            chartSpreadEl.classList.remove('hidden');
+          } else if (model.pricedCount >= 2) {
+            chartSpreadEl.textContent = fmtChartMoney(model.minVal) + ' – ' + fmtChartMoney(model.maxVal);
+            chartSpreadEl.classList.remove('hidden');
+          } else {
+            chartSpreadEl.classList.add('hidden');
+          }
+        }
+
+        if (model.rows.length === 0) {
+          chartBarsEl.innerHTML = '<div style="color:var(--ink-muted);font-size:13px;padding:6px 0;">Select hospitals above to compare published prices visually.</div>';
+          return;
+        }
+
+        chartBarsEl.innerHTML = model.rows.map((row) => {
+          const isMax = model.pricedCount >= 2 && row.value !== null && row.value === model.maxVal && model.maxVal > model.minVal;
+          const isMin = model.pricedCount >= 2 && row.value !== null && row.value === model.minVal && model.maxVal > model.minVal;
+          const color = row.value === null ? '#d5cec0' : isMax ? '#c2410c' : isMin ? '#0f6b64' : '#d98a1f';
+          const pct = row.value !== null && model.maxVal > 0 ? Math.max(3, Math.round((row.value / model.maxVal) * 100)) : 0;
+          const loc = hospitalLocationLabel(row.hospital);
+          const tag = isMax ? '<span class="chart-val-tag" style="color:#c2410c;">Highest</span>' : isMin ? '<span class="chart-val-tag" style="color:#0f6b64;">Lowest</span>' : '';
+          return (
+            '<div class="chart-row">' +
+            '<div class="chart-hosp" title="' + esc(row.hospital.hospital_name) + '">' + esc(row.hospital.hospital_name) +
+            (loc ? '<div class="chart-hosp-sub">' + esc(loc) + '</div>' : '') + '</div>' +
+            '<div class="chart-track">' + (row.value !== null ? '<div class="chart-fill" style="width:' + pct + '%;background:' + color + ';"></div>' : '') + '</div>' +
+            '<div class="chart-val" style="color:' + (isMax ? '#c2410c' : isMin ? '#0f6b64' : 'var(--ink)') + ';">' + esc(fmtChartMoney(row.value)) + tag + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        if (chartCaptionEl) {
+          const fallbackNote = model.metric.key !== reqKey ? ' (fallback to ' + model.metric.label + '; requested metric not published)' : '';
+          chartCaptionEl.textContent =
+            'Showing ' + model.rows.length + ' of ' + filtered.length + ' hospitals · ' + model.metric.label + fallbackNote + ' · Table below stays A–Z';
+        }
+      }
+
+      function fillRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function strokeRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      function truncateCanvasText(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let out = text;
+        while (out.length > 4 && ctx.measureText(out + '…').width > maxWidth) {
+          out = out.slice(0, -1);
+        }
+        return out + '…';
+      }
+
+      function exportComparisonChartPng() {
+        if (!lastCompareContext || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+        const { filtered, code, meta, reqKey } = lastCompareContext;
+        if (!filtered.length) {
+          if (chartStatusEl) chartStatusEl.textContent = 'Select at least one hospital first.';
+          return;
+        }
+        const model = selectChartModel(filtered, code, reqKey, 6);
+        const canvas = document.createElement('canvas');
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        canvas.width = 1200;
+        canvas.height = 630;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const fontSans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        // Archival paper background
+        ctx.fillStyle = '#f6f1e7';
+        ctx.fillRect(0, 0, 1200, 630);
+
+        // CPT pill + eyebrow
+        ctx.fillStyle = '#0f6b64';
+        fillRoundedRect(ctx, 48, 36, 98, 28, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 13px ' + fontSans;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CPT ' + code, 62, 50);
+
+        ctx.fillStyle = '#5c5a54';
+        ctx.font = '700 14px ' + fontSans;
+        ctx.fillText((meta.category || 'HOSPITAL PROCEDURE').toUpperCase() + ' · HOSPITAL PRICE ATLAS', 158, 50);
+
+        // Procedure title
+        ctx.fillStyle = '#151513';
+        const titleSize = meta.label.length <= 28 ? 38 : meta.label.length <= 42 ? 32 : 26;
+        ctx.font = '700 ' + titleSize + 'px ' + fontSans;
+        ctx.textBaseline = 'top';
+        ctx.fillText(truncateCanvasText(ctx, meta.label, 760), 48, 76);
+
+        ctx.fillStyle = '#5c5a54';
+        ctx.font = '500 17px ' + fontSans;
+        ctx.fillText(
+          'Published ' + model.metric.titleLabel + ' across ' + model.totalCount + ' verified ' + (model.totalCount === 1 ? 'hospital' : 'hospitals') + ' (CMS 45 CFR 180)',
+          48,
+          124
+        );
+
+        // Spread callout badge
+        const badgeW = 248;
+        const badgeH = 74;
+        const badgeX = 1200 - 48 - badgeW;
+        const badgeY = 36;
+        ctx.fillStyle = '#151513';
+        fillRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 12);
+        const badgeHead = model.ratio && model.ratio >= 1.1
+          ? model.ratio.toFixed(1) + '× price gap'
+          : model.pricedCount >= 2
+            ? fmtChartMoney(model.minVal) + ' – ' + fmtChartMoney(model.maxVal)
+            : model.rows.length + ' verified';
+        const badgeSub = model.pricedCount >= 2
+          ? fmtChartMoney(model.minVal) + ' to ' + fmtChartMoney(model.maxVal)
+          : model.metric.label;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '700 26px ' + fontSans;
+        ctx.fillText(badgeHead, badgeX + badgeW - 18, badgeY + 14);
+        ctx.fillStyle = '#dcd6c8';
+        ctx.font = '500 14px ' + fontSans;
+        ctx.fillText(badgeSub, badgeX + badgeW - 18, badgeY + 46);
+        ctx.textAlign = 'left';
+
+        // Inner chart panel
+        const panelX = 48;
+        const panelY = 164;
+        const panelW = 1104;
+        const panelH = 398;
+        ctx.fillStyle = '#fffdf9';
+        fillRoundedRect(ctx, panelX, panelY, panelW, panelH, 14);
+        ctx.strokeStyle = '#ded7c8';
+        ctx.lineWidth = 1.5;
+        strokeRoundedRect(ctx, panelX, panelY, panelW, panelH, 14);
+
+        const rowCount = Math.max(1, model.rows.length);
+        const innerTop = panelY + 24;
+        const innerH = panelH - 48;
+        const slotH = innerH / rowCount;
+        const barH = Math.min(28, Math.max(18, Math.round(slotH * 0.42)));
+        const trackX = panelX + 432;
+        const trackW = 478;
+        const valRightX = panelX + panelW - 26;
+
+        model.rows.forEach((row, idx) => {
+          const cy = innerTop + slotH * idx + slotH / 2;
+          const isMax = model.pricedCount >= 2 && row.value !== null && row.value === model.maxVal && model.maxVal > model.minVal;
+          const isMin = model.pricedCount >= 2 && row.value !== null && row.value === model.minVal && model.maxVal > model.minVal;
+          const barColor = row.value === null ? '#d5cec0' : isMax ? '#c2410c' : isMin ? '#0f6b64' : '#d98a1f';
+
+          // Hospital name + location
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#151513';
+          ctx.font = '700 17px ' + fontSans;
+          ctx.fillText(truncateCanvasText(ctx, row.hospital.hospital_name, 392), panelX + 26, cy - 8);
+          const loc = hospitalLocationLabel(row.hospital);
+          if (loc) {
+            ctx.fillStyle = '#6b6860';
+            ctx.font = '500 13px ' + fontSans;
+            ctx.fillText(truncateCanvasText(ctx, loc, 392), panelX + 26, cy + 12);
+          }
+
+          // Bar track + filled bar
+          const barY = cy - barH / 2;
+          ctx.fillStyle = '#ede7da';
+          fillRoundedRect(ctx, trackX, barY, trackW, barH, 6);
+          if (row.value !== null && model.maxVal > 0) {
+            const w = Math.max(12, Math.round((row.value / model.maxVal) * trackW));
+            ctx.fillStyle = barColor;
+            fillRoundedRect(ctx, trackX, barY, w, barH, 6);
+          } else {
+            ctx.fillStyle = '#8a857b';
+            ctx.font = '500 12px ' + fontSans;
+            ctx.fillText('Not published in hospital file', trackX + 10, cy);
+          }
+
+          // Right-aligned price + extreme tag
+          ctx.textAlign = 'right';
+          ctx.fillStyle = isMax ? '#c2410c' : isMin ? '#0f6b64' : '#151513';
+          ctx.font = row.value !== null ? '700 20px ' + fontSans : '600 13px ' + fontSans;
+          ctx.fillText(fmtChartMoney(row.value), valRightX, isMax || isMin ? cy - 7 : cy);
+          if (isMax || isMin) {
+            ctx.font = '700 11px ' + fontSans;
+            ctx.fillText(isMax ? 'HIGHEST' : 'LOWEST', valRightX, cy + 11);
+          }
+          ctx.textAlign = 'left';
+        });
+
+        // Footer hairline + attribution
+        ctx.strokeStyle = '#ded7c8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(48, 578);
+        ctx.lineTo(1152, 578);
+        ctx.stroke();
+
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#6b6860';
+        ctx.font = '500 14px ' + fontSans;
+        ctx.fillText('Published by each hospital (CMS MRF) · Not a bill, quote, or estimate', 48, 602);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0f6b64';
+        ctx.font = '700 16px ' + fontSans;
+        ctx.fillText('loopfunder.com/help-build/hospital-prices', 1152, 602);
+        ctx.textAlign = 'left';
+
+        const filename = 'hospital-prices-cpt-' + code + '-' + model.metric.key + '.png';
+        const triggerDownload = (href, revokeLater) => {
+          const a = document.createElement('a');
+          a.href = href;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          if (typeof a.remove === 'function') a.remove();
+          if (revokeLater && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            setTimeout(() => URL.revokeObjectURL(href), 2000);
+          }
+          if (chartStatusEl) chartStatusEl.textContent = 'Saved ' + filename + ' (1200×630 PNG).';
+        };
+
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            if (!blob || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
+            triggerDownload(URL.createObjectURL(blob), true);
+          }, 'image/png');
+        } else if (typeof canvas.toDataURL === 'function') {
+          triggerDownload(canvas.toDataURL('image/png'), false);
+        }
+      }
+
+      if (chartMetricSel) {
+        chartMetricSel.addEventListener('change', () => {
+          renderCompare();
+        });
+      }
+      if (saveChartBtn) {
+        saveChartBtn.addEventListener('click', () => {
+          exportComparisonChartPng();
+        });
       }
 
       function renderCoverage() {

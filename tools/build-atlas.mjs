@@ -195,7 +195,7 @@ const indexPayload = {
   region: 'Texas',
   metro: 'Austin, Dallas–Fort Worth, Houston, San Antonio, Temple & Waco, TX',
   items: [...hospitals]
-    .sort((a, b) => a.data.hospital_id.localeCompare(b.data.hospital_id, 'en'))
+    .sort((a, b) => a.data.hospital_name.localeCompare(b.data.hospital_name, 'en'))
     .map((h) => ({
       id: h.data.hospital_id,
       hospital_name: h.data.hospital_name,

@@ -86,6 +86,33 @@ test('buildRelease packs deterministic release archive with catalog, CREDITS.txt
   assert.doesNotMatch(JSON.stringify(packedCatalog), /\btokens?\b/i);
 });
 
+test('buildRelease fails closed when use.txt is missing', (t) => {
+  const root = process.cwd();
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'hospital-missing-use-'));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+
+  const repoCopy = path.join(work, 'repo');
+  fs.cpSync(root, repoCopy, {
+    recursive: true,
+    filter: (src) => {
+      const rel = src.slice(root.length);
+      return rel !== '/.git' && rel !== '/_site' && rel !== '/dist';
+    }
+  });
+  fs.rmSync(path.join(repoCopy, 'use.txt'));
+
+  assert.throws(
+    () =>
+      buildRelease({
+        root: repoCopy,
+        outDir: path.join(work, 'out'),
+        commit: TEST_COMMIT,
+        creditsPath: path.join(repoCopy, 'desk/credits.json')
+      }),
+    /use\.txt/
+  );
+});
+
 test('release workflow enforces permissions, finite timeouts, credential hygiene, and safe env usage', () => {
   const yml = fs.readFileSync(path.resolve('.github/workflows/release.yml'), 'utf8');
   assert.match(yml, /persist-credentials:\s*false/);

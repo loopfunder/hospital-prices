@@ -1,6 +1,6 @@
 {
   "slug": "hospital-prices",
-  "title": "Texas Hospital Price Atlas",
+  "title": "US Hospital Price Atlas",
   "archetype": "data-atlas",
   "repo": "loopfunder/hospital-prices",
   "check_name": "desk-check",
@@ -11,7 +11,7 @@
     "CC0-1.0"
   ],
   "require_attested_original": true,
-  "note": "Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital MRFs across Texas (blind agreement = 2, CC0-1.0 only).",
+  "note": "Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital MRFs across the Top 10 US Metros and Texas (blind agreement = 2, CC0-1.0 only).",
   "slots": [
     {
       "pattern": "^data/hospitals/(?<item>[a-z0-9][a-z0-9-]{1,62})\\.json$",

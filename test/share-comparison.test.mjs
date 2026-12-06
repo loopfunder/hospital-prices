@@ -104,7 +104,7 @@ test('describeAtlasState names the procedure and the hospitals of a comparison',
     few.heading,
     'Emergency Department Visit, Level 4 (CPT 99284): published prices at Alpha Hospital Austin and Zeta Medical Center'
   );
-  assert.equal(few.title, few.heading + ' · Texas Hospital Price Atlas');
+  assert.equal(few.title, few.heading + ' · US Hospital Price Atlas');
 
   const many = describeAtlasState(
     { view: 'compare', cpt: '70551', hospitals: ['alpha-austin', 'beta-houston', 'delta-waco', 'zeta-houston'], city: '' },
@@ -122,8 +122,8 @@ test('describeAtlasState names the procedure and the hospitals of a comparison',
   assert.equal(single.heading, 'Brain MRI without Contrast (CPT 70551): published prices at Delta Hospital Waco');
 
   const home = describeAtlasState({ view: 'single', cpt: '70551', hospital: 'alpha-austin' }, SAMPLE_DATA, { isDefault: true });
-  assert.equal(home.heading, 'Texas Hospital Price Atlas');
-  assert.equal(home.title, 'Texas Hospital Price Atlas — Compare Real Published Hospital Prices');
+  assert.equal(home.heading, 'US Hospital Price Atlas');
+  assert.equal(home.title, 'US Hospital Price Atlas — Compare Real Published Hospital Prices');
 });
 
 // ---------- the generated page ----------
@@ -172,7 +172,7 @@ test('a shared comparison link reopens the comparison with a describing title an
     .sort((a, b) => a.localeCompare(b, 'en'));
   const expected = `Emergency Department Visit, Level 4 (CPT 99284): published prices at ${names[0]} and ${names[1]}`;
   assert.equal(dom.elements.get('page-heading').textContent, expected);
-  assert.equal(dom.documentObj.title, expected + ' · Texas Hospital Price Atlas');
+  assert.equal(dom.documentObj.title, expected + ' · US Hospital Price Atlas');
   assert.equal(dom.elements.get('link-notice').classList.contains('hidden'), true);
 });
 

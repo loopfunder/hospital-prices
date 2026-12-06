@@ -46,6 +46,7 @@ test('parseAtlasState resolves defaults, valid views, aliases, and alphabetical 
     hospital: 'alpha-austin',
     hospitals: [],
     city: '',
+    metro: '',
     hadUnknownParams: false,
     ignored: { hospitals: 0, cpt: false, hospital: false, other: 0 }
   });
@@ -243,12 +244,37 @@ test('generated index.html restores deep-linked compare state, switches tabs, sy
   dom.windowObj.triggerPopstate('https://loopfunder.github.io/hospital-prices/?view=compare&city=Austin&cpt=70551');
   assert.equal(dom.elements.get('tab-compare').getAttribute('aria-selected'), 'true');
   assert.equal(dom.elements.get('compare-city-select').value, 'Austin');
+
+  // Metro filter dropdown filters compare rows and expands share links to published hospital IDs
+  const metroSel = dom.elements.get('compare-metro-select');
+  assert.ok(metroSel && metroSel.children.length >= 11, 'expected All metros + 10+ US metros');
+  metroSel.value = 'Boston-Cambridge-Newton, MA';
+  metroSel.dispatchEvent('change');
+  assert.match(dom.elements.get('compare-tbody').innerHTML, /beth-israel-deaconess-medical-center/);
+  assert.doesNotMatch(dom.elements.get('compare-tbody').innerHTML, /houston-methodist-hospital/);
 });
 
-test('data/hospitals/index.json and data/index.json keep strict alphabetical hospital_name ordering', () => {
+test('data/hospitals/index.json and data/index.json keep strict alphabetical hospital_name ordering and cover Top 10 US Metros', () => {
+  const requiredMetros = [
+    'New York-Newark-Jersey City, NY-NJ',
+    'Los Angeles-Long Beach-Anaheim, CA',
+    'Chicago-Naperville-Elgin, IL',
+    'Dallas-Fort Worth-Arlington, TX',
+    'Houston-Pasadena-The Woodlands, TX',
+    'Philadelphia-Camden-Wilmington, PA-NJ',
+    'Phoenix-Mesa-Chandler, AZ',
+    'Atlanta-Sandy Springs-Alpharetta, GA',
+    'Boston-Cambridge-Newton, MA',
+    'Seattle-Tacoma-Bellevue, WA',
+    'San Francisco-Oakland-Berkeley, CA'
+  ];
   for (const rel of ['data/hospitals/index.json', 'data/index.json']) {
     const idx = JSON.parse(fs.readFileSync(path.resolve(rel), 'utf8'));
-    assert.ok(Array.isArray(idx.items) && idx.items.length >= 26, `${rel} must list 26+ hospitals`);
+    assert.ok(Array.isArray(idx.items) && idx.items.length >= 46, `${rel} must list 46+ hospitals`);
+    const metros = new Set(idx.items.map((x) => x.metro));
+    for (const m of requiredMetros) {
+      assert.ok(metros.has(m), `${rel} missing required metro: ${m}`);
+    }
     for (let i = 1; i < idx.items.length; i++) {
       const prev = idx.items[i - 1].hospital_name;
       const cur = idx.items[i].hospital_name;

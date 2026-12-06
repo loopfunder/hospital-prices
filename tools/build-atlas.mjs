@@ -96,11 +96,11 @@ function formatThumbPriceParts(rec) {
 
 function renderThumbSvg(h) {
   const cityVal = h.data.city || h.slot.city || '';
-  const stateVal = h.slot.state || 'TX';
+  const stateVal = h.data.state || h.slot.state || 'TX';
   const cityState =
     cityVal && stateVal
       ? `${cityVal}, ${stateVal}`.toUpperCase()
-      : 'TEXAS';
+      : 'US METRO';
   const eyebrow = `${cityState} · PUBLISHED HOSPITAL PRICES`;
   const titleLines = wrapTitleLines(h.data.hospital_name, 34);
 
@@ -210,14 +210,16 @@ fs.writeFileSync(path.resolve('data/all.ndjson'), ndjsonContent, 'utf8');
 const indexPayload = {
   project: 'hospital-prices',
   licence: 'CC0-1.0',
-  region: 'Texas',
-  metro: 'Austin, Dallas–Fort Worth, Houston, San Antonio, Temple & Waco, TX',
+  region: 'United States (Top 10 US Metros + Texas)',
+  metro: 'Top 10 US Metros (NYC, LA, Chicago, Dallas–Fort Worth, Houston, Philadelphia, Phoenix, Atlanta, Boston, Seattle, San Francisco Bay Area) & Texas',
   items: [...hospitals]
     .sort((a, b) => a.data.hospital_name.localeCompare(b.data.hospital_name, 'en'))
     .map((h) => ({
       id: h.data.hospital_id,
       hospital_name: h.data.hospital_name,
       city: h.data.city || h.slot.city || null,
+      state: h.data.state || h.slot.state || 'TX',
+      metro: h.data.metro || h.slot.metro || null,
       address: h.data.address || h.slot.address || null,
       path: h.file,
       source_url: h.data.source_url,
@@ -239,11 +241,11 @@ for (const h of hospitals) {
 // 4. Write Frictionless datapackage.json
 const datapackage = {
   profile: 'data-package',
-  name: 'texas-hospital-prices',
-  title: 'Texas Hospital Price Atlas',
+  name: 'us-hospital-prices',
+  title: 'US Hospital Price Atlas',
   description:
-    'Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) across Texas. Published by each hospital; not a bill, quote or estimate of what you pay.',
-  version: '0.3.0',
+    'Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) across the Top 10 US Metros and Texas. Published by each hospital; not a bill, quote or estimate of what you pay.',
+  version: '0.4.0',
   licenses: [
     {
       name: 'CC0-1.0',
@@ -282,6 +284,8 @@ const datapackage = {
           { name: 'hospital_id', type: 'string', description: 'Stable slot identifier.' },
           { name: 'hospital_name', type: 'string', description: 'Hospital facility name.' },
           { name: 'city', type: 'string', description: 'City where the hospital facility is located.' },
+          { name: 'state', type: 'string', description: 'Two-letter US state abbreviation of the hospital facility.' },
+          { name: 'metro', type: 'string', description: 'US metropolitan statistical area (MSA) of the hospital facility.' },
           { name: 'address', type: 'string', description: 'Street address of the hospital facility.' },
           { name: 'source_url', type: 'string', format: 'uri', description: 'Direct HTTPS URL to the hospital official CMS MRF.' },
           { name: 'source_sha256', type: 'string', description: 'Lowercase hex SHA-256 of the exact raw bytes fetched from source_url.' },
@@ -303,7 +307,7 @@ const nonExtractedSlots = allSlots
   .sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'));
 
 const embeddedPayload = {
-  metro: 'Texas (Austin, Dallas–Fort Worth, Houston, San Antonio, Temple & Waco)',
+  metro: 'Top 10 US Metros & Texas',
   notice: 'Published by the hospital; not a bill, quote or estimate of what you pay.',
   corrections_contact: 'corrections@loopfunder.com',
   procedures: PROCEDURES,
@@ -311,6 +315,8 @@ const embeddedPayload = {
     ...h.data,
     address: h.data.address || h.slot.address || '',
     city: h.data.city || h.slot.city || '',
+    state: h.data.state || h.slot.state || 'TX',
+    metro: h.data.metro || h.slot.metro || '',
     health_system: h.slot.health_system || '',
     registered_domain: h.slot.registered_domain || '',
     mrf_host: h.slot.mrf_host || '',
@@ -355,22 +361,22 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Texas Hospital Price Atlas — Compare Real Published Hospital Prices</title>
+  <title>US Hospital Price Atlas — Compare Real Published Hospital Prices</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://loopfunder.github.io/hospital-prices/" />
-  <meta name="description" content="Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} Texas hospitals for 10 common procedures — listed alphabetically with direct links to each hospital's official price file." />
+  <meta name="description" content="Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} verified hospitals in the Top 10 US Metros and Texas for 10 common procedures — listed alphabetically with direct links to each hospital's official price file." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Loopfunder" />
   <meta property="og:url" content="https://loopfunder.github.io/hospital-prices/" />
-  <meta property="og:title" content="Compare Real Hospital Prices Across Texas" />
-  <meta property="og:description" content="${hospitals.length} Texas hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta property="og:title" content="Compare Real Hospital Prices Across Top 10 US Metros" />
+  <meta property="og:description" content="${hospitals.length} verified hospitals across the Top 10 US Metros and Texas listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
   <meta property="og:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
   <meta property="og:image:width" content="1600" />
   <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="Compare Real Hospital Prices Across Texas — real published price ranges across ${hospitals.length} Texas hospitals." />
+  <meta property="og:image:alt" content="Compare Real Hospital Prices Across Top 10 US Metros — real published price ranges across ${hospitals.length} US hospitals." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Compare Real Hospital Prices Across Texas" />
-  <meta name="twitter:description" content="${hospitals.length} Texas hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta name="twitter:title" content="Compare Real Hospital Prices Across Top 10 US Metros" />
+  <meta name="twitter:description" content="${hospitals.length} verified hospitals across the Top 10 US Metros and Texas listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
   <meta name="twitter:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
   <style>
     :root {
@@ -947,10 +953,10 @@ const html = `<!doctype html>
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow"><a href="./">Texas Hospital Price Atlas</a> · 45 CFR Part 180 · Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
-      <h1 id="page-heading">Texas Hospital Price Atlas</h1>
+      <div class="eyebrow"><a href="./">US Hospital Price Atlas</a> · 45 CFR Part 180 · Top 10 US Metros &amp; Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
+      <h1 id="page-heading">US Hospital Price Atlas</h1>
       <p class="subtitle">
-        Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} Texas hospitals for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
+        Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} verified hospitals spanning the Top 10 US Metros and Texas for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
       </p>
       <div class="notice-banner" role="note">
         Published by the hospital; not a bill, quote or estimate of what you pay.
@@ -970,7 +976,7 @@ const html = `<!doctype html>
             Side-by-Side (Alphabetical)
           </button>
           <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
-            Texas Coverage &amp; Adapters
+            US Metro Coverage &amp; Adapters
           </button>
         </div>
         <div class="share-bar">
@@ -1012,6 +1018,10 @@ const html = `<!doctype html>
           <div>
             <label for="compare-procedure-select">Procedure (10 common CPT codes)</label>
             <select id="compare-procedure-select"></select>
+          </div>
+          <div>
+            <label for="compare-metro-select">Metro filter</label>
+            <select id="compare-metro-select"></select>
           </div>
           <div>
             <label for="compare-city-select">City filter</label>
@@ -1077,9 +1087,9 @@ const html = `<!doctype html>
         </div>
       </section>
 
-      <!-- VIEW 3: Texas coverage & adapter ledger -->
+      <!-- VIEW 3: US Metro coverage & adapter ledger -->
       <section id="view-coverage" class="panel hidden" role="tabpanel" aria-labelledby="tab-coverage">
-        <h2 style="margin-top:0; font-size:18px;">Texas Coverage, Adapters &amp; Open Slots</h2>
+        <h2 style="margin-top:0; font-size:18px;">US Metro Coverage, Adapters &amp; Open Slots</h2>
         <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">
           Every extracted hospital is verified with 2-network blind SHA-256 agreement. Format or CDN-hosted files use audited modular adapters under <code>adapters/</code>. Anti-bot gated hosts are never bypassed and are listed transparently as <code>blocked_by_antibot_challenge</code> alongside an offline local-file adapter (<code>adapters/hca-local-file.mjs</code>).
         </p>
@@ -1130,6 +1140,9 @@ ${atlasStateSource}
       const cities = [...new Set(hospitals.map((h) => (h.city || '').trim()).filter(Boolean))].sort((a, b) =>
         a.localeCompare(b, 'en')
       );
+      const metros = [...new Set(hospitals.map((h) => (h.metro || '').trim()).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'en')
+      );
 
       const fmtMoney = (v) =>
         v === null || v === undefined
@@ -1153,6 +1166,7 @@ ${atlasStateSource}
       const hospSel = document.getElementById('hospital-select');
       const procSel = document.getElementById('procedure-select');
       const cmpSel = document.getElementById('compare-procedure-select');
+      const metroSel = document.getElementById('compare-metro-select');
       const citySel = document.getElementById('compare-city-select');
       const pickerEl = document.getElementById('compare-hospital-picker');
       const clearBtn = document.getElementById('compare-clear-btn');
@@ -1191,6 +1205,19 @@ ${atlasStateSource}
         });
       });
 
+      if (metroSel) {
+        const allMetroOpt = document.createElement('option');
+        allMetroOpt.value = '';
+        allMetroOpt.textContent = 'All metros (' + metros.length + ')';
+        metroSel.appendChild(allMetroOpt);
+        metros.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          metroSel.appendChild(opt);
+        });
+      }
+
       const allCityOpt = document.createElement('option');
       allCityOpt.value = '';
       allCityOpt.textContent = 'All cities (' + cities.length + ')';
@@ -1210,7 +1237,8 @@ ${atlasStateSource}
         cb.value = h.hospital_id;
         cb.setAttribute('data-hospital-id', h.hospital_id);
         const span = document.createElement('span');
-        span.innerHTML = esc(h.hospital_name) + (h.city ? ' <span class="picker-city">(' + esc(h.city) + ')</span>' : '');
+        const loc = h.city ? (h.state ? h.city + ', ' + h.state : h.city) : '';
+        span.innerHTML = esc(h.hospital_name) + (loc ? ' <span class="picker-city">(' + esc(loc) + ')</span>' : '');
         lbl.appendChild(cb);
         lbl.appendChild(span);
         pickerEl.appendChild(lbl);
@@ -1227,7 +1255,8 @@ ${atlasStateSource}
         cpt: defaultState.cpt,
         hospital: defaultState.hospital,
         hospitals: [],
-        city: ''
+        city: '',
+        metro: ''
       };
 
       const tabs = [
@@ -1249,6 +1278,7 @@ ${atlasStateSource}
         hospSel.value = hospitalById.has(state.hospital) ? state.hospital : defaultState.hospital;
         procSel.value = procByCode.has(state.cpt) ? state.cpt : defaultState.cpt;
         cmpSel.value = procSel.value;
+        if (metroSel) metroSel.value = state.metro || '';
         citySel.value = state.city || '';
         const selectedSet = new Set(state.hospitals || []);
         const checkboxes = pickerEl.querySelectorAll('input[type="checkbox"]');
@@ -1365,8 +1395,9 @@ ${atlasStateSource}
           ? '<code>' + esc(h.registered_domain) + '</code> → CDN <code>' + esc(h.mrf_host) + '</code> (verified via ' + esc(h.mrf_host_verified_via) + ')'
           : '<code>' + esc(h.registered_domain) + '</code>';
 
+        const cityStateTag = h.city ? ' (' + esc(h.city) + (h.state ? ', ' + esc(h.state) : '') + ')' : '';
         document.getElementById('single-provenance').innerHTML =
-          '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + (h.city ? ' (' + esc(h.city) + ', TX)' : '') + '</div>' +
+          '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + cityStateTag + (h.metro ? ' · ' + esc(h.metro) : '') + '</div>' +
           '<div><strong>Official Hospital MRF File:</strong> <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_url) + '</a></div>' +
           (h.source_page_url
             ? '<div><strong>Hospital Transparency Page:</strong> <a href="' + esc(h.source_page_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_page_url) + '</a></div>'
@@ -1384,6 +1415,7 @@ ${atlasStateSource}
         const code = cmpSel.value;
         const meta = procByCode.get(code);
         const filtered = filterCompareHospitals(hospitals, {
+          metro: state.metro,
           city: state.city,
           selectedIds: state.hospitals
         });
@@ -1394,6 +1426,7 @@ ${atlasStateSource}
           '<div style="color:var(--ink-muted);margin-top:4px;">' + esc(meta.description) + '</div>';
 
         const parts = ['Showing ' + filtered.length + ' of ' + hospitals.length + ' hospitals (alphabetical)'];
+        if (state.metro) parts.push('Metro: ' + state.metro);
         if (state.city) parts.push('City: ' + state.city);
         if (state.hospitals.length > 0) parts.push(state.hospitals.length + ' selected');
         filterSummaryEl.textContent = parts.join(' · ');
@@ -1402,7 +1435,7 @@ ${atlasStateSource}
         renderCompareChart(filtered, code, meta);
         if (filtered.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="7" style="color:var(--ink-muted);text-align:center;padding:18px;">No hospitals match the active city and selection filter. Use Clear filter to view all hospitals.</td></tr>';
+            '<tr><td colspan="7" style="color:var(--ink-muted);text-align:center;padding:18px;">No hospitals match the active metro, city, and selection filter. Use Clear filter to view all hospitals.</td></tr>';
           return;
         }
 
@@ -1413,10 +1446,11 @@ ${atlasStateSource}
               v === null
                 ? '<span style="color:var(--ink-muted);font-size:12px;">Not published</span>'
                 : esc(fmtMoney(v));
-            const locationLine = h.address || (h.city ? h.city + ', TX' : '');
+            const locationLine = h.address || (h.city ? h.city + (h.state ? ', ' + h.state : '') : '');
+            const metroLine = h.metro ? ' · ' + h.metro : '';
             return (
               '<tr data-hospital-id="' + esc(h.hospital_id) + '">' +
-              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(locationLine) + '</div>' +
+              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(locationLine + metroLine) + '</div>' +
               '<div class="row-source-narrow">Source: <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">hospital price file</a> · ' + esc(recordDateText(h)) + '</div></td>' +
               '<td class="num">' + cell(r.gross_charge) + '</td>' +
               '<td class="num">' + cell(r.cash_price) + '</td>' +
@@ -1810,7 +1844,7 @@ ${atlasStateSource}
         const rows = [
           ...hospitals.map((h) => ({
             name: h.hospital_name,
-            address: h.address || (h.city ? h.city + ', TX' : ''),
+            address: (h.address || (h.city ? h.city + (h.state ? ', ' + h.state : '') : '')) + (h.metro ? ' · ' + h.metro : ''),
             status: h.adapter ? 'extracted (adapter)' : 'extracted',
             pillClass: 'ready',
             domain: h.mrf_host ? h.registered_domain + ' → ' + h.mrf_host : h.registered_domain,
@@ -1867,14 +1901,15 @@ ${atlasStateSource}
           cpt: parsed.cpt,
           hospital: parsed.hospital,
           hospitals: parsed.hospitals,
-          city: parsed.city
+          city: parsed.city,
+          metro: parsed.metro
         };
         syncControlsFromState();
         renderSingle();
         renderCompare();
         updateHeading();
         showLinkNotice(parsed);
-        if (replaceInvalid && (parsed.hadUnknownParams || parsed.city || (hash && hash.includes('=')))) {
+        if (replaceInvalid && (parsed.hadUnknownParams || parsed.city || parsed.metro || (hash && hash.includes('=')))) {
           pushUrlState('replace');
         }
       }
@@ -1914,8 +1949,39 @@ ${atlasStateSource}
         pushUrlState('replace');
       });
 
+      if (metroSel) {
+        metroSel.addEventListener('change', () => {
+          state.metro = metroSel.value;
+          if (state.metro && state.city) {
+            const hasCityInMetro = hospitals.some(
+              (h) =>
+                String(h.metro || '').toLowerCase() === state.metro.toLowerCase() &&
+                String(h.city || '').toLowerCase() === state.city.toLowerCase()
+            );
+            if (!hasCityInMetro) {
+              state.city = '';
+              citySel.value = '';
+            }
+          }
+          renderCompare();
+          clearLinkNotice();
+          pushUrlState('replace');
+        });
+      }
+
       citySel.addEventListener('change', () => {
         state.city = citySel.value;
+        if (state.city && state.metro) {
+          const hasCityInMetro = hospitals.some(
+            (h) =>
+              String(h.metro || '').toLowerCase() === state.metro.toLowerCase() &&
+              String(h.city || '').toLowerCase() === state.city.toLowerCase()
+          );
+          if (!hasCityInMetro) {
+            state.metro = '';
+            if (metroSel) metroSel.value = '';
+          }
+        }
         renderCompare();
         clearLinkNotice();
         pushUrlState('replace');
@@ -1933,6 +1999,7 @@ ${atlasStateSource}
       });
 
       clearBtn.addEventListener('click', () => {
+        state.metro = '';
         state.city = '';
         state.hospitals = [];
         syncControlsFromState();

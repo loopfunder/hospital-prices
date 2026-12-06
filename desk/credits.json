@@ -48,6 +48,18 @@
         "~atlas-extractor"
       ]
     },
+    "beth-israel-deaconess-medical-center": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "beth-israel-deaconess-milton": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "bsw-all-saints-fort-worth": {
       "maker": "~atlas-extractor",
       "makers": [
@@ -120,7 +132,55 @@
         "~atlas-extractor"
       ]
     },
+    "endeavor-health-edward-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "endeavor-health-elmhurst-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "grady-memorial-hospital-atlanta": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "honorhealth-john-c-lincoln": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "honorhealth-scottsdale-osborn": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "houston-methodist-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "john-muir-concord": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "john-muir-walnut-creek": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "lankenau-medical-center-philadelphia": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"
@@ -132,7 +192,67 @@
         "~atlas-extractor"
       ]
     },
+    "memorialcare-long-beach": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "mount-sinai-brooklyn": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "newyork-presbyterian-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "northwest-hills-surgical": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "paoli-hospital-philadelphia": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "piedmont-atlanta-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "providence-cedars-sinai-tarzana": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "providence-everett-medical-center": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "providence-saint-johns-santa-monica": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "stanford-health-care": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "swedish-medical-center-seattle": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"

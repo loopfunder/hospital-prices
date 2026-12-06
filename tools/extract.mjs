@@ -581,6 +581,8 @@ export async function extractFromStream(
     hospitalName,
     city = null,
     address = null,
+    metro = null,
+    state = null,
     sourceUrl,
     adapter = null,
     transformCsvCols = null,
@@ -749,6 +751,8 @@ export async function extractFromStream(
 
   const cleanCity = typeof city === 'string' && city.trim() ? city.trim() : null;
   const cleanAddress = typeof address === 'string' && address.trim() ? address.trim() : null;
+  const cleanMetro = typeof metro === 'string' && metro.trim() ? metro.trim() : null;
+  const cleanState = typeof state === 'string' && state.trim() ? state.trim() : null;
 
   const record = {
     ...(cleanAddress ? { address: cleanAddress } : {}),
@@ -757,10 +761,12 @@ export async function extractFromStream(
     hospital_id: hospitalId,
     hospital_name: hospitalName || meta.hospitalName || hospitalId,
     licence: 'CC0-1.0',
+    ...(cleanMetro ? { metro: cleanMetro } : {}),
     procedures,
     source_bytes: sourceBytes,
     source_sha256: sourceSha256,
     source_url: sourceUrl,
+    ...(cleanState ? { state: cleanState } : {}),
     template_version: meta.templateVersion
   };
 
@@ -787,7 +793,7 @@ export async function extractFromStream(
 
 export async function extractFromUrl(
   sourceUrl,
-  { hospitalId, hospitalName, city = null, address = null, adapter = null, slot = null, timeoutMs = 300000 } = {}
+  { hospitalId, hospitalName, city = null, address = null, metro = null, state = null, adapter = null, slot = null, timeoutMs = 300000 } = {}
 ) {
   const adapterObj = typeof adapter === 'string' ? getAdapter(adapter) : adapter;
   if (adapterObj?.localFileOnly) {
@@ -818,6 +824,8 @@ export async function extractFromUrl(
     hospitalName,
     city: city ?? slot?.city ?? null,
     address: address ?? slot?.address ?? null,
+    metro: metro ?? slot?.metro ?? null,
+    state: state ?? slot?.state ?? null,
     sourceUrl: targetUrl,
     adapter: adapterObj
   });
@@ -825,7 +833,7 @@ export async function extractFromUrl(
 
 export async function extractFromFile(
   filePath,
-  { hospitalId, hospitalName, city = null, address = null, sourceUrl, adapter = null, ...opts }
+  { hospitalId, hospitalName, city = null, address = null, metro = null, state = null, sourceUrl, adapter = null, ...opts }
 ) {
   const stream = fs.createReadStream(filePath, { highWaterMark: 256 * 1024 });
   return extractFromStream(stream, {
@@ -833,6 +841,8 @@ export async function extractFromFile(
     hospitalName,
     city,
     address,
+    metro,
+    state,
     sourceUrl,
     adapter,
     ...opts
@@ -855,6 +865,8 @@ function parseArgs(argv) {
     else if (a === '--name') args.name = argv[++i];
     else if (a === '--city') args.city = argv[++i];
     else if (a === '--address') args.address = argv[++i];
+    else if (a === '--metro') args.metro = argv[++i];
+    else if (a === '--state') args.state = argv[++i];
     else if (a === '--out') args.out = argv[++i];
     else if (a === '--stats') args.stats = true;
     else if (a === '--help' || a === '-h') args.help = true;
@@ -879,6 +891,8 @@ async function main() {
   let hospitalName = args.name;
   let city = args.city ?? null;
   let address = args.address ?? null;
+  let metro = args.metro ?? null;
+  let state = args.state ?? null;
   let sourceUrl = args.url;
   let adapter = args.adapter || null;
   let slot = null;
@@ -901,6 +915,8 @@ async function main() {
     hospitalName = hospitalName || slot.hospital_name;
     city = city || slot.city || null;
     address = address || slot.address || null;
+    metro = metro || slot.metro || null;
+    state = state || slot.state || null;
     sourceUrl = sourceUrl || slot.mrf_url || slot.source_page_url;
   }
 
@@ -914,8 +930,8 @@ async function main() {
   }
 
   const result = args.file
-    ? await extractFromFile(args.file, { hospitalId, hospitalName, city, address, sourceUrl, adapter: adapterObj })
-    : await extractFromUrl(sourceUrl, { hospitalId, hospitalName, city, address, adapter: adapterObj, slot });
+    ? await extractFromFile(args.file, { hospitalId, hospitalName, city, address, metro, state, sourceUrl, adapter: adapterObj })
+    : await extractFromUrl(sourceUrl, { hospitalId, hospitalName, city, address, metro, state, adapter: adapterObj, slot });
 
   if (args.out) {
     fs.writeFileSync(args.out, result.canonical, 'utf8');

@@ -1,0 +1,73 @@
+{
+  "items": {
+    "ascension-seton-austin": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "ascension-seton-cedar-park": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "bsw-medical-center-austin": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "bsw-medical-center-lakeway": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "bsw-medical-center-round-rock": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "christus-santa-rosa-san-marcos": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "dell-seton-ut": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "encompass-health-austin": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "northwest-hills-surgical": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "texas-childrens-north-austin": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "westlake-medical-center": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    }
+  },
+  "schema": "loopfunder-desk-credits-v1",
+  "slug": "hospital-prices",
+  "source": "https://loopfunder.com/api/desk?action=board&project=hospital-prices"
+}

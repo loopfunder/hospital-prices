@@ -1,7 +1,8 @@
 // Build catalog.json, data.ndjson and data.csv for a data-atlas project
 // (schema: loopfunder-data-catalog-v1).
 //
-//   node tools/remix/build-data-catalog.mjs --site _site --out _site/catalog.json
+//   node tools/remix/fetch-desk-credits.mjs --out _site/credits.json
+//   node tools/remix/build-data-catalog.mjs --site _site --credits _site/credits.json --out _site/catalog.json
 //
 // Supports both factory slot directories (<catalog>/<id>/<probeFile>) and flat record folders
 // (<recordDir>/<id>.json, as used by hospital-prices under data/hospitals/).
@@ -9,19 +10,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CATALOG_DIR, creditRequired, findThumbnail, gitCommit, isMainModule, LICENCE, licenceUrl, PIECE_ID, PROJECT,
-  PROJECT_SLUG, PROJECT_TITLE, REPO_URL, resolveMakerFromGit, resolveMakerFromMeta, sha256, SITE_BASE,
-  stableStringify,
+  assertCleanMaker, assertCreditMatchesMaker, CATALOG_DIR, creditRequired, findThumbnail, gitCommit, isMainModule,
+  LICENCE, loadDeskCredits, PIECE_ID, pieceCredit, PROJECT, PROJECT_SLUG, PROJECT_TITLE, readGitIdentityNames,
+  REPO_URL, resolveMakerFromMeta, sha256, SITE_BASE, stableStringify,
 } from './lib.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PROBE_FILE = PROJECT.probe_file ?? 'data.json';
 const RECORD_DIR = PROJECT.record_dir ?? null;
-
-function pieceCredit({ title, maker, licence }) {
-  const url = creditRequired(licence) ? licenceUrl(licence) : undefined;
-  return `${title} by ${maker ?? 'Loopfunder contributors'}, ${PROJECT_TITLE}, ${licence}${url ? ` (${url})` : ''}`;
-}
 
 function fileEntry(rel, abs, served, baseUrl) {
   const buf = readFileSync(abs);
@@ -90,15 +86,26 @@ function buildCsv(rows) {
   return `${lines.join('\n')}\n`;
 }
 
-export function buildDataCatalog({ root = ROOT, siteDir, commit, baseUrl = SITE_BASE }) {
+export function buildDataCatalog({
+  root = ROOT,
+  siteDir,
+  commit,
+  baseUrl = SITE_BASE,
+  credits = null,
+  creditsPath = null,
+  allowUnverifiedMakers = false,
+}) {
   if (!/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error('commit must be a full 40-character sha');
   const discovered = discoverRecords(root);
   const indexPath = join(root, CATALOG_DIR, 'index.json');
   const index = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : null;
   const indexById = new Map();
-  for (const item of index?.items ?? []) {
+  for (const item of index?.items ?? index?.slots ?? []) {
     if (typeof item?.id === 'string') indexById.set(item.id, item);
   }
+
+  const creditsMap = credits instanceof Map ? credits : loadDeskCredits(root, creditsPath);
+  const gitNames = allowUnverifiedMakers ? [] : readGitIdentityNames(root);
 
   const ndjsonLines = [];
   const csvRows = [];
@@ -108,9 +115,21 @@ export function buildDataCatalog({ root = ROOT, siteDir, commit, baseUrl = SITE_
     const doc = JSON.parse(readFileSync(abs, 'utf8'));
     const idx = indexById.get(id) ?? null;
     const licence = doc.licence ?? idx?.licence ?? LICENCE.allowed[0];
-    const maker = resolveMakerFromMeta(doc) ?? idx?.builder ?? resolveMakerFromGit(root, rel);
-    const makers = Array.isArray(idx?.makers) && idx.makers.length ? idx.makers : (maker ? [maker] : []);
+    const deskCredit = creditsMap.get(id) ?? null;
+    const maker = deskCredit?.maker ?? idx?.builder ?? idx?.handle ?? resolveMakerFromMeta(doc) ?? null;
+    const verifiedDeskMaker = Boolean(deskCredit?.maker);
+    const makers = deskCredit?.makers?.length
+      ? deskCredit.makers
+      : (Array.isArray(idx?.makers) && idx.makers.length ? idx.makers : (maker ? [maker] : []));
+    if (!allowUnverifiedMakers) {
+      assertCleanMaker(maker, { gitNames, verifiedDeskMaker, context: id });
+      for (const h of makers) {
+        assertCleanMaker(h, { gitNames, verifiedDeskMaker, context: id });
+      }
+    }
     const title = doc.hospital_name ?? doc.title ?? idx?.hospital_name ?? idx?.title ?? id;
+    const credit = pieceCredit({ title, maker, projectTitle: PROJECT_TITLE, licence });
+    assertCreditMatchesMaker({ maker, credit, context: id });
 
     ndjsonLines.push(canonicalOneLine({ id, ...doc }));
     csvRows.push(flattenForCsv(id, doc));
@@ -126,10 +145,10 @@ export function buildDataCatalog({ root = ROOT, siteDir, commit, baseUrl = SITE_
     return {
       id,
       title,
-      maker: maker ?? null,
+      maker,
       makers,
       licence,
-      credit: pieceCredit({ title, maker, licence }),
+      credit,
       credit_required: creditRequired(licence),
       agreement,
       source_sha256: doc.source_sha256 ?? idx?.source_sha256,
@@ -213,6 +232,8 @@ if (isMainModule(import.meta.url)) {
       siteDir,
       commit: opt('--commit') ?? gitCommit(ROOT),
       baseUrl: opt('--base', SITE_BASE),
+      creditsPath: opt('--credits', null),
+      allowUnverifiedMakers: argv.includes('--allow-unverified-makers'),
     });
     const text = dataCatalogText(catalog);
     if (argv.includes('--check')) {

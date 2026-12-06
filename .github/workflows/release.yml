@@ -21,6 +21,7 @@ concurrency:
 jobs:
   build:
     name: build-release-zip
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -42,24 +43,54 @@ jobs:
         run: npm run check -- --all
 
       - name: Build deterministic release archive
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag || '' }}
+          GITHUB_SHA: ${{ github.sha }}
+          RELEASE_TITLE: "Texas Hospital Price Atlas"
+          PROJECT_SLUG: "hospital-prices"
         run: |
           set -euo pipefail
           mkdir -p dist
           node tools/remix/fetch-desk-credits.mjs --out dist/credits.json || cp desk/credits.json dist/credits.json
           node tools/remix/build-release.mjs --out dist --credits dist/credits.json
           rm -f dist/credits.json
+          TAG="$REF_NAME"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ -n "$INPUT_TAG" ]; then
+              TAG="$INPUT_TAG"
+            else
+              TAG="v0.2-${GITHUB_SHA:0:12}"
+            fi
+          fi
+          if [[ ! "$TAG" =~ ^(latest|v[0-9A-Za-z._-]+)$ ]]; then
+            echo "::error::Invalid release tag: $TAG" >&2
+            exit 1
+          fi
+          CREDITS=$(find dist -maxdepth 2 -path 'dist/hospital-prices-*/CREDITS.txt' | sort | head -n 1)
+          {
+            echo "$RELEASE_TITLE ($TAG)"
+            echo ""
+            echo "Complete release archive for $PROJECT_SLUG (commit ${GITHUB_SHA:0:12})."
+            if [ -n "$CREDITS" ] && [ -f "$CREDITS" ]; then
+              echo ""
+              cat "$CREDITS"
+            fi
+          } > dist/release-notes.md
 
       - uses: actions/upload-artifact@v4
         with:
-          name: hospital-prices-release
+          name: release-bundle
           path: |
             dist/*.zip
             dist/*.sha256
+            dist/release-notes.md
 
   release:
     name: publish-github-release
     needs: build
-    if: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ !github.event.repository.private && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -67,16 +98,17 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: hospital-prices-release
+          name: release-bundle
           path: dist
 
       - name: Publish GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
-          INPUT_TAG: ${{ github.event.inputs.tag }}
+          INPUT_TAG: ${{ inputs.tag || '' }}
           GITHUB_SHA: ${{ github.sha }}
+          RELEASE_TITLE: "Texas Hospital Price Atlas"
         run: |
           set -euo pipefail
           TAG="$REF_NAME"
@@ -87,12 +119,25 @@ jobs:
               TAG="v0.2-${GITHUB_SHA:0:12}"
             fi
           fi
-          ZIP_FILE=$(ls dist/*.zip | head -n 1)
-          SHA_FILE=$(ls dist/*.zip.sha256 | head -n 1)
+          if [[ ! "$TAG" =~ ^(latest|v[0-9A-Za-z._-]+)$ ]]; then
+            echo "::error::Invalid release tag: $TAG" >&2
+            exit 1
+          fi
+          ZIP_FILE=$(find dist -maxdepth 1 -name '*.zip' | sort | head -n 1)
+          SHA_FILE=$(find dist -maxdepth 1 -name '*.zip.sha256' | sort | head -n 1)
+          if [ -z "$ZIP_FILE" ] || [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::No release zip found under dist/" >&2
+            exit 1
+          fi
+          if [ -z "$SHA_FILE" ] || [ ! -f "$SHA_FILE" ]; then
+            echo "::error::No release sha256 found under dist/" >&2
+            exit 1
+          fi
+          test -f dist/release-notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ZIP_FILE" "$SHA_FILE" --clobber
           else
             gh release create "$TAG" "$ZIP_FILE" "$SHA_FILE" \
-              --title "hospital-prices $TAG" \
-              --notes "Deterministic CC0-1.0 Texas Hospital Price Atlas release archive built from commit ${GITHUB_SHA:0:12}."
+              --title "$RELEASE_TITLE $TAG" \
+              --notes-file dist/release-notes.md
           fi

@@ -92,6 +92,11 @@ test('release workflow enforces permissions, finite timeouts, credential hygiene
   assert.match(yml, /timeout-minutes:\s*[1-9][0-9]*/);
   assert.match(yml, /contents:\s*read/);
   assert.match(yml, /contents:\s*write/);
+  assert.match(yml, /!github\.event\.repository\.private/);
+  assert.match(yml, /\^\(latest\|v\[0-9A-Za-z\._-\]\+\)\$/);
+  assert.match(yml, /--notes-file\s+dist\/release-notes\.md/);
+  assert.match(yml, /CREDITS\.txt/);
+  assert.doesNotMatch(yml, /secrets\./);
   assert.match(yml, /build-release\.mjs/);
 
   // Ensure zero ${{ ... }} interpolation inside run: shell blocks

@@ -1,0 +1,84 @@
+{
+  "address": "2600 E. Pflugerville Parkway, Suite 100, Pflugerville, TX 78660",
+  "attested_original": true,
+  "city": "Pflugerville",
+  "hospital_id": "bsw-medical-center-pflugerville",
+  "hospital_name": "Baylor Scott & White Medical Center - Pflugerville",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 3433.76,
+      "gross_charge": 5722.94,
+      "max_negotiated": 7744.80,
+      "min_negotiated": 72.00,
+      "payer_rate_count": 40
+    },
+    "70551": {
+      "cash_price": 2659.04,
+      "gross_charge": 4431.73,
+      "max_negotiated": 3988.56,
+      "min_negotiated": 202.15,
+      "payer_rate_count": 40
+    },
+    "74177": {
+      "cash_price": 3995.74,
+      "gross_charge": 6659.57,
+      "max_negotiated": 5993.61,
+      "min_negotiated": 312.08,
+      "payer_rate_count": 40
+    },
+    "76700": {
+      "cash_price": 558.92,
+      "gross_charge": 931.54,
+      "max_negotiated": 838.39,
+      "min_negotiated": 99.77,
+      "payer_rate_count": 40
+    },
+    "80053": {
+      "cash_price": 222.90,
+      "gross_charge": 371.50,
+      "max_negotiated": 334.35,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 40
+    },
+    "85025": {
+      "cash_price": 70.00,
+      "gross_charge": 116.67,
+      "max_negotiated": 105.00,
+      "min_negotiated": 6.53,
+      "payer_rate_count": 40
+    },
+    "93005": {
+      "cash_price": 295.43,
+      "gross_charge": 492.39,
+      "max_negotiated": 946.00,
+      "min_negotiated": 54.16,
+      "payer_rate_count": 40
+    },
+    "93306": {
+      "cash_price": 2330.60,
+      "gross_charge": 3884.34,
+      "max_negotiated": 3495.91,
+      "min_negotiated": 424.15,
+      "payer_rate_count": 40
+    },
+    "99283": {
+      "cash_price": 1046.42,
+      "gross_charge": 1744.03,
+      "max_negotiated": 2896.00,
+      "min_negotiated": 191.84,
+      "payer_rate_count": 36
+    },
+    "99284": {
+      "cash_price": 1743.41,
+      "gross_charge": 2905.69,
+      "max_negotiated": 4260.00,
+      "min_negotiated": 319.63,
+      "payer_rate_count": 36
+    }
+  },
+  "source_bytes": 531876572,
+  "source_sha256": "59c348182e4240f04ee684cae1369403703dac5a164373eedcbac530870bd15c",
+  "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/813040663_baylor-scott--white-medical-center--pflugerville_standardcharges.csv",
+  "template_version": "3.0.0"
+}

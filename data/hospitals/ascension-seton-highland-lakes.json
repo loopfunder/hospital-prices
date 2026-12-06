@@ -1,0 +1,84 @@
+{
+  "address": "3201 S Water St, Burnet, TX 78611",
+  "attested_original": true,
+  "city": "Burnet",
+  "hospital_id": "ascension-seton-highland-lakes",
+  "hospital_name": "Ascension Seton Highland Lakes",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 944.37,
+      "gross_charge": 2623.25,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 87
+    },
+    "74177": {
+      "cash_price": 3567.06,
+      "gross_charge": 9908.50,
+      "max_negotiated": 5436.45,
+      "min_negotiated": 223.24,
+      "payer_rate_count": 87
+    },
+    "76700": {
+      "cash_price": 310.59,
+      "gross_charge": 862.75,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 87
+    },
+    "80053": {
+      "cash_price": 91.62,
+      "gross_charge": 254.50,
+      "max_negotiated": 114.53,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 88
+    },
+    "85025": {
+      "cash_price": 39.96,
+      "gross_charge": 111.00,
+      "max_negotiated": 57.82,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 88
+    },
+    "93005": {
+      "cash_price": 218.16,
+      "gross_charge": 606.00,
+      "max_negotiated": 573.54,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": 1202.22,
+      "gross_charge": 3339.50,
+      "max_negotiated": 2838.57,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 23
+    },
+    "99283": {
+      "cash_price": 821.52,
+      "gross_charge": 2282.00,
+      "max_negotiated": 2282.00,
+      "min_negotiated": 14.47,
+      "payer_rate_count": 86
+    },
+    "99284": {
+      "cash_price": 1498.23,
+      "gross_charge": 4161.75,
+      "max_negotiated": 4161.75,
+      "min_negotiated": 200.00,
+      "payer_rate_count": 86
+    }
+  },
+  "source_bytes": 69353233,
+  "source_sha256": "8a0796f72237d4e19905ade5e092cec78e8706987cdf79021cd9f8e9fec0381a",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1003833013_ascension-seton_standardcharges.csv",
+  "template_version": "3.0.0"
+}

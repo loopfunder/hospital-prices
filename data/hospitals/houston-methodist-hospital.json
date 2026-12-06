@@ -1,0 +1,84 @@
+{
+  "address": "6565 Fannin St, Houston, TX 77030",
+  "attested_original": true,
+  "city": "Houston",
+  "hospital_id": "houston-methodist-hospital",
+  "hospital_name": "Houston Methodist Hospital",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 2491.00,
+      "gross_charge": 4982.00,
+      "max_negotiated": 16844.00,
+      "min_negotiated": 3251.88,
+      "payer_rate_count": 18
+    },
+    "70551": {
+      "cash_price": 1335.50,
+      "gross_charge": 2671.00,
+      "max_negotiated": 1691.87,
+      "min_negotiated": 239.69,
+      "payer_rate_count": 14
+    },
+    "74177": {
+      "cash_price": 2362.00,
+      "gross_charge": 4724.00,
+      "max_negotiated": 2772.23,
+      "min_negotiated": 350.46,
+      "payer_rate_count": 14
+    },
+    "76700": {
+      "cash_price": 989.50,
+      "gross_charge": 1979.00,
+      "max_negotiated": 707.10,
+      "min_negotiated": 105.02,
+      "payer_rate_count": 17
+    },
+    "80053": {
+      "cash_price": 572.50,
+      "gross_charge": 1145.00,
+      "max_negotiated": 43.93,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 11
+    },
+    "85025": {
+      "cash_price": 153.75,
+      "gross_charge": 307.50,
+      "max_negotiated": 95.97,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 14
+    },
+    "93005": {
+      "cash_price": 290.50,
+      "gross_charge": 581.00,
+      "max_negotiated": 237.04,
+      "min_negotiated": 59.26,
+      "payer_rate_count": 12
+    },
+    "93306": {
+      "cash_price": 1428.50,
+      "gross_charge": 2857.00,
+      "max_negotiated": 2195.62,
+      "min_negotiated": 422.79,
+      "payer_rate_count": 12
+    },
+    "99283": {
+      "cash_price": 1121.00,
+      "gross_charge": 2242.00,
+      "max_negotiated": 1096.89,
+      "min_negotiated": 274.22,
+      "payer_rate_count": 11
+    },
+    "99284": {
+      "cash_price": 1908.00,
+      "gross_charge": 3816.00,
+      "max_negotiated": 1676.65,
+      "min_negotiated": 419.16,
+      "payer_rate_count": 11
+    }
+  },
+  "source_bytes": 72060229,
+  "source_sha256": "af8186340e56dfcd8052c070efa575dfd4e1578398e752349b0dbdce70faa1f8",
+  "source_url": "https://www.houstonmethodist.org/-/media/files/patient-resources/74110155_the-methodist-hospital_standardcharges.ashx",
+  "template_version": "3.0.0"
+}

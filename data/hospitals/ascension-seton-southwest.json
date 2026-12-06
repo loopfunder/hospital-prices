@@ -1,0 +1,84 @@
+{
+  "address": "7900 Ranch to Market Rd 1826, Austin, TX 78737",
+  "attested_original": true,
+  "city": "Austin",
+  "hospital_id": "ascension-seton-southwest",
+  "hospital_name": "Ascension Seton Southwest",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 1052.19,
+      "gross_charge": 2922.75,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 108
+    },
+    "74177": {
+      "cash_price": 3447.00,
+      "gross_charge": 9575.00,
+      "max_negotiated": 4308.75,
+      "min_negotiated": 228.53,
+      "payer_rate_count": 108
+    },
+    "76700": {
+      "cash_price": 292.23,
+      "gross_charge": 811.75,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 108
+    },
+    "80053": {
+      "cash_price": 95.13,
+      "gross_charge": 264.25,
+      "max_negotiated": 118.91,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 107
+    },
+    "85025": {
+      "cash_price": 47.43,
+      "gross_charge": 131.75,
+      "max_negotiated": 74.48,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 107
+    },
+    "93005": {
+      "cash_price": 154.35,
+      "gross_charge": 428.75,
+      "max_negotiated": 364.44,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 44
+    },
+    "93306": {
+      "cash_price": 2389.50,
+      "gross_charge": 6637.50,
+      "max_negotiated": 5641.88,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 44
+    },
+    "99283": {
+      "cash_price": 626.71,
+      "gross_charge": 1740.88,
+      "max_negotiated": 2031.75,
+      "min_negotiated": 11.12,
+      "payer_rate_count": 107
+    },
+    "99284": {
+      "cash_price": 1126.08,
+      "gross_charge": 3128.00,
+      "max_negotiated": 3360.00,
+      "min_negotiated": 172.84,
+      "payer_rate_count": 107
+    }
+  },
+  "source_bytes": 256933835,
+  "source_sha256": "3f8e2775fc214e71638f83ac5707030a9289df7dce1edb5eae29dc5a00113d24",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1750499273_ascension-seton_standardcharges.csv",
+  "template_version": "3.0.0"
+}

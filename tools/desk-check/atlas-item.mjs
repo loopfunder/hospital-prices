@@ -20,7 +20,7 @@ import { serializeCanonicalPrices } from '../canonical.mjs';
 export const ALLOWED_LICENCES = Object.freeze(['CC0-1.0']);
 export const MAX_BYTES = 65536;
 
-const EXPECTED_TOP_KEYS = Object.freeze([
+const REQUIRED_TOP_KEYS = Object.freeze([
   'attested_original',
   'hospital_id',
   'hospital_name',
@@ -31,6 +31,13 @@ const EXPECTED_TOP_KEYS = Object.freeze([
   'source_url',
   'template_version'
 ]);
+
+const OPTIONAL_TOP_KEYS = Object.freeze([
+  'address',
+  'city'
+]);
+
+const ALLOWED_TOP_KEY_SET = new Set([...REQUIRED_TOP_KEYS, ...OPTIONAL_TOP_KEYS]);
 
 const EXPECTED_PROC_KEYS = Object.freeze([
   'cash_price',
@@ -114,11 +121,13 @@ export function validateAtlasItem(rawInput, slot) {
     return { ok: false, errors: ['Root JSON value must be an object'] };
   }
 
-  // Exact top-level keys (rejects timestamps or extraneous fields)
+  // Exact allowed top-level keys (rejects timestamps or extraneous fields)
   const actualTopKeys = Object.keys(parsed).sort();
-  if (JSON.stringify(actualTopKeys) !== JSON.stringify(EXPECTED_TOP_KEYS)) {
+  const missingTopKeys = REQUIRED_TOP_KEYS.filter((k) => !Object.prototype.hasOwnProperty.call(parsed, k));
+  const extraTopKeys = actualTopKeys.filter((k) => !ALLOWED_TOP_KEY_SET.has(k));
+  if (missingTopKeys.length > 0 || extraTopKeys.length > 0) {
     errors.push(
-      `Top-level keys mismatch: got [${actualTopKeys.join(', ')}], expected [${EXPECTED_TOP_KEYS.join(', ')}]`
+      `Top-level keys mismatch: missing [${missingTopKeys.join(', ')}], unexpected [${extraTopKeys.join(', ')}]`
     );
   }
 
@@ -139,6 +148,20 @@ export function validateAtlasItem(rawInput, slot) {
 
   if (typeof parsed.hospital_name !== 'string' || parsed.hospital_name.trim().length === 0) {
     errors.push('hospital_name must be a non-empty string');
+  }
+
+  for (const field of OPTIONAL_TOP_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(parsed, field)) {
+      const val = parsed[field];
+      if (typeof val !== 'string' || val.trim().length === 0 || /[\r\n]/.test(val)) {
+        errors.push(`${field} must be a non-empty single-line string when present`);
+      }
+    }
+    if (slot && typeof slot[field] === 'string' && slot[field].trim().length > 0) {
+      if (parsed[field] !== slot[field]) {
+        errors.push(`${field} ${JSON.stringify(parsed[field] ?? null)} does not match slot ${field} ${JSON.stringify(slot[field])}`);
+      }
+    }
   }
 
   // Source provenance

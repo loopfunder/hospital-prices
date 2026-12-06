@@ -1,8 +1,8 @@
-# Austin, TX Hospital Price Atlas (`hospital-prices`)
+# Texas Hospital Price Atlas (`hospital-prices`)
 
 > **Mandatory Notice:** *Published by the hospital; not a bill, quote or estimate of what you pay.*
 
-A `data-atlas` project extracting 10 common hospital CPT procedures from official **45 CFR Part 180** hospital Machine-Readable Files (MRFs) in the Austin–Round Rock–San Marcos, TX metro area into small (< 64 KiB), byte-deterministic, blind-agreed `CC0-1.0` JSON files.
+A `data-atlas` project extracting 10 common hospital CPT procedures from official **45 CFR Part 180** hospital Machine-Readable Files (MRFs) across Texas (Austin, Burnet, Cedar Park, Dallas, Fort Worth, Houston, Lakeway, Luling, Pflugerville, Plano, Round Rock, San Antonio, San Marcos, Temple, and Waco) into small (< 64 KiB), byte-deterministic, blind-agreed `CC0-1.0` JSON files with facility `city` and `address` metadata and shareable comparison deep-link URLs.
 
 ## Quick Start
 

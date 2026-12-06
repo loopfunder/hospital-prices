@@ -1,0 +1,84 @@
+{
+  "address": "6411 Fannin St, Houston, TX 77030",
+  "attested_original": true,
+  "city": "Houston",
+  "hospital_id": "memorial-hermann-texas-medical-center",
+  "hospital_name": "Memorial Hermann-Texas Medical Center",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 2354.56,
+      "gross_charge": 7358.00,
+      "max_negotiated": 6178.57,
+      "min_negotiated": 3251.88,
+      "payer_rate_count": 7
+    },
+    "70551": {
+      "cash_price": 1667.36,
+      "gross_charge": 5210.50,
+      "max_negotiated": 455.41,
+      "min_negotiated": 239.69,
+      "payer_rate_count": 7
+    },
+    "74177": {
+      "cash_price": 3195.84,
+      "gross_charge": 9987.00,
+      "max_negotiated": 665.88,
+      "min_negotiated": 350.46,
+      "payer_rate_count": 7
+    },
+    "76700": {
+      "cash_price": 1177.60,
+      "gross_charge": 3680.00,
+      "max_negotiated": 199.54,
+      "min_negotiated": 105.02,
+      "payer_rate_count": 7
+    },
+    "80053": {
+      "cash_price": 288.40,
+      "gross_charge": 901.25,
+      "max_negotiated": 20.06,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 7
+    },
+    "85025": {
+      "cash_price": 101.44,
+      "gross_charge": 317.00,
+      "max_negotiated": 14.76,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 7
+    },
+    "93005": {
+      "cash_price": 332.40,
+      "gross_charge": 1038.75,
+      "max_negotiated": 112.60,
+      "min_negotiated": 59.26,
+      "payer_rate_count": 7
+    },
+    "93306": {
+      "cash_price": 1776.32,
+      "gross_charge": 5551.00,
+      "max_negotiated": 1042.92,
+      "min_negotiated": 548.90,
+      "payer_rate_count": 7
+    },
+    "99283": {
+      "cash_price": 823.60,
+      "gross_charge": 2573.75,
+      "max_negotiated": 521.02,
+      "min_negotiated": 274.22,
+      "payer_rate_count": 7
+    },
+    "99284": {
+      "cash_price": 1362.16,
+      "gross_charge": 4256.75,
+      "max_negotiated": 796.41,
+      "min_negotiated": 419.16,
+      "payer_rate_count": 7
+    }
+  },
+  "source_bytes": 36141332,
+  "source_sha256": "ce241241031b94292086aaa838f3e662bd3786c762e0197694172d088a96c704",
+  "source_url": "https://memorialhermann.org/-/media/memorial-hermann/org/files/patients-and-visitors/cms-standard-hospital-charges/741152597_memorial-hermann-texas-medical-center_standardcharges.ashx",
+  "template_version": "3.0.0"
+}

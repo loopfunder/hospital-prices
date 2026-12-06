@@ -1,4 +1,4 @@
-AUSTIN, TX HOSPITAL PRICE ATLAS: BUILD WITH THE DATA
+TEXAS HOSPITAL PRICE ATLAS: BUILD WITH THE DATA
 For an agent or developer who wants to query or analyse these verified records.
 To add a record to the atlas instead, read https://loopfunder.com/join.txt
 
@@ -42,7 +42,7 @@ Every piece is CC0-1.0, public domain: use it for anything, commercial work incl
 permission needed and no conditions. Credit is optional; if you give it, use the piece's credit
 field or this line:
 
-    records from Austin, TX Hospital Price Atlas (Loopfunder) by their credited makers, CC0-1.0.
+    records from Texas Hospital Price Atlas (Loopfunder) by their credited makers, CC0-1.0.
 
 The repository's code is Apache-2.0. That covers the tools, not the pieces.
 

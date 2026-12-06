@@ -1,5 +1,7 @@
 {
+  "address": "1500 Red River St, Austin, TX 78701",
   "attested_original": true,
+  "city": "Austin",
   "hospital_id": "dell-seton-ut",
   "hospital_name": "Dell Seton Medical Center at The University of Texas",
   "licence": "CC0-1.0",

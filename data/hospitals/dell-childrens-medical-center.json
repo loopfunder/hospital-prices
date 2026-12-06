@@ -1,0 +1,84 @@
+{
+  "address": "4900 Mueller Blvd, Austin, TX 78723",
+  "attested_original": true,
+  "city": "Austin",
+  "hospital_id": "dell-childrens-medical-center",
+  "hospital_name": "Dell Children's Medical Center",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 2641.45,
+      "gross_charge": 3773.50,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 58
+    },
+    "74177": {
+      "cash_price": 5904.07,
+      "gross_charge": 8434.38,
+      "max_negotiated": 4308.75,
+      "min_negotiated": 228.53,
+      "payer_rate_count": 58
+    },
+    "76700": {
+      "cash_price": 688.28,
+      "gross_charge": 983.25,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 58
+    },
+    "80053": {
+      "cash_price": 165.99,
+      "gross_charge": 237.13,
+      "max_negotiated": 118.91,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 57
+    },
+    "85025": {
+      "cash_price": 117.87,
+      "gross_charge": 168.38,
+      "max_negotiated": 107.44,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 57
+    },
+    "93005": {
+      "cash_price": 216.92,
+      "gross_charge": 309.88,
+      "max_negotiated": 364.44,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": 3193.93,
+      "gross_charge": 4562.75,
+      "max_negotiated": 5641.88,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 23
+    },
+    "99283": {
+      "cash_price": 544.95,
+      "gross_charge": 778.50,
+      "max_negotiated": 2031.75,
+      "min_negotiated": 14.47,
+      "payer_rate_count": 57
+    },
+    "99284": {
+      "cash_price": 2118.90,
+      "gross_charge": 3027.00,
+      "max_negotiated": 3360.00,
+      "min_negotiated": 200.00,
+      "payer_rate_count": 57
+    }
+  },
+  "source_bytes": 193048994,
+  "source_sha256": "44fd1aca6fc1057e6e8250cf3c3f94e1333e4a5af69252c081ecbf18e8ba5f2b",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1447355771_ascension-seton_standardcharges.csv",
+  "template_version": "3.0.0"
+}

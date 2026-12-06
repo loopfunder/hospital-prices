@@ -1,0 +1,84 @@
+{
+  "address": "6901 Medical Pkwy, Waco, TX 76712",
+  "attested_original": true,
+  "city": "Waco",
+  "hospital_id": "ascension-providence-waco",
+  "hospital_name": "Ascension Providence",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 877.05,
+      "gross_charge": 2436.25,
+      "max_negotiated": 4721.41,
+      "min_negotiated": 1705.38,
+      "payer_rate_count": 5
+    },
+    "70551": {
+      "cash_price": 468.27,
+      "gross_charge": 1300.75,
+      "max_negotiated": 1441.45,
+      "min_negotiated": 204.15,
+      "payer_rate_count": 41
+    },
+    "74177": {
+      "cash_price": 1850.36,
+      "gross_charge": 5139.88,
+      "max_negotiated": 3001.19,
+      "min_negotiated": 252.74,
+      "payer_rate_count": 39
+    },
+    "76700": {
+      "cash_price": 378.09,
+      "gross_charge": 1050.25,
+      "max_negotiated": 627.14,
+      "min_negotiated": 104.22,
+      "payer_rate_count": 41
+    },
+    "80053": {
+      "cash_price": 118.26,
+      "gross_charge": 328.50,
+      "max_negotiated": 46.57,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 40
+    },
+    "85025": {
+      "cash_price": 43.07,
+      "gross_charge": 119.63,
+      "max_negotiated": 34.27,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 40
+    },
+    "93005": {
+      "cash_price": 114.71,
+      "gross_charge": 318.63,
+      "max_negotiated": 135.87,
+      "min_negotiated": 7.08,
+      "payer_rate_count": 17
+    },
+    "93306": {
+      "cash_price": 1447.47,
+      "gross_charge": 4020.75,
+      "max_negotiated": 806.07,
+      "min_negotiated": 136.74,
+      "payer_rate_count": 17
+    },
+    "99283": {
+      "cash_price": 393.71,
+      "gross_charge": 1093.63,
+      "max_negotiated": 1100.00,
+      "min_negotiated": 21.40,
+      "payer_rate_count": 40
+    },
+    "99284": {
+      "cash_price": 723.74,
+      "gross_charge": 2010.38,
+      "max_negotiated": 2160.00,
+      "min_negotiated": 174.17,
+      "payer_rate_count": 40
+    }
+  },
+  "source_bytes": 16410122,
+  "source_sha256": "730e7a23ec5dd488cb8a579336603e754846087f88127f16476e482e8d778d1a",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109636_ascension-providence_standardcharges.csv",
+  "template_version": "3.0.0"
+}

@@ -14,7 +14,7 @@
   "source_page_url": "https://www.texaschildrens.org/patients-families/insurance-and-billing/cost-estimate",
   "mrf_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital_standardcharges.zip",
   "expected_format": "csv-tall-zip",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

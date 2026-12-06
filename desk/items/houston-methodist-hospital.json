@@ -14,7 +14,7 @@
   "source_page_url": "https://www.houstonmethodist.org/for-patients/patient-resources/billing-insurance/pricing-transparency/",
   "mrf_url": "https://www.houstonmethodist.org/-/media/files/patient-resources/74110155_the-methodist-hospital_standardcharges.ashx",
   "expected_format": "json",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

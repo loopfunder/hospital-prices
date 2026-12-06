@@ -1,0 +1,84 @@
+{
+  "address": "130 Hays St, Luling, TX 78648",
+  "attested_original": true,
+  "city": "Luling",
+  "hospital_id": "ascension-seton-edgar-b-davis",
+  "hospital_name": "Ascension Seton Edgar B. Davis",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 2922.78,
+      "min_negotiated": 941.59,
+      "payer_rate_count": 10
+    },
+    "70551": {
+      "cash_price": 830.03,
+      "gross_charge": 2305.63,
+      "max_negotiated": 1969.00,
+      "min_negotiated": 162.73,
+      "payer_rate_count": 87
+    },
+    "74177": {
+      "cash_price": 3527.51,
+      "gross_charge": 9798.63,
+      "max_negotiated": 5376.15,
+      "min_negotiated": 223.24,
+      "payer_rate_count": 87
+    },
+    "76700": {
+      "cash_price": 272.75,
+      "gross_charge": 757.63,
+      "max_negotiated": 927.63,
+      "min_negotiated": 85.91,
+      "payer_rate_count": 87
+    },
+    "80053": {
+      "cash_price": 91.62,
+      "gross_charge": 254.50,
+      "max_negotiated": 114.53,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 86
+    },
+    "85025": {
+      "cash_price": 39.96,
+      "gross_charge": 111.00,
+      "max_negotiated": 57.82,
+      "min_negotiated": 1.99,
+      "payer_rate_count": 86
+    },
+    "93005": {
+      "cash_price": 218.16,
+      "gross_charge": 606.00,
+      "max_negotiated": 573.54,
+      "min_negotiated": 8.06,
+      "payer_rate_count": 23
+    },
+    "93306": {
+      "cash_price": 1413.27,
+      "gross_charge": 3925.75,
+      "max_negotiated": 3336.89,
+      "min_negotiated": 141.68,
+      "payer_rate_count": 23
+    },
+    "99283": {
+      "cash_price": 500.49,
+      "gross_charge": 1390.25,
+      "max_negotiated": 1980.00,
+      "min_negotiated": 14.47,
+      "payer_rate_count": 86
+    },
+    "99284": {
+      "cash_price": 1120.23,
+      "gross_charge": 3111.75,
+      "max_negotiated": 3360.00,
+      "min_negotiated": 200.00,
+      "payer_rate_count": 86
+    }
+  },
+  "source_bytes": 68456675,
+  "source_sha256": "9c0b48839824a92ceef3620f9769ea5d8dd3396bcb3ae408b039b815c2b52568",
+  "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1356446686_ascension-seton_standardcharges.csv",
+  "template_version": "3.0.0"
+}

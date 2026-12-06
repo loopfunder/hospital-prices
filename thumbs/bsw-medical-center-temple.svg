@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+  <rect width="480" height="360" fill="#faf9f6"/>
+  <rect width="480" height="86" fill="#0f2b38"/>
+  <text x="22" y="27" fill="#8ed6ce" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">TEMPLE, TX · PUBLISHED HOSPITAL PRICES</text>
+  <text x="22" y="52" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="16" font-weight="700">Baylor Scott &amp; White Medical Center</text>
+  <text x="22" y="73" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="16" font-weight="700">Temple</text>
+  <rect x="20" y="100" width="440" height="196" rx="10" fill="#ffffff" stroke="#dfddd6" stroke-width="1.5"/>
+  <text x="36" y="122" fill="#6b7280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">COMMON PROCEDURE</text>
+  <text x="444" y="122" text-anchor="end" fill="#6b7280" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5">INSURANCE RANGE &amp; CASH</text>
+  <line x1="36" y1="132" x2="444" y2="132" stroke="#dfddd6" stroke-width="1"/>
+  <text x="36" y="160" fill="#16181d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="600">Brain MRI</text>
+  <text x="444" y="160" text-anchor="end" fill="#0f2b38" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700">$202 – $3,526<tspan fill="#0f6b64" font-weight="600"> (Cash $2,351)</tspan></text>
+  <line x1="36" y1="173" x2="444" y2="173" stroke="#eeece6" stroke-width="1"/>
+  <text x="36" y="196" fill="#16181d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="600">CT Abdomen &amp; Pelvis</text>
+  <text x="444" y="196" text-anchor="end" fill="#0f2b38" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700">$312 – $5,939<tspan fill="#0f6b64" font-weight="600"> (Cash $3,959)</tspan></text>
+  <line x1="36" y1="209" x2="444" y2="209" stroke="#eeece6" stroke-width="1"/>
+  <text x="36" y="232" fill="#16181d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="600">ER Visit (Level 4)</text>
+  <text x="444" y="232" text-anchor="end" fill="#0f2b38" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700">$398 – $4,260<tspan fill="#0f6b64" font-weight="600"> (Cash $1,666)</tspan></text>
+  <line x1="36" y1="245" x2="444" y2="245" stroke="#eeece6" stroke-width="1"/>
+  <text x="36" y="268" fill="#16181d" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13.5" font-weight="600">Vaginal Delivery</text>
+  <text x="444" y="268" text-anchor="end" fill="#0f2b38" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="700">$72 – $7,745<tspan fill="#0f6b64" font-weight="600"> (Cash $4,161)</tspan></text>
+  <rect x="20" y="310" width="440" height="34" rx="7" fill="#f6f3e8" stroke="#d6c89a" stroke-width="1"/>
+  <text x="240" y="331" text-anchor="middle" fill="#4a3d14" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11.5" font-weight="600">Published by the hospital; not a bill, quote or estimate.</text>
+</svg>

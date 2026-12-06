@@ -18,7 +18,7 @@
   "expected_format": "csv-tall",
   "adapter": "bsw-health",
   "adapter_notes": "BSW /cms-hpt.txt rewrites to an HTML shell; adapter verifies the wadcdn.azureedge.net MRF URL directly from BSW's official SSR pricing transparency page on www.bswhealth.com.",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

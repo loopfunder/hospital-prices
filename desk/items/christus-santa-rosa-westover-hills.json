@@ -14,7 +14,7 @@
   "source_page_url": "https://www.christushealth.org/plan-care/bill-pay/pricing-transparency",
   "mrf_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalwestoverhills_standardcharges.json",
   "expected_format": "json",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

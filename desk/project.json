@@ -1,0 +1,47 @@
+{
+  "slug": "hospital-prices",
+  "title": "Texas Hospital Price Atlas",
+  "archetype": "data-atlas",
+  "repo": "loopfunder/hospital-prices",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "capability_rung": 0,
+  "licence": "Apache-2.0 (code), CC0-1.0 (assets)",
+  "allowed_licences": [
+    "CC0-1.0"
+  ],
+  "require_attested_original": true,
+  "note": "Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital MRFs across Texas (blind agreement = 2, CC0-1.0 only).",
+  "slots": [
+    {
+      "pattern": "^data/hospitals/(?<item>[a-z0-9][a-z0-9-]{1,62})\\.json$",
+      "item_id": "{item}",
+      "kind": "file",
+      "max_bytes": 65536,
+      "agree": 2,
+      "description": "One canonical CC0-1.0 hospital prices.json record under data/hospitals/<id>.json (< 64 KiB, sorted keys, no timestamps, attested_original: true, blind agreement = 2)."
+    }
+  ],
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "adapters/**",
+    "test/**",
+    "docs/**",
+    "shots/**",
+    "thumbs/**",
+    "data/index.json",
+    "data/hospitals/index.json",
+    "data/all.ndjson",
+    "data/procedures.json",
+    "datapackage.json",
+    "index.html",
+    "favicon.svg",
+    "package.json",
+    "README.md",
+    "use.txt",
+    "LICENSE",
+    ".gitignore"
+  ]
+}

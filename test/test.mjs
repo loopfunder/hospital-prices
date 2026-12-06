@@ -382,3 +382,64 @@ test('official CHRISTUS 99284 outlier remains a dollar fee and percentage-only p
     max_negotiated: 3549, payer_rate_count: 29
   });
 });
+
+test('city and address metadata propagate through extractor and validateAtlasItem enforces slot match and formatting', async () => {
+  const slotWithLocation = {
+    id: 'fixture-hospital',
+    hospital_name: 'Fixture General Hospital',
+    city: 'Waco',
+    address: '6901 Medical Pkwy, Waco, TX 76712',
+    registered_domain: 'hospital.example.org'
+  };
+
+  const res = await extractFromFile(path.join(FIXTURES, 'cms-v3-json.json'), {
+    hospitalId: slotWithLocation.id,
+    hospitalName: slotWithLocation.hospital_name,
+    city: slotWithLocation.city,
+    address: slotWithLocation.address,
+    sourceUrl: 'https://hospital.example.org/mrf/standardcharges.json'
+  });
+
+  assert.equal(res.record.city, 'Waco');
+  assert.equal(res.record.address, '6901 Medical Pkwy, Waco, TX 76712');
+  assert.equal(validateAtlasItem(res.canonical, slotWithLocation).ok, true);
+
+  // Missing city/address when slot declares them must fail
+  const withoutLocation = await extractFromFile(path.join(FIXTURES, 'cms-v3-json.json'), {
+    hospitalId: slotWithLocation.id,
+    hospitalName: slotWithLocation.hospital_name,
+    sourceUrl: 'https://hospital.example.org/mrf/standardcharges.json'
+  });
+  assert.equal(validateAtlasItem(withoutLocation.canonical, slotWithLocation).ok, false);
+
+  // Mismatched city or address must fail
+  const wrongCity = JSON.parse(res.canonical);
+  wrongCity.city = 'Austin';
+  assert.equal(validateAtlasItem(JSON.stringify(wrongCity, null, 2) + '\n', slotWithLocation).ok, false);
+
+  // Multiline or empty city/address must fail even without slot location
+  const multilineAddr = JSON.parse(res.canonical);
+  multilineAddr.address = 'Line 1\nLine 2';
+  assert.equal(validateAtlasItem(JSON.stringify(multilineAddr, null, 2) + '\n', FAKE_SLOT).ok, false);
+
+  const emptyCity = JSON.parse(res.canonical);
+  emptyCity.city = '   ';
+  assert.equal(validateAtlasItem(JSON.stringify(emptyCity, null, 2) + '\n', FAKE_SLOT).ok, false);
+
+  // hca-local-file adapter forwards slot.city and slot.address
+  const hcaSlot = {
+    id: 'st-davids-medical-center',
+    hospital_name: "St. David's Medical Center",
+    city: 'Austin',
+    address: '919 E 32nd St, Austin, TX 78705',
+    registered_domain: 'www.stdavids.com'
+  };
+  const hcaRes = await extractHcaLocalFile({
+    localFile: path.join(FIXTURES, 'hca-local-v3.json'),
+    slot: hcaSlot,
+    sourceUrl: 'https://www.stdavids.com/mrf/stdavids_standardcharges.json?sig=1'
+  });
+  assert.equal(hcaRes.record.city, 'Austin');
+  assert.equal(hcaRes.record.address, '919 E 32nd St, Austin, TX 78705');
+  assert.equal(validateAtlasItem(hcaRes.canonical, hcaSlot).ok, true);
+});

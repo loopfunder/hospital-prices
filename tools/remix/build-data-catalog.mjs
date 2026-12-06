@@ -91,6 +91,7 @@ export function buildDataCatalog({
   siteDir,
   commit,
   baseUrl = SITE_BASE,
+  releaseRoot = undefined,
   credits = null,
   creditsPath = null,
   allowUnverifiedMakers = false,
@@ -142,9 +143,14 @@ export function buildDataCatalog({
         }
       : undefined;
 
+    const city = doc.city ?? idx?.city ?? null;
+    const address = doc.address ?? idx?.address ?? null;
+
     return {
       id,
       title,
+      ...(city ? { city } : {}),
+      ...(address ? { address } : {}),
       maker,
       makers,
       licence,
@@ -198,6 +204,7 @@ export function buildDataCatalog({
     project: { slug: PROJECT_SLUG, title: PROJECT_TITLE, site: baseUrl },
     commit,
     base_url: baseUrl,
+    ...(releaseRoot ? { release_root: releaseRoot } : {}),
     licence: {
       assets: LICENCE.assets,
       code: LICENCE.code,
@@ -212,6 +219,7 @@ export function buildDataCatalog({
     links: {
       catalog: `${baseUrl}catalog.json`,
       use: `${baseUrl}use.txt`,
+      release: `${REPO_URL}/releases/latest`,
       repo: REPO_URL,
       issues: `${REPO_URL}/issues/new`,
     },
@@ -232,6 +240,7 @@ if (isMainModule(import.meta.url)) {
       siteDir,
       commit: opt('--commit') ?? gitCommit(ROOT),
       baseUrl: opt('--base', SITE_BASE),
+      releaseRoot: opt('--release-root', undefined),
       creditsPath: opt('--credits', null),
       allowUnverifiedMakers: argv.includes('--allow-unverified-makers'),
     });

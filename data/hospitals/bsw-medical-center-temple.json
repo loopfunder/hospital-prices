@@ -1,0 +1,84 @@
+{
+  "address": "2401 S 31st Street, Temple, TX 76508",
+  "attested_original": true,
+  "city": "Temple",
+  "hospital_id": "bsw-medical-center-temple",
+  "hospital_name": "Baylor Scott & White Medical Center - Temple",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 4160.90,
+      "gross_charge": 6934.83,
+      "max_negotiated": 7744.80,
+      "min_negotiated": 72.00,
+      "payer_rate_count": 47
+    },
+    "70551": {
+      "cash_price": 2350.70,
+      "gross_charge": 3917.84,
+      "max_negotiated": 3526.06,
+      "min_negotiated": 202.15,
+      "payer_rate_count": 47
+    },
+    "74177": {
+      "cash_price": 3959.24,
+      "gross_charge": 6598.74,
+      "max_negotiated": 5938.87,
+      "min_negotiated": 312.08,
+      "payer_rate_count": 47
+    },
+    "76700": {
+      "cash_price": 743.56,
+      "gross_charge": 1239.27,
+      "max_negotiated": 1115.34,
+      "min_negotiated": 99.77,
+      "payer_rate_count": 47
+    },
+    "80053": {
+      "cash_price": 163.69,
+      "gross_charge": 272.82,
+      "max_negotiated": 250.35,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 47
+    },
+    "85025": {
+      "cash_price": 93.41,
+      "gross_charge": 155.68,
+      "max_negotiated": 140.11,
+      "min_negotiated": 6.53,
+      "payer_rate_count": 47
+    },
+    "93005": {
+      "cash_price": 296.12,
+      "gross_charge": 493.53,
+      "max_negotiated": 946.00,
+      "min_negotiated": 56.30,
+      "payer_rate_count": 47
+    },
+    "93306": {
+      "cash_price": 2330.60,
+      "gross_charge": 3884.34,
+      "max_negotiated": 3495.91,
+      "min_negotiated": 424.15,
+      "payer_rate_count": 47
+    },
+    "99283": {
+      "cash_price": 922.22,
+      "gross_charge": 1537.04,
+      "max_negotiated": 2896.00,
+      "min_negotiated": 230.56,
+      "payer_rate_count": 42
+    },
+    "99284": {
+      "cash_price": 1665.76,
+      "gross_charge": 2776.26,
+      "max_negotiated": 4260.00,
+      "min_negotiated": 398.20,
+      "payer_rate_count": 42
+    }
+  },
+  "source_bytes": 673292990,
+  "source_sha256": "68d22ef57a7c13a5c319857a61d76c5c3bb47c93cb0f97409895cfa2552cf9e5",
+  "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/741166904_baylor-scott--white-medical-center--temple_standardcharges.csv",
+  "template_version": "3.0.0"
+}

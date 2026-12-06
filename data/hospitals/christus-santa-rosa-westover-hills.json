@@ -1,0 +1,84 @@
+{
+  "address": "11212 TX-151, San Antonio, TX 78251",
+  "attested_original": true,
+  "city": "San Antonio",
+  "hospital_id": "christus-santa-rosa-westover-hills",
+  "hospital_name": "CHRISTUS Santa Rosa Hospital - Westover Hills",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 892.98,
+      "gross_charge": 2706.00,
+      "max_negotiated": 8152.00,
+      "min_negotiated": 248.05,
+      "payer_rate_count": 82
+    },
+    "70551": {
+      "cash_price": 1379.73,
+      "gross_charge": 4181.00,
+      "max_negotiated": 3971.95,
+      "min_negotiated": 113.49,
+      "payer_rate_count": 82
+    },
+    "74177": {
+      "cash_price": 1914.33,
+      "gross_charge": 5801.00,
+      "max_negotiated": 5510.95,
+      "min_negotiated": 167.67,
+      "payer_rate_count": 82
+    },
+    "76700": {
+      "cash_price": 746.79,
+      "gross_charge": 2263.00,
+      "max_negotiated": 2860.45,
+      "min_negotiated": 49.93,
+      "payer_rate_count": 82
+    },
+    "80053": {
+      "cash_price": 132.82,
+      "gross_charge": 402.50,
+      "max_negotiated": 469.30,
+      "min_negotiated": 4.44,
+      "payer_rate_count": 82
+    },
+    "85025": {
+      "cash_price": 100.98,
+      "gross_charge": 306.00,
+      "max_negotiated": 344.10,
+      "min_negotiated": 3.89,
+      "payer_rate_count": 82
+    },
+    "93005": {
+      "cash_price": 53.96,
+      "gross_charge": 163.50,
+      "max_negotiated": 931.00,
+      "min_negotiated": 6.93,
+      "payer_rate_count": 82
+    },
+    "93306": {
+      "cash_price": 1015.41,
+      "gross_charge": 3077.00,
+      "max_negotiated": 3429.50,
+      "min_negotiated": 279.84,
+      "payer_rate_count": 82
+    },
+    "99283": {
+      "cash_price": 452.43,
+      "gross_charge": 1371.00,
+      "max_negotiated": 2383.55,
+      "min_negotiated": 25.63,
+      "payer_rate_count": 82
+    },
+    "99284": {
+      "cash_price": 1345.74,
+      "gross_charge": 4078.00,
+      "max_negotiated": 3874.10,
+      "min_negotiated": 399.84,
+      "payer_rate_count": 82
+    }
+  },
+  "source_bytes": 349260353,
+  "source_sha256": "531f009982fb5ee97461e8c5b644fdaed1ff5a1dc5946a5c93bf8559e3c9738d",
+  "source_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalwestoverhills_standardcharges.json",
+  "template_version": "3.0.0"
+}

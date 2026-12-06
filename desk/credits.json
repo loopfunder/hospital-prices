@@ -1,5 +1,11 @@
 {
   "items": {
+    "ascension-providence-waco": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "ascension-seton-austin": {
       "maker": "~atlas-extractor",
       "makers": [
@@ -7,6 +13,42 @@
       ]
     },
     "ascension-seton-cedar-park": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "ascension-seton-edgar-b-davis": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "ascension-seton-highland-lakes": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "ascension-seton-northwest": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "ascension-seton-southwest": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "baylor-university-medical-center-dallas": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "bsw-all-saints-fort-worth": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"
@@ -24,13 +66,43 @@
         "~atlas-extractor"
       ]
     },
+    "bsw-medical-center-pflugerville": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "bsw-medical-center-plano": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "bsw-medical-center-round-rock": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"
       ]
     },
+    "bsw-medical-center-temple": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "christus-santa-rosa-san-marcos": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "christus-santa-rosa-westover-hills": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "dell-childrens-medical-center": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"
@@ -48,7 +120,25 @@
         "~atlas-extractor"
       ]
     },
+    "houston-methodist-hospital": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "memorial-hermann-texas-medical-center": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
     "northwest-hills-surgical": {
+      "maker": "~atlas-extractor",
+      "makers": [
+        "~atlas-extractor"
+      ]
+    },
+    "texas-childrens-hospital-houston": {
       "maker": "~atlas-extractor",
       "makers": [
         "~atlas-extractor"

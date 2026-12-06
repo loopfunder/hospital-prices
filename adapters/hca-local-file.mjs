@@ -52,7 +52,7 @@ export function createExtractorOptions() {
   };
 }
 
-export async function extractHcaLocalFile({ localFile, slot, hospitalId, hospitalName, sourceUrl }) {
+export async function extractHcaLocalFile({ localFile, slot, hospitalId, hospitalName, city, address, sourceUrl }) {
   if (!localFile) {
     throw new Error(
       'hca-local-file requires --local-file <path>. Automated fetching from www.stdavids.com / www.hcahealthcare.com is disabled because those hosts are gated by an anti-bot challenge.'
@@ -64,6 +64,8 @@ export async function extractHcaLocalFile({ localFile, slot, hospitalId, hospita
 
   const resolvedId = hospitalId || slot?.id;
   const resolvedName = hospitalName || slot?.hospital_name;
+  const resolvedCity = city ?? slot?.city ?? null;
+  const resolvedAddress = address ?? slot?.address ?? null;
   const rawSourceUrl = sourceUrl || slot?.mrf_url || slot?.source_page_url;
   if (!resolvedId || !rawSourceUrl) {
     throw new Error('Both hospital id and source URL (via --slot or --source-url) are required');
@@ -73,6 +75,8 @@ export async function extractHcaLocalFile({ localFile, slot, hospitalId, hospita
   return extractFromFile(localFile, {
     hospitalId: resolvedId,
     hospitalName: resolvedName,
+    city: resolvedCity,
+    address: resolvedAddress,
     sourceUrl: cleanUrl,
     ...createExtractorOptions()
   });

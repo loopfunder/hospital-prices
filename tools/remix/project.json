@@ -2,7 +2,7 @@
   "schema": "loopfunder-remix-project-v1",
   "kind": "data-atlas",
   "slug": "hospital-prices",
-  "title": "Austin, TX Hospital Price Atlas",
+  "title": "Texas Hospital Price Atlas",
   "site_base": "https://loopfunder.github.io/hospital-prices/",
   "repo_url": "https://github.com/loopfunder/hospital-prices",
   "catalog": "data",
@@ -23,7 +23,7 @@
     "code": "Apache-2.0",
     "credit": "optional",
     "summary": "Every piece is CC0-1.0 public domain: use, change and sell it with no conditions. Credit is optional; a suggested line is given.",
-    "credit_line": "records from Austin, TX Hospital Price Atlas (Loopfunder) by their credited makers, CC0-1.0.",
+    "credit_line": "records from Texas Hospital Price Atlas (Loopfunder) by their credited makers, CC0-1.0.",
     "credits_intro": [
       "Every piece below is dedicated to the public domain under CC0-1.0.",
       "You may use, change and sell it with no conditions. Credit is optional; a suggested line:"

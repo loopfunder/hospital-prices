@@ -14,7 +14,7 @@
   "source_page_url": "https://memorialhermann.org/patients-visitors/patient-services/financial-care/financial-resources/cms-price-transparency-information",
   "mrf_url": "https://memorialhermann.org/-/media/memorial-hermann/org/files/patients-and-visitors/cms-standard-hospital-charges/741152597_memorial-hermann-texas-medical-center_standardcharges.ashx",
   "expected_format": "csv-tall",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

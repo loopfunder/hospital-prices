@@ -94,10 +94,12 @@ function formatThumbPriceParts(rec) {
 }
 
 function renderThumbSvg(h) {
+  const cityVal = h.data.city || h.slot.city || '';
+  const stateVal = h.slot.state || 'TX';
   const cityState =
-    h.slot.city && h.slot.state
-      ? `${h.slot.city}, ${h.slot.state}`.toUpperCase()
-      : 'AUSTIN, TX';
+    cityVal && stateVal
+      ? `${cityVal}, ${stateVal}`.toUpperCase()
+      : 'TEXAS';
   const eyebrow = `${cityState} · PUBLISHED HOSPITAL PRICES`;
   const titleLines = wrapTitleLines(h.data.hospital_name, 34);
 
@@ -190,12 +192,15 @@ fs.writeFileSync(path.resolve('data/all.ndjson'), ndjsonContent, 'utf8');
 const indexPayload = {
   project: 'hospital-prices',
   licence: 'CC0-1.0',
-  metro: 'Austin-Round Rock-San Marcos, TX',
+  region: 'Texas',
+  metro: 'Austin, Dallas–Fort Worth, Houston, San Antonio, Temple & Waco, TX',
   items: [...hospitals]
     .sort((a, b) => a.data.hospital_id.localeCompare(b.data.hospital_id, 'en'))
     .map((h) => ({
       id: h.data.hospital_id,
       hospital_name: h.data.hospital_name,
+      city: h.data.city || h.slot.city || null,
+      address: h.data.address || h.slot.address || null,
       path: h.file,
       source_url: h.data.source_url,
       source_sha256: h.data.source_sha256,
@@ -216,11 +221,11 @@ for (const h of hospitals) {
 // 4. Write Frictionless datapackage.json
 const datapackage = {
   profile: 'data-package',
-  name: 'austin-tx-hospital-prices',
-  title: 'Austin, TX Hospital Price Atlas',
+  name: 'texas-hospital-prices',
+  title: 'Texas Hospital Price Atlas',
   description:
-    'Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) in the Austin-Round Rock-San Marcos, TX metro area. Published by each hospital; not a bill, quote or estimate of what you pay.',
-  version: '0.2.0',
+    'Canonical, byte-deterministic extractions of 10 common hospital CPT procedures from official CMS 45 CFR Part 180 hospital Machine-Readable Files (MRFs) across Texas. Published by each hospital; not a bill, quote or estimate of what you pay.',
+  version: '0.3.0',
   licenses: [
     {
       name: 'CC0-1.0',
@@ -258,6 +263,8 @@ const datapackage = {
         fields: [
           { name: 'hospital_id', type: 'string', description: 'Stable slot identifier.' },
           { name: 'hospital_name', type: 'string', description: 'Hospital facility name.' },
+          { name: 'city', type: 'string', description: 'City where the hospital facility is located.' },
+          { name: 'address', type: 'string', description: 'Street address of the hospital facility.' },
           { name: 'source_url', type: 'string', format: 'uri', description: 'Direct HTTPS URL to the hospital official CMS MRF.' },
           { name: 'source_sha256', type: 'string', description: 'Lowercase hex SHA-256 of the exact raw bytes fetched from source_url.' },
           { name: 'source_bytes', type: 'integer', description: 'Exact byte length of the raw MRF downloaded from source_url.' },
@@ -272,20 +279,20 @@ const datapackage = {
 };
 fs.writeFileSync(path.resolve('datapackage.json'), JSON.stringify(datapackage, null, 2) + '\n', 'utf8');
 
-// 5. Build self-contained index.html with all real Austin hospital data embedded
+// 5. Build self-contained index.html with all real Texas hospital data embedded
 const nonExtractedSlots = allSlots
   .filter((s) => !extractedIds.has(s.id))
   .sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'));
 
 const embeddedPayload = {
-  metro: 'Austin–Round Rock–San Marcos, TX',
+  metro: 'Texas (Austin, Dallas–Fort Worth, Houston, San Antonio, Temple & Waco)',
   notice: 'Published by the hospital; not a bill, quote or estimate of what you pay.',
   corrections_contact: 'corrections@loopfunder.com',
   procedures: PROCEDURES,
   hospitals: hospitals.map((h) => ({
     ...h.data,
-    address: h.slot.address || '',
-    city: h.slot.city || '',
+    address: h.data.address || h.slot.address || '',
+    city: h.data.city || h.slot.city || '',
     health_system: h.slot.health_system || '',
     registered_domain: h.slot.registered_domain || '',
     mrf_host: h.slot.mrf_host || '',
@@ -318,30 +325,33 @@ const embeddedPayload = {
   }))
 };
 
-// Safe JSON embedding in <script>
+// Safe JSON embedding in <script> and inline URL state helper
 const safeJson = JSON.stringify(embeddedPayload).replace(/</g, '\\u003c');
+const atlasStateSource = fs
+  .readFileSync(path.resolve('tools/atlas-state.mjs'), 'utf8')
+  .replace(/^export\s+/gm, '');
 
 const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Austin, TX Hospital Price Atlas — Compare Real Published Hospital Prices</title>
+  <title>Texas Hospital Price Atlas — Compare Real Published Hospital Prices</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://loopfunder.github.io/hospital-prices/" />
-  <meta name="description" content="Compare published cash and insurance-negotiated hospital prices across Austin, TX for 10 common procedures — listed alphabetically with direct links to each hospital's official price file." />
+  <meta name="description" content="Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} Texas hospitals for 10 common procedures — listed alphabetically with direct links to each hospital's official price file." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Loopfunder" />
   <meta property="og:url" content="https://loopfunder.github.io/hospital-prices/" />
-  <meta property="og:title" content="Compare Real Hospital Prices in Austin, TX" />
-  <meta property="og:description" content="11 Austin-area hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta property="og:title" content="Compare Real Hospital Prices Across Texas" />
+  <meta property="og:description" content="${hospitals.length} Texas hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
   <meta property="og:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
   <meta property="og:image:width" content="1600" />
   <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="Compare Real Hospital Prices in Austin, TX — real published price ranges across 11 Austin-area hospitals." />
+  <meta property="og:image:alt" content="Compare Real Hospital Prices Across Texas — real published price ranges across ${hospitals.length} Texas hospitals." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Compare Real Hospital Prices in Austin, TX" />
-  <meta name="twitter:description" content="11 Austin-area hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
+  <meta name="twitter:title" content="Compare Real Hospital Prices Across Texas" />
+  <meta name="twitter:description" content="${hospitals.length} Texas hospitals listed alphabetically with real published cash and insurance-negotiated prices and direct links to each hospital's official price file." />
   <meta name="twitter:image" content="https://loopfunder.github.io/hospital-prices/shots/world.jpg" />
   <style>
     :root {
@@ -628,6 +638,96 @@ const html = `<!doctype html>
     }
     footer a { color: var(--accent); }
     .hidden { display: none; }
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .toolbar-row .tabs {
+      margin-bottom: 0;
+    }
+    .share-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .share-status {
+      font-size: 13px;
+      color: var(--accent);
+      min-height: 18px;
+    }
+    .picker-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+    .picker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .picker-summary {
+      font-size: 13px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 6px 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .picker-chip {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--ink);
+      margin: 0;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .picker-chip:hover {
+      background: var(--surface);
+    }
+    .picker-chip input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+    .picker-city {
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
     @media (max-width: 600px) {
       header { padding: 18px 14px 16px; }
       main { padding: 16px 14px 36px; }
@@ -640,10 +740,10 @@ const html = `<!doctype html>
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow">45 CFR Part 180 · Austin–Round Rock–San Marcos, TX · <a href="https://loopfunder.com/help-build/hospital-prices" style="color:inherit;text-decoration:underline;">Loopfunder Help Build ↗</a></div>
-      <h1>Austin, TX Hospital Price Atlas</h1>
+      <div class="eyebrow">45 CFR Part 180 · Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices" style="color:inherit;text-decoration:underline;">Loopfunder Help Build ↗</a></div>
+      <h1>Texas Hospital Price Atlas</h1>
       <p class="subtitle">
-        Compare published cash and insurance-negotiated hospital prices across Austin, TX for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
+        Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} Texas hospitals for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
       </p>
       <div class="notice-banner" role="note">
         Published by the hospital; not a bill, quote or estimate of what you pay.
@@ -653,16 +753,22 @@ const html = `<!doctype html>
 
   <main>
     <div class="wrap">
-      <div class="tabs" role="tablist" aria-label="Lookup views">
-        <button class="tab-btn" role="tab" id="tab-single" aria-selected="true" aria-controls="view-single">
-          Single Hospital Lookup
-        </button>
-        <button class="tab-btn" role="tab" id="tab-compare" aria-selected="false" aria-controls="view-compare">
-          Side-by-Side (Alphabetical)
-        </button>
-        <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
-          Austin Coverage &amp; Adapters
-        </button>
+      <div class="toolbar-row">
+        <div class="tabs" role="tablist" aria-label="Lookup views">
+          <button class="tab-btn" role="tab" id="tab-single" aria-selected="true" aria-controls="view-single">
+            Single Hospital Lookup
+          </button>
+          <button class="tab-btn" role="tab" id="tab-compare" aria-selected="false" aria-controls="view-compare">
+            Side-by-Side (Alphabetical)
+          </button>
+          <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
+            Texas Coverage &amp; Adapters
+          </button>
+        </div>
+        <div class="share-bar">
+          <button type="button" id="copy-share-link" class="btn-secondary">Copy share link</button>
+          <span id="share-status" class="share-status" aria-live="polite"></span>
+        </div>
       </div>
 
       <!-- VIEW 1: Single hospital + procedure -->
@@ -697,6 +803,18 @@ const html = `<!doctype html>
             <label for="compare-procedure-select">Procedure (10 common CPT codes)</label>
             <select id="compare-procedure-select"></select>
           </div>
+          <div>
+            <label for="compare-city-select">City filter</label>
+            <select id="compare-city-select"></select>
+          </div>
+        </div>
+
+        <div class="picker-box">
+          <div class="picker-header">
+            <span id="compare-filter-summary" class="picker-summary"></span>
+            <button type="button" id="compare-clear-btn" class="btn-secondary">Clear filter</button>
+          </div>
+          <div id="compare-hospital-picker" class="picker-grid" role="group" aria-label="Filter hospitals to compare"></div>
         </div>
 
         <div id="compare-proc-summary" class="proc-summary"></div>
@@ -726,7 +844,7 @@ const html = `<!doctype html>
 
       <!-- VIEW 3: Texas coverage & adapter ledger -->
       <section id="view-coverage" class="panel hidden" role="tabpanel" aria-labelledby="tab-coverage">
-        <h2 style="margin-top:0; font-size:18px;">Texas Coverage, Adapters &amp; Open Wave-3 Slots</h2>
+        <h2 style="margin-top:0; font-size:18px;">Texas Coverage, Adapters &amp; Open Slots</h2>
         <p style="margin-top:0; color:var(--ink-muted); font-size:14px;">
           Every extracted hospital is verified with 2-network blind SHA-256 agreement. Format or CDN-hosted files use audited modular adapters under <code>adapters/</code>. Anti-bot gated hosts are never bypassed and are listed transparently as <code>blocked_by_antibot_challenge</code> alongside an offline local-file adapter (<code>adapters/hca-local-file.mjs</code>).
         </p>
@@ -768,10 +886,15 @@ const html = `<!doctype html>
   <script id="atlas-data" type="application/json">${safeJson}</script>
   <script>
     (function () {
+${atlasStateSource}
       const DATA = JSON.parse(document.getElementById('atlas-data').textContent);
       const hospitals = [...DATA.hospitals].sort((a, b) => a.hospital_name.localeCompare(b.hospital_name, 'en'));
+      const hospitalById = new Map(hospitals.map((h) => [h.hospital_id, h]));
       const procedures = DATA.procedures;
       const procByCode = new Map(procedures.map((p) => [p.code, p]));
+      const cities = [...new Set(hospitals.map((h) => (h.city || '').trim()).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'en')
+      );
 
       const fmtMoney = (v) =>
         v === null || v === undefined
@@ -791,14 +914,20 @@ const html = `<!doctype html>
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
 
-      // Populate dropdowns
+      // Controls
       const hospSel = document.getElementById('hospital-select');
       const procSel = document.getElementById('procedure-select');
       const cmpSel = document.getElementById('compare-procedure-select');
+      const citySel = document.getElementById('compare-city-select');
+      const pickerEl = document.getElementById('compare-hospital-picker');
+      const clearBtn = document.getElementById('compare-clear-btn');
+      const filterSummaryEl = document.getElementById('compare-filter-summary');
+      const copyShareBtn = document.getElementById('copy-share-link');
+      const shareStatusEl = document.getElementById('share-status');
 
-      hospitals.forEach((h, idx) => {
+      hospitals.forEach((h) => {
         const opt = document.createElement('option');
-        opt.value = String(idx);
+        opt.value = h.hospital_id;
         opt.textContent = h.hospital_name;
         hospSel.appendChild(opt);
       });
@@ -813,12 +942,89 @@ const html = `<!doctype html>
         });
       });
 
-      // Default to Brain MRI (70551) — widely published across acute & specialty hospitals
-      procSel.value = '70551';
-      cmpSel.value = '70551';
+      const allCityOpt = document.createElement('option');
+      allCityOpt.value = '';
+      allCityOpt.textContent = 'All cities (' + cities.length + ')';
+      citySel.appendChild(allCityOpt);
+      cities.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        citySel.appendChild(opt);
+      });
+
+      hospitals.forEach((h) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'picker-chip';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = h.hospital_id;
+        cb.setAttribute('data-hospital-id', h.hospital_id);
+        const span = document.createElement('span');
+        span.innerHTML = esc(h.hospital_name) + (h.city ? ' <span class="picker-city">(' + esc(h.city) + ')</span>' : '');
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        pickerEl.appendChild(lbl);
+      });
+
+      const defaultState = {
+        view: 'single',
+        cpt: procByCode.has(DEFAULT_CPT_CODE) ? DEFAULT_CPT_CODE : (procedures[0]?.code || DEFAULT_CPT_CODE),
+        hospital: hospitals[0]?.hospital_id || ''
+      };
+
+      let state = {
+        view: defaultState.view,
+        cpt: defaultState.cpt,
+        hospital: defaultState.hospital,
+        hospitals: [],
+        city: ''
+      };
+
+      const tabs = [
+        ['single', 'tab-single', 'view-single'],
+        ['compare', 'tab-compare', 'view-compare'],
+        ['coverage', 'tab-coverage', 'view-coverage']
+      ];
+
+      function setActiveTab(view) {
+        tabs.forEach(([key, btnId, panelId]) => {
+          const active = key === view;
+          document.getElementById(btnId).setAttribute('aria-selected', active ? 'true' : 'false');
+          document.getElementById(panelId).classList.toggle('hidden', !active);
+        });
+      }
+
+      function syncControlsFromState() {
+        setActiveTab(state.view);
+        hospSel.value = hospitalById.has(state.hospital) ? state.hospital : defaultState.hospital;
+        procSel.value = procByCode.has(state.cpt) ? state.cpt : defaultState.cpt;
+        cmpSel.value = procSel.value;
+        citySel.value = state.city || '';
+        const selectedSet = new Set(state.hospitals || []);
+        const checkboxes = pickerEl.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach((cb) => {
+          cb.checked = selectedSet.has(cb.value);
+        });
+      }
+
+      function pushUrlState(mode) {
+        if (typeof window === 'undefined' || !window.history) return;
+        const fn = mode === 'push' ? window.history.pushState : window.history.replaceState;
+        if (typeof fn !== 'function') return;
+        const qs = serializeAtlasState(state, { ...defaultState, omitDefaults: true });
+        const pathname = window.location?.pathname || '/';
+        const nextUrl = pathname + qs;
+        try {
+          fn.call(window.history, null, '', nextUrl);
+        } catch {
+          // Ignore in restricted origins (e.g. file://)
+        }
+      }
 
       function renderSingle() {
-        const h = hospitals[Number(hospSel.value) || 0];
+        const h = hospitalById.get(hospSel.value) || hospitals[0];
+        if (!h) return;
         const code = procSel.value;
         const meta = procByCode.get(code);
         const rec = h.procedures[code];
@@ -852,7 +1058,7 @@ const html = `<!doctype html>
           : '<code>' + esc(h.registered_domain) + '</code>';
 
         document.getElementById('single-provenance').innerHTML =
-          '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + '</div>' +
+          '<div><strong>Facility:</strong> ' + esc(h.hospital_name) + (h.address ? ' — ' + esc(h.address) : '') + (h.city ? ' (' + esc(h.city) + ', TX)' : '') + '</div>' +
           '<div><strong>Official Hospital MRF File:</strong> <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_url) + '</a></div>' +
           (h.source_page_url
             ? '<div><strong>Hospital Transparency Page:</strong> <a href="' + esc(h.source_page_url) + '" target="_blank" rel="noopener noreferrer">' + esc(h.source_page_url) + '</a></div>'
@@ -868,23 +1074,39 @@ const html = `<!doctype html>
       function renderCompare() {
         const code = cmpSel.value;
         const meta = procByCode.get(code);
+        const filtered = filterCompareHospitals(hospitals, {
+          city: state.city,
+          selectedIds: state.hospitals
+        });
 
         document.getElementById('compare-proc-summary').innerHTML =
           '<span class="proc-code">CPT ' + esc(meta.code) + '</span>' +
           '<strong>' + esc(meta.label) + '</strong> · ' + esc(meta.category) +
           '<div style="color:var(--ink-muted);margin-top:4px;">' + esc(meta.description) + '</div>';
 
+        const parts = ['Showing ' + filtered.length + ' of ' + hospitals.length + ' hospitals (alphabetical)'];
+        if (state.city) parts.push('City: ' + state.city);
+        if (state.hospitals.length > 0) parts.push(state.hospitals.length + ' selected');
+        filterSummaryEl.textContent = parts.join(' · ');
+
         const tbody = document.getElementById('compare-tbody');
-        tbody.innerHTML = hospitals
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" style="color:var(--ink-muted);text-align:center;padding:18px;">No hospitals match the active city and selection filter. Use Clear filter to view all hospitals.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
           .map((h) => {
             const r = h.procedures[code];
             const cell = (v) =>
               v === null
                 ? '<span style="color:var(--ink-muted);font-size:12px;">Not published</span>'
                 : esc(fmtMoney(v));
+            const locationLine = h.address || (h.city ? h.city + ', TX' : '');
             return (
-              '<tr>' +
-              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(h.address) + '</div></td>' +
+              '<tr data-hospital-id="' + esc(h.hospital_id) + '">' +
+              '<td><strong>' + esc(h.hospital_name) + '</strong><div style="font-size:12px;color:var(--ink-muted);">' + esc(locationLine) + '</div></td>' +
               '<td class="num">' + cell(r.gross_charge) + '</td>' +
               '<td class="num">' + cell(r.cash_price) + '</td>' +
               '<td class="num">' + cell(r.min_negotiated) + '</td>' +
@@ -904,9 +1126,9 @@ const html = `<!doctype html>
         if (calloutEl) {
           if (openSlots.length > 0) {
             calloutEl.innerHTML =
-              '<strong>Wave-3 Texas Expansion Open:</strong> ' +
+              '<strong>Texas Expansion Open:</strong> ' +
               esc(String(openSlots.length)) +
-              ' live-verified Texas hospitals across Greater Austin, San Antonio, Dallas–Fort Worth, and Houston are open for blind-agreed extraction on ' +
+              ' live-verified Texas hospitals are open for blind-agreed extraction on ' +
               '<a href="https://loopfunder.com/help-build/hospital-prices" style="color:#0f6b64;font-weight:600;">loopfunder.com/help-build/hospital-prices ↗</a>.';
             calloutEl.classList.remove('hidden');
           } else {
@@ -917,7 +1139,7 @@ const html = `<!doctype html>
         const rows = [
           ...hospitals.map((h) => ({
             name: h.hospital_name,
-            address: h.address,
+            address: h.address || (h.city ? h.city + ', TX' : ''),
             status: h.adapter ? 'extracted (adapter)' : 'extracted',
             pillClass: 'ready',
             domain: h.mrf_host ? h.registered_domain + ' → ' + h.mrf_host : h.registered_domain,
@@ -934,7 +1156,7 @@ const html = `<!doctype html>
           ...DATA.non_extracted.map((s) => ({
             name: s.hospital_name,
             address: s.address || s.metro || '',
-            status: s.status === 'open' ? 'open (wave 3)' : s.status,
+            status: s.status === 'open' ? 'open' : s.status,
             pillClass:
               s.status === 'blocked_by_antibot_challenge'
                 ? 'blocked'
@@ -965,28 +1187,107 @@ const html = `<!doctype html>
           .join('');
       }
 
+      function applyUrlFromWindow(replaceInvalid) {
+        const search = typeof window !== 'undefined' ? (window.location?.search || '') : '';
+        const hash = typeof window !== 'undefined' ? (window.location?.hash || '') : '';
+        const parsed = parseAtlasState(search, hash, DATA);
+        state = {
+          view: parsed.view,
+          cpt: parsed.cpt,
+          hospital: parsed.hospital,
+          hospitals: parsed.hospitals,
+          city: parsed.city
+        };
+        syncControlsFromState();
+        renderSingle();
+        renderCompare();
+        if (replaceInvalid && (parsed.hadUnknownParams || (hash && hash.includes('=')))) {
+          pushUrlState('replace');
+        }
+      }
+
       // Tabs
-      const tabs = [
-        ['tab-single', 'view-single'],
-        ['tab-compare', 'view-compare'],
-        ['tab-coverage', 'view-coverage']
-      ];
-      tabs.forEach(([btnId, panelId]) => {
+      tabs.forEach(([key, btnId]) => {
         document.getElementById(btnId).addEventListener('click', () => {
-          tabs.forEach(([b, p]) => {
-            const active = b === btnId;
-            document.getElementById(b).setAttribute('aria-selected', active ? 'true' : 'false');
-            document.getElementById(p).classList.toggle('hidden', !active);
-          });
+          state.view = key;
+          setActiveTab(key);
+          pushUrlState('push');
         });
       });
 
-      hospSel.addEventListener('change', renderSingle);
-      procSel.addEventListener('change', renderSingle);
-      cmpSel.addEventListener('change', renderCompare);
+      hospSel.addEventListener('change', () => {
+        state.hospital = hospSel.value;
+        renderSingle();
+        pushUrlState('replace');
+      });
 
-      renderSingle();
-      renderCompare();
+      procSel.addEventListener('change', () => {
+        state.cpt = procSel.value;
+        cmpSel.value = state.cpt;
+        renderSingle();
+        renderCompare();
+        pushUrlState('replace');
+      });
+
+      cmpSel.addEventListener('change', () => {
+        state.cpt = cmpSel.value;
+        procSel.value = state.cpt;
+        renderSingle();
+        renderCompare();
+        pushUrlState('replace');
+      });
+
+      citySel.addEventListener('change', () => {
+        state.city = citySel.value;
+        renderCompare();
+        pushUrlState('replace');
+      });
+
+      pickerEl.addEventListener('change', () => {
+        const checked = [];
+        pickerEl.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          if (cb.checked) checked.push(cb.value);
+        });
+        state.hospitals = checked;
+        renderCompare();
+        pushUrlState('replace');
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.city = '';
+        state.hospitals = [];
+        syncControlsFromState();
+        renderCompare();
+        pushUrlState('replace');
+      });
+
+      copyShareBtn.addEventListener('click', async () => {
+        const qs = serializeAtlasState(state);
+        const origin = typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+          ? window.location.origin
+          : '';
+        const pathname = typeof window !== 'undefined' ? (window.location?.pathname || '/') : '/';
+        const shareUrl = origin + pathname + qs;
+        pushUrlState('replace');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(shareUrl);
+            shareStatusEl.textContent = 'Share link copied.';
+          } else {
+            shareStatusEl.textContent = 'Share URL ready: ' + shareUrl;
+          }
+        } catch {
+          shareStatusEl.textContent = 'Share URL ready: ' + shareUrl;
+        }
+      });
+
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('popstate', () => {
+          applyUrlFromWindow(false);
+        });
+      }
+
+      applyUrlFromWindow(true);
       renderCoverage();
     })();
   </script>

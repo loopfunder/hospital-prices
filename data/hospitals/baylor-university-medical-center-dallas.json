@@ -1,0 +1,84 @@
+{
+  "address": "3500 Gaston Ave., Dallas, TX 75246",
+  "attested_original": true,
+  "city": "Dallas",
+  "hospital_id": "baylor-university-medical-center-dallas",
+  "hospital_name": "Baylor University Medical Center",
+  "licence": "CC0-1.0",
+  "procedures": {
+    "59409": {
+      "cash_price": 3142.35,
+      "gross_charge": 5237.25,
+      "max_negotiated": 7744.80,
+      "min_negotiated": 890.33,
+      "payer_rate_count": 49
+    },
+    "70551": {
+      "cash_price": 2277.45,
+      "gross_charge": 3795.75,
+      "max_negotiated": 2919.00,
+      "min_negotiated": 202.15,
+      "payer_rate_count": 49
+    },
+    "74177": {
+      "cash_price": 4046.23,
+      "gross_charge": 6743.72,
+      "max_negotiated": 5057.79,
+      "min_negotiated": 312.08,
+      "payer_rate_count": 49
+    },
+    "76700": {
+      "cash_price": 897.41,
+      "gross_charge": 1495.69,
+      "max_negotiated": 1121.77,
+      "min_negotiated": 99.77,
+      "payer_rate_count": 49
+    },
+    "80053": {
+      "cash_price": 240.43,
+      "gross_charge": 400.72,
+      "max_negotiated": 306.43,
+      "min_negotiated": 8.87,
+      "payer_rate_count": 49
+    },
+    "85025": {
+      "cash_price": 114.59,
+      "gross_charge": 190.98,
+      "max_negotiated": 143.24,
+      "min_negotiated": 6.53,
+      "payer_rate_count": 49
+    },
+    "93005": {
+      "cash_price": 282.80,
+      "gross_charge": 471.33,
+      "max_negotiated": 972.00,
+      "min_negotiated": 56.30,
+      "payer_rate_count": 49
+    },
+    "93306": {
+      "cash_price": 2330.60,
+      "gross_charge": 3884.34,
+      "max_negotiated": 2913.26,
+      "min_negotiated": 426.86,
+      "payer_rate_count": 49
+    },
+    "99283": {
+      "cash_price": 800.84,
+      "gross_charge": 1334.74,
+      "max_negotiated": 2852.00,
+      "min_negotiated": 226.91,
+      "payer_rate_count": 43
+    },
+    "99284": {
+      "cash_price": 1324.63,
+      "gross_charge": 2207.71,
+      "max_negotiated": 4128.00,
+      "min_negotiated": 375.31,
+      "payer_rate_count": 43
+    }
+  },
+  "source_bytes": 592995407,
+  "source_sha256": "c7b93e5499110d8d5bdad39be8be0074ad7528560dad3dda3f3ee4cfb604f0c2",
+  "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/751837454_baylor-university-medical-center_standardcharges.csv",
+  "template_version": "3.0.0"
+}

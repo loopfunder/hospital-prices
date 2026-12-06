@@ -14,7 +14,7 @@
   "source_page_url": "https://healthcare.ascension.org/price-transparency",
   "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1356446686_ascension-seton_standardcharges.csv",
   "expected_format": "csv-tall-zip",
-  "status": "open",
+  "status": "ready",
   "agree": 2,
   "blind_agreement_required": 2
 }

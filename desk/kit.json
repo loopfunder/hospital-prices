@@ -1,8 +1,8 @@
 {
   "slug": "hospital-prices",
-  "title": "Austin, TX Hospital Price Atlas",
+  "title": "Texas Hospital Price Atlas",
   "archetype": "data-atlas",
-  "metro": "Austin-Round Rock-San Marcos, TX",
+  "metro": "Texas (Austin, Dallas-Fort Worth, Houston, San Antonio, Temple, Waco)",
   "licence": "CC0-1.0",
   "codeLicence": "Apache-2.0",
   "slotKind": "file",

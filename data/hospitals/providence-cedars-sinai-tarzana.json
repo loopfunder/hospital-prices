@@ -1,0 +1,86 @@
+{
+  "address": "18321 Clark St, Tarzana, CA 91356",
+  "attested_original": true,
+  "city": "Tarzana",
+  "hospital_id": "providence-cedars-sinai-tarzana",
+  "hospital_name": "Providence Cedars-Sinai Tarzana Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": 2017.75,
+      "gross_charge": 5765.00,
+      "max_negotiated": 11827.00,
+      "min_negotiated": 1528.00,
+      "payer_rate_count": 19
+    },
+    "70551": {
+      "cash_price": 1347.33,
+      "gross_charge": 3849.50,
+      "max_negotiated": 1989.97,
+      "min_negotiated": 306.88,
+      "payer_rate_count": 16
+    },
+    "74177": {
+      "cash_price": 1672.48,
+      "gross_charge": 4778.50,
+      "max_negotiated": 1296.34,
+      "min_negotiated": 448.71,
+      "payer_rate_count": 16
+    },
+    "76700": {
+      "cash_price": 1149.40,
+      "gross_charge": 3284.00,
+      "max_negotiated": 366.18,
+      "min_negotiated": 134.46,
+      "payer_rate_count": 18
+    },
+    "80053": {
+      "cash_price": 303.27,
+      "gross_charge": 866.50,
+      "max_negotiated": 100.73,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 19
+    },
+    "85025": {
+      "cash_price": 176.05,
+      "gross_charge": 503.00,
+      "max_negotiated": 74.07,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 19
+    },
+    "93005": {
+      "cash_price": 330.75,
+      "gross_charge": 945.00,
+      "max_negotiated": 970.00,
+      "min_negotiated": 39.38,
+      "payer_rate_count": 15
+    },
+    "93306": {
+      "cash_price": 1835.75,
+      "gross_charge": 5245.00,
+      "max_negotiated": 2391.00,
+      "min_negotiated": 702.78,
+      "payer_rate_count": 11
+    },
+    "99283": {
+      "cash_price": 783.65,
+      "gross_charge": 2239.00,
+      "max_negotiated": 751.34,
+      "min_negotiated": 351.09,
+      "payer_rate_count": 8
+    },
+    "99284": {
+      "cash_price": 1315.30,
+      "gross_charge": 3758.00,
+      "max_negotiated": 1148.47,
+      "min_negotiated": 536.67,
+      "payer_rate_count": 8
+    }
+  },
+  "source_bytes": 198679443,
+  "source_sha256": "8608d6061c6d33294c77c93d5acb5cc25067b4af0912e006631613b1441c9675",
+  "source_url": "https://pricetransparency.providence.org/socal/live/833972614_providence-cedars-sinai-tarzana-medical-center_standardcharges.json",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

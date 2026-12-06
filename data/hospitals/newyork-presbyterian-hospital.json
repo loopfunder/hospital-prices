@@ -1,0 +1,86 @@
+{
+  "address": "525 E 68th St, New York, NY 10065",
+  "attested_original": true,
+  "city": "New York",
+  "hospital_id": "newyork-presbyterian-hospital",
+  "hospital_name": "NewYork-Presbyterian Hospital",
+  "licence": "CC0-1.0",
+  "metro": "New York-Newark-Jersey City, NY-NJ",
+  "procedures": {
+    "59409": {
+      "cash_price": 2412.75,
+      "gross_charge": 3217.00,
+      "max_negotiated": 12700.68,
+      "min_negotiated": 1968.80,
+      "payer_rate_count": 48
+    },
+    "70551": {
+      "cash_price": 4034.25,
+      "gross_charge": 5379.00,
+      "max_negotiated": 5056.26,
+      "min_negotiated": 271.73,
+      "payer_rate_count": 49
+    },
+    "74177": {
+      "cash_price": 2646.75,
+      "gross_charge": 3529.00,
+      "max_negotiated": 3317.26,
+      "min_negotiated": 318.00,
+      "payer_rate_count": 49
+    },
+    "76700": {
+      "cash_price": 962.25,
+      "gross_charge": 1283.00,
+      "max_negotiated": 3369.97,
+      "min_negotiated": 101.00,
+      "payer_rate_count": 49
+    },
+    "80053": {
+      "cash_price": 96.75,
+      "gross_charge": 129.00,
+      "max_negotiated": 435.89,
+      "min_negotiated": 7.39,
+      "payer_rate_count": 49
+    },
+    "85025": {
+      "cash_price": 84.75,
+      "gross_charge": 113.00,
+      "max_negotiated": 354.60,
+      "min_negotiated": 5.44,
+      "payer_rate_count": 49
+    },
+    "93005": {
+      "cash_price": 492.75,
+      "gross_charge": 657.00,
+      "max_negotiated": 617.58,
+      "min_negotiated": 14.63,
+      "payer_rate_count": 49
+    },
+    "93306": {
+      "cash_price": 1746.75,
+      "gross_charge": 2329.00,
+      "max_negotiated": 2189.26,
+      "min_negotiated": 250.00,
+      "payer_rate_count": 49
+    },
+    "99283": {
+      "cash_price": 1815.75,
+      "gross_charge": 2421.00,
+      "max_negotiated": 3180.58,
+      "min_negotiated": 311.26,
+      "payer_rate_count": 29
+    },
+    "99284": {
+      "cash_price": 2390.25,
+      "gross_charge": 3187.00,
+      "max_negotiated": 3180.58,
+      "min_negotiated": 478.68,
+      "payer_rate_count": 29
+    }
+  },
+  "source_bytes": 4002128,
+  "source_sha256": "b843a8299f854bb098bdedc822e378fb3d745677e99abbec83874dcc4b2a770f",
+  "source_url": "https://nyp.widen.net/content/hisgjrgpuk/original/133957095_NewYork-Presbyterian-Hospital_standardcharges.json.zip",
+  "state": "NY",
+  "template_version": "3.0.0"
+}

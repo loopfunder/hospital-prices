@@ -1,0 +1,17 @@
+{
+  "id": "honorhealth-scottsdale-osborn",
+  "hospital_name": "HonorHealth Scottsdale Osborn Medical Center",
+  "health_system": "HonorHealth",
+  "city": "Scottsdale",
+  "state": "AZ",
+  "metro": "Phoenix-Mesa-Chandler, AZ",
+  "address": "7400 E Osborn Rd, Scottsdale, AZ 85251",
+  "registered_domain": "www.honorhealth.com",
+  "cms_hpt_url": "https://www.honorhealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.honorhealth.com/patients-visitors/billing-and-insurance/price-transparency",
+  "mrf_url": "https://www.honorhealth.com/sites/default/files/2023-12/860181654_honorhealthsomc_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

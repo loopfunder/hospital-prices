@@ -1,0 +1,86 @@
+{
+  "address": "2121 Santa Monica Blvd, Santa Monica, CA 90404",
+  "attested_original": true,
+  "city": "Santa Monica",
+  "hospital_id": "providence-saint-johns-santa-monica",
+  "hospital_name": "Providence Saint John's Health Center",
+  "licence": "CC0-1.0",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": 2732.10,
+      "gross_charge": 7806.00,
+      "max_negotiated": 11827.00,
+      "min_negotiated": 1528.38,
+      "payer_rate_count": 19
+    },
+    "70551": {
+      "cash_price": 2167.90,
+      "gross_charge": 6194.00,
+      "max_negotiated": 2589.25,
+      "min_negotiated": 306.88,
+      "payer_rate_count": 17
+    },
+    "74177": {
+      "cash_price": 1949.15,
+      "gross_charge": 5569.00,
+      "max_negotiated": 1632.44,
+      "min_negotiated": 448.71,
+      "payer_rate_count": 17
+    },
+    "76700": {
+      "cash_price": 627.20,
+      "gross_charge": 1792.00,
+      "max_negotiated": 516.16,
+      "min_negotiated": 134.46,
+      "payer_rate_count": 18
+    },
+    "80053": {
+      "cash_price": 111.13,
+      "gross_charge": 317.50,
+      "max_negotiated": 100.73,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 18
+    },
+    "85025": {
+      "cash_price": 54.95,
+      "gross_charge": 157.00,
+      "max_negotiated": 74.07,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 18
+    },
+    "93005": {
+      "cash_price": 191.80,
+      "gross_charge": 548.00,
+      "max_negotiated": 970.00,
+      "min_negotiated": 65.96,
+      "payer_rate_count": 16
+    },
+    "93306": {
+      "cash_price": 1374.45,
+      "gross_charge": 3927.00,
+      "max_negotiated": 2391.00,
+      "min_negotiated": 702.78,
+      "payer_rate_count": 12
+    },
+    "99283": {
+      "cash_price": 602.35,
+      "gross_charge": 1721.00,
+      "max_negotiated": 751.34,
+      "min_negotiated": 335.46,
+      "payer_rate_count": 9
+    },
+    "99284": {
+      "cash_price": 1030.05,
+      "gross_charge": 2943.00,
+      "max_negotiated": 1148.47,
+      "min_negotiated": 536.67,
+      "payer_rate_count": 9
+    }
+  },
+  "source_bytes": 220477680,
+  "source_sha256": "021e37693b7f1dd6043f86478a8f222dbcad2e8c0754ce012be31784709a9761",
+  "source_url": "https://pricetransparency.providence.org/socal/live/951684082_providence-st-johns-health-center_standardcharges.json",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

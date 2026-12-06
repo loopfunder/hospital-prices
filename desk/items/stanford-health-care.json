@@ -1,0 +1,17 @@
+{
+  "id": "stanford-health-care",
+  "hospital_name": "Stanford Health Care",
+  "health_system": "Stanford Health Care",
+  "city": "Stanford",
+  "state": "CA",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "address": "300 Pasteur Dr, Stanford, CA 94305",
+  "registered_domain": "stanfordhealthcare.org",
+  "cms_hpt_url": "https://stanfordhealthcare.org/cms-hpt.txt",
+  "source_page_url": "https://stanfordhealthcare.org/for-patients-visitors/price-transparency.html",
+  "mrf_url": "https://stanfordhealthcare.org/content/dam/SHC/patientsandvisitors/pricingtransparency/946174066_stanford-health-care_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

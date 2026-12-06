@@ -1,0 +1,17 @@
+{
+  "id": "paoli-hospital-philadelphia",
+  "hospital_name": "Paoli Hospital",
+  "health_system": "Main Line Health",
+  "city": "Paoli",
+  "state": "PA",
+  "metro": "Philadelphia-Camden-Wilmington, PA-NJ",
+  "address": "255 W Lancaster Ave, Paoli, PA 19301",
+  "registered_domain": "www.mainlinehealth.org",
+  "cms_hpt_url": "https://www.mainlinehealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.mainlinehealth.org/patient-services/patient-billing/price-transparency",
+  "mrf_url": "https://www.mainlinehealth.org/-/media/files/pdf/basic-content/patient-services/patient-billing/price-transparency/2026/23-1352160_paoli-hospital_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,17 @@
+{
+  "id": "john-muir-concord",
+  "hospital_name": "John Muir Health Concord Medical Center",
+  "health_system": "John Muir Health",
+  "city": "Concord",
+  "state": "CA",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "address": "2540 East St, Concord, CA 94520",
+  "registered_domain": "www.johnmuirhealth.com",
+  "cms_hpt_url": "https://www.johnmuirhealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.johnmuirhealth.com/patients-and-visitors/payment-and-insurance/cost-estimator.html",
+  "mrf_url": "https://www.johnmuirhealth.com/content/dam/jmh/Documents/payments-and-insurance/machine-readable-files/68-0396600-1801821376_John-Muir-Health-Concord-Medical-Center_standardcharges.zip",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

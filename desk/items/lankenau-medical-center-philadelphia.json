@@ -1,0 +1,17 @@
+{
+  "id": "lankenau-medical-center-philadelphia",
+  "hospital_name": "Lankenau Medical Center",
+  "health_system": "Main Line Health",
+  "city": "Wynnewood",
+  "state": "PA",
+  "metro": "Philadelphia-Camden-Wilmington, PA-NJ",
+  "address": "100 E Lancaster Ave, Wynnewood, PA 19096",
+  "registered_domain": "www.mainlinehealth.org",
+  "cms_hpt_url": "https://www.mainlinehealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.mainlinehealth.org/patient-services/patient-billing/price-transparency",
+  "mrf_url": "https://www.mainlinehealth.org/-/media/files/pdf/basic-content/patient-services/patient-billing/price-transparency/2026/23-1352160_lankenau-medical-center_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

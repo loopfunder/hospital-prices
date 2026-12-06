@@ -1,0 +1,19 @@
+{
+  "id": "beth-israel-deaconess-milton",
+  "hospital_name": "Beth Israel Deaconess Hospital–Milton",
+  "health_system": "Beth Israel Lahey Health",
+  "city": "Milton",
+  "state": "MA",
+  "metro": "Boston-Cambridge-Newton, MA",
+  "address": "199 Reedsdale Rd, Milton, MA 02186",
+  "registered_domain": "www.bilh.org",
+  "mrf_host": "bidmilton.org",
+  "mrf_host_verified_via": "cms-hpt.txt",
+  "cms_hpt_url": "https://www.bilh.org/cms-hpt.txt",
+  "source_page_url": "https://www.bilh.org/patients-visitors/billing-insurance/price-transparency",
+  "mrf_url": "https://bidmilton.org/042103604_beth-israel-deaconess-hospital-milton-inc_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

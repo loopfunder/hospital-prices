@@ -1,0 +1,17 @@
+{
+  "id": "memorialcare-long-beach",
+  "hospital_name": "MemorialCare Long Beach Medical Center",
+  "health_system": "MemorialCare",
+  "city": "Long Beach",
+  "state": "CA",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "address": "2801 Atlantic Ave, Long Beach, CA 90806",
+  "registered_domain": "www.memorialcare.org",
+  "cms_hpt_url": "https://www.memorialcare.org/cms-hpt.txt",
+  "source_page_url": "https://www.memorialcare.org/patients/billing-insurance/price-transparency",
+  "mrf_url": "https://www.memorialcare.org/sites/default/files/_images/content/Patient-Financial-Services/953527031-1477596583_long-beach-memorial-medical-center_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

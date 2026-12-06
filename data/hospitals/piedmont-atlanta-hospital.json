@@ -1,0 +1,86 @@
+{
+  "address": "1968 Peachtree Rd NW, Atlanta, GA 30309",
+  "attested_original": true,
+  "city": "Atlanta",
+  "hospital_id": "piedmont-atlanta-hospital",
+  "hospital_name": "Piedmont Atlanta Hospital",
+  "licence": "CC0-1.0",
+  "metro": "Atlanta-Sandy Springs-Alpharetta, GA",
+  "procedures": {
+    "59409": {
+      "cash_price": 1622.43,
+      "gross_charge": 5408.10,
+      "max_negotiated": 4819.75,
+      "min_negotiated": 617.06,
+      "payer_rate_count": 18
+    },
+    "70551": {
+      "cash_price": 1343.10,
+      "gross_charge": 4477.00,
+      "max_negotiated": 3805.45,
+      "min_negotiated": 510.83,
+      "payer_rate_count": 16
+    },
+    "74177": {
+      "cash_price": 2266.42,
+      "gross_charge": 7554.75,
+      "max_negotiated": 6421.54,
+      "min_negotiated": 405.00,
+      "payer_rate_count": 16
+    },
+    "76700": {
+      "cash_price": 581.13,
+      "gross_charge": 1937.10,
+      "max_negotiated": 1646.54,
+      "min_negotiated": 123.34,
+      "payer_rate_count": 16
+    },
+    "80053": {
+      "cash_price": 146.77,
+      "gross_charge": 489.25,
+      "max_negotiated": 415.86,
+      "min_negotiated": 0.01,
+      "payer_rate_count": 18
+    },
+    "85025": {
+      "cash_price": 61.81,
+      "gross_charge": 206.03,
+      "max_negotiated": 175.13,
+      "min_negotiated": 0.21,
+      "payer_rate_count": 17
+    },
+    "93005": {
+      "cash_price": 190.08,
+      "gross_charge": 633.60,
+      "max_negotiated": 538.56,
+      "min_negotiated": 72.29,
+      "payer_rate_count": 16
+    },
+    "93306": {
+      "cash_price": 1552.98,
+      "gross_charge": 5176.60,
+      "max_negotiated": 4400.11,
+      "min_negotiated": 590.65,
+      "payer_rate_count": 16
+    },
+    "99283": {
+      "cash_price": 601.34,
+      "gross_charge": 2004.45,
+      "max_negotiated": 2099.90,
+      "min_negotiated": 251.73,
+      "payer_rate_count": 18
+    },
+    "99284": {
+      "cash_price": 790.96,
+      "gross_charge": 2636.55,
+      "max_negotiated": 2736.80,
+      "min_negotiated": 352.42,
+      "payer_rate_count": 18
+    }
+  },
+  "source_bytes": 74662224,
+  "source_sha256": "73a05884d4d3af60c5fee18ae9179a32bd03bb28896cb9f3ec3804b963622c7b",
+  "source_url": "https://www.piedmont.org/-/media/files/patients-and-visitors/price-estimates/price-estimates-2026/580566213_piedmont-atlanta-hospital_standardcharges.zip",
+  "state": "GA",
+  "template_version": "3.0.0"
+}

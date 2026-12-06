@@ -1,0 +1,86 @@
+{
+  "address": "300 Pasteur Dr, Stanford, CA 94305",
+  "attested_original": true,
+  "city": "Stanford",
+  "hospital_id": "stanford-health-care",
+  "hospital_name": "Stanford Health Care",
+  "licence": "CC0-1.0",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 27412.00,
+      "min_negotiated": 4285.23,
+      "payer_rate_count": 7
+    },
+    "70551": {
+      "cash_price": 4697.60,
+      "gross_charge": 11744.00,
+      "max_negotiated": 350.95,
+      "min_negotiated": 315.86,
+      "payer_rate_count": 2
+    },
+    "74177": {
+      "cash_price": 6878.80,
+      "gross_charge": 17197.00,
+      "max_negotiated": 513.15,
+      "min_negotiated": 461.83,
+      "payer_rate_count": 2
+    },
+    "76700": {
+      "cash_price": 1308.80,
+      "gross_charge": 3272.00,
+      "max_negotiated": 153.77,
+      "min_negotiated": 138.39,
+      "payer_rate_count": 2
+    },
+    "80053": {
+      "cash_price": 497.20,
+      "gross_charge": 1243.00,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    },
+    "85025": {
+      "cash_price": 178.00,
+      "gross_charge": 445.00,
+      "max_negotiated": null,
+      "min_negotiated": null,
+      "payer_rate_count": 0
+    },
+    "93005": {
+      "cash_price": 724.00,
+      "gross_charge": 1810.00,
+      "max_negotiated": 86.77,
+      "min_negotiated": 78.09,
+      "payer_rate_count": 2
+    },
+    "93306": {
+      "cash_price": 4826.00,
+      "gross_charge": 12065.00,
+      "max_negotiated": 803.70,
+      "min_negotiated": 723.33,
+      "payer_rate_count": 2
+    },
+    "99283": {
+      "cash_price": 1995.20,
+      "gross_charge": 4988.00,
+      "max_negotiated": 401.51,
+      "min_negotiated": 361.36,
+      "payer_rate_count": 2
+    },
+    "99284": {
+      "cash_price": 4743.60,
+      "gross_charge": 11859.00,
+      "max_negotiated": 613.74,
+      "min_negotiated": 552.36,
+      "payer_rate_count": 2
+    }
+  },
+  "source_bytes": 165329906,
+  "source_sha256": "0b2bca16f8d971e98ea865d6047584b949a63b5c7e017ce0082b4a0511e62915",
+  "source_url": "https://stanfordhealthcare.org/content/dam/SHC/patientsandvisitors/pricingtransparency/946174066_stanford-health-care_standardcharges.json",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

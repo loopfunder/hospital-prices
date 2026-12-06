@@ -1,0 +1,86 @@
+{
+  "address": "1601 Ygnacio Valley Rd, Walnut Creek, CA 94598",
+  "attested_original": true,
+  "city": "Walnut Creek",
+  "hospital_id": "john-muir-walnut-creek",
+  "hospital_name": "John Muir Health Walnut Creek Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": 3832.65,
+      "gross_charge": 8517.00,
+      "max_negotiated": 38001.00,
+      "min_negotiated": 13.24,
+      "payer_rate_count": 114
+    },
+    "70551": {
+      "cash_price": 2959.87,
+      "gross_charge": 6577.50,
+      "max_negotiated": 6577.50,
+      "min_negotiated": 128.99,
+      "payer_rate_count": 105
+    },
+    "74177": {
+      "cash_price": 1987.09,
+      "gross_charge": 4415.75,
+      "max_negotiated": 4415.75,
+      "min_negotiated": 205.03,
+      "payer_rate_count": 105
+    },
+    "76700": {
+      "cash_price": 874.35,
+      "gross_charge": 1943.00,
+      "max_negotiated": 4000.00,
+      "min_negotiated": 71.48,
+      "payer_rate_count": 105
+    },
+    "80053": {
+      "cash_price": 756.58,
+      "gross_charge": 1681.30,
+      "max_negotiated": 12000.00,
+      "min_negotiated": 9.19,
+      "payer_rate_count": 111
+    },
+    "85025": {
+      "cash_price": 96.37,
+      "gross_charge": 214.15,
+      "max_negotiated": 12000.00,
+      "min_negotiated": 6.75,
+      "payer_rate_count": 111
+    },
+    "93005": {
+      "cash_price": 312.75,
+      "gross_charge": 695.00,
+      "max_negotiated": 12000.00,
+      "min_negotiated": 7.24,
+      "payer_rate_count": 114
+    },
+    "93306": {
+      "cash_price": 3729.26,
+      "gross_charge": 8287.25,
+      "max_negotiated": 7458.53,
+      "min_negotiated": 116.89,
+      "payer_rate_count": 114
+    },
+    "99283": {
+      "cash_price": 1874.46,
+      "gross_charge": 4165.47,
+      "max_negotiated": 7018.00,
+      "min_negotiated": 44.60,
+      "payer_rate_count": 114
+    },
+    "99284": {
+      "cash_price": 4796.04,
+      "gross_charge": 10657.86,
+      "max_negotiated": 7018.00,
+      "min_negotiated": 68.35,
+      "payer_rate_count": 114
+    }
+  },
+  "source_bytes": 45544907,
+  "source_sha256": "fc8ddbabaff35f4d9a9d57ccb402a9cbb4cd36632ec59116819fe1e5ed664fb0",
+  "source_url": "https://www.johnmuirhealth.com/content/dam/jmh/Documents/payments-and-insurance/machine-readable-files/94-1461843-1740215219_John-Muir-Health-Walnut-Creek-Medical-Center_standardcharges.zip",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

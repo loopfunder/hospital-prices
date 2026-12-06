@@ -1,0 +1,17 @@
+{
+  "id": "honorhealth-john-c-lincoln",
+  "hospital_name": "HonorHealth John C. Lincoln Medical Center",
+  "health_system": "HonorHealth",
+  "city": "Phoenix",
+  "state": "AZ",
+  "metro": "Phoenix-Mesa-Chandler, AZ",
+  "address": "250 E Dunlap Ave, Phoenix, AZ 85020",
+  "registered_domain": "www.honorhealth.com",
+  "cms_hpt_url": "https://www.honorhealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.honorhealth.com/patients-visitors/billing-and-insurance/price-transparency",
+  "mrf_url": "https://www.honorhealth.com/sites/default/files/2023-12/860181654_honorhealthjclmc_standardcharges.csv",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

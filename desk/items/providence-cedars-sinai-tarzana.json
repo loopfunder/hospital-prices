@@ -1,0 +1,19 @@
+{
+  "id": "providence-cedars-sinai-tarzana",
+  "hospital_name": "Providence Cedars-Sinai Tarzana Medical Center",
+  "health_system": "Providence",
+  "city": "Tarzana",
+  "state": "CA",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "address": "18321 Clark St, Tarzana, CA 91356",
+  "registered_domain": "www.providence.org",
+  "mrf_host": "pricetransparency.providence.org",
+  "mrf_host_verified_via": "cms-hpt.txt",
+  "cms_hpt_url": "https://www.providence.org/cms-hpt.txt",
+  "source_page_url": "https://www.providence.org/billing-support/pricing-transparency",
+  "mrf_url": "https://pricetransparency.providence.org/socal/live/833972614_providence-cedars-sinai-tarzana-medical-center_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

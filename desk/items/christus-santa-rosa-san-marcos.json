@@ -12,5 +12,6 @@
   "mrf_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/machine-readable-files/741109665_santarosahospitalsanmarcos_standardcharges.json",
   "expected_format": "json",
   "status": "ready",
-  "blind_agreement_required": 2
+  "blind_agreement_required": 2,
+  "metro": "Austin-Round Rock-San Marcos, TX"
 }

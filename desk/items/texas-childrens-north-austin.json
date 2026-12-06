@@ -12,5 +12,6 @@
   "mrf_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/741100555_texas-childrens-hospital-north-austin-campus_standardcharges.zip",
   "expected_format": "csv-tall-zip",
   "status": "ready",
-  "blind_agreement_required": 2
+  "blind_agreement_required": 2,
+  "metro": "Austin-Round Rock-San Marcos, TX"
 }

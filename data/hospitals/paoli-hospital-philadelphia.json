@@ -1,0 +1,86 @@
+{
+  "address": "255 W Lancaster Ave, Paoli, PA 19301",
+  "attested_original": true,
+  "city": "Paoli",
+  "hospital_id": "paoli-hospital-philadelphia",
+  "hospital_name": "Paoli Hospital",
+  "licence": "CC0-1.0",
+  "metro": "Philadelphia-Camden-Wilmington, PA-NJ",
+  "procedures": {
+    "59409": {
+      "cash_price": 1264.40,
+      "gross_charge": 3161.00,
+      "max_negotiated": 4157.12,
+      "min_negotiated": 2505.00,
+      "payer_rate_count": 16
+    },
+    "70551": {
+      "cash_price": 1331.20,
+      "gross_charge": 3328.00,
+      "max_negotiated": 1449.51,
+      "min_negotiated": 245.13,
+      "payer_rate_count": 18
+    },
+    "74177": {
+      "cash_price": 2236.00,
+      "gross_charge": 5590.00,
+      "max_negotiated": 967.36,
+      "min_negotiated": 358.42,
+      "payer_rate_count": 18
+    },
+    "76700": {
+      "cash_price": 540.00,
+      "gross_charge": 1350.00,
+      "max_negotiated": 347.88,
+      "min_negotiated": 107.41,
+      "payer_rate_count": 18
+    },
+    "80053": {
+      "cash_price": 172.00,
+      "gross_charge": 430.00,
+      "max_negotiated": 44.55,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 18
+    },
+    "85025": {
+      "cash_price": 40.40,
+      "gross_charge": 101.00,
+      "max_negotiated": 33.57,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 18
+    },
+    "93005": {
+      "cash_price": 261.20,
+      "gross_charge": 653.00,
+      "max_negotiated": 235.98,
+      "min_negotiated": 60.61,
+      "payer_rate_count": 16
+    },
+    "93306": {
+      "cash_price": 1958.00,
+      "gross_charge": 4895.00,
+      "max_negotiated": 2084.49,
+      "min_negotiated": 561.37,
+      "payer_rate_count": 16
+    },
+    "99283": {
+      "cash_price": 674.00,
+      "gross_charge": 1685.00,
+      "max_negotiated": 350.56,
+      "min_negotiated": 280.45,
+      "payer_rate_count": 10
+    },
+    "99284": {
+      "cash_price": 944.00,
+      "gross_charge": 2360.00,
+      "max_negotiated": 535.85,
+      "min_negotiated": 428.68,
+      "payer_rate_count": 10
+    }
+  },
+  "source_bytes": 58464003,
+  "source_sha256": "7a518838c12a4285ff2fbcadf1fb6740878d9e8fb60efdeb57ddeb9add7cc844",
+  "source_url": "https://www.mainlinehealth.org/-/media/files/pdf/basic-content/patient-services/patient-billing/price-transparency/2026/23-1352160_paoli-hospital_standardcharges.csv",
+  "state": "PA",
+  "template_version": "3.0.0"
+}

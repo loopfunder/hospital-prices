@@ -1,0 +1,86 @@
+{
+  "address": "2540 East St, Concord, CA 94520",
+  "attested_original": true,
+  "city": "Concord",
+  "hospital_id": "john-muir-concord",
+  "hospital_name": "John Muir Health Concord Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": 3270.60,
+      "gross_charge": 7268.00,
+      "max_negotiated": 8365.06,
+      "min_negotiated": 544.28,
+      "payer_rate_count": 113
+    },
+    "70551": {
+      "cash_price": 2959.87,
+      "gross_charge": 6577.50,
+      "max_negotiated": 5919.75,
+      "min_negotiated": 128.99,
+      "payer_rate_count": 104
+    },
+    "74177": {
+      "cash_price": 1987.09,
+      "gross_charge": 4415.75,
+      "max_negotiated": 4000.00,
+      "min_negotiated": 205.03,
+      "payer_rate_count": 104
+    },
+    "76700": {
+      "cash_price": 874.35,
+      "gross_charge": 1943.00,
+      "max_negotiated": 4000.00,
+      "min_negotiated": 71.48,
+      "payer_rate_count": 104
+    },
+    "80053": {
+      "cash_price": 730.75,
+      "gross_charge": 1623.90,
+      "max_negotiated": 12000.00,
+      "min_negotiated": 9.19,
+      "payer_rate_count": 113
+    },
+    "85025": {
+      "cash_price": 96.37,
+      "gross_charge": 214.15,
+      "max_negotiated": 12000.00,
+      "min_negotiated": 6.75,
+      "payer_rate_count": 113
+    },
+    "93005": {
+      "cash_price": 276.36,
+      "gross_charge": 614.13,
+      "max_negotiated": 8000.00,
+      "min_negotiated": 7.24,
+      "payer_rate_count": 114
+    },
+    "93306": {
+      "cash_price": 3729.26,
+      "gross_charge": 8287.25,
+      "max_negotiated": 7458.53,
+      "min_negotiated": 116.89,
+      "payer_rate_count": 114
+    },
+    "99283": {
+      "cash_price": 1866.06,
+      "gross_charge": 4146.80,
+      "max_negotiated": 7018.00,
+      "min_negotiated": 44.60,
+      "payer_rate_count": 114
+    },
+    "99284": {
+      "cash_price": 4803.87,
+      "gross_charge": 10675.26,
+      "max_negotiated": 7018.00,
+      "min_negotiated": 68.35,
+      "payer_rate_count": 114
+    }
+  },
+  "source_bytes": 41692025,
+  "source_sha256": "cf70023dd4793cdb2012598bf5b36e2741e98f5c293b1adaae31e7c402d9b107",
+  "source_url": "https://www.johnmuirhealth.com/content/dam/jmh/Documents/payments-and-insurance/machine-readable-files/68-0396600-1801821376_John-Muir-Health-Concord-Medical-Center_standardcharges.zip",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

@@ -100,6 +100,7 @@ export function createMockDom(initialUrl) {
     'hospital-select',
     'procedure-select',
     'compare-procedure-select',
+    'compare-metro-select',
     'compare-city-select',
     'compare-hospital-picker',
     'compare-clear-btn',

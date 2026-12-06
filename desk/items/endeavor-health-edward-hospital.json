@@ -1,0 +1,17 @@
+{
+  "id": "endeavor-health-edward-hospital",
+  "hospital_name": "Endeavor Health Edward Hospital",
+  "health_system": "Endeavor Health",
+  "city": "Naperville",
+  "state": "IL",
+  "metro": "Chicago-Naperville-Elgin, IL",
+  "address": "801 S Washington St, Naperville, IL 60540",
+  "registered_domain": "www.endeavorhealth.org",
+  "cms_hpt_url": "https://www.endeavorhealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.endeavorhealth.org/patients-visitors/billing-insurance/price-transparency",
+  "mrf_url": "https://www.endeavorhealth.org/363297173_1427069632_edward-hospital_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

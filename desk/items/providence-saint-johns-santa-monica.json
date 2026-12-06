@@ -1,0 +1,19 @@
+{
+  "id": "providence-saint-johns-santa-monica",
+  "hospital_name": "Providence Saint John's Health Center",
+  "health_system": "Providence",
+  "city": "Santa Monica",
+  "state": "CA",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "address": "2121 Santa Monica Blvd, Santa Monica, CA 90404",
+  "registered_domain": "www.providence.org",
+  "mrf_host": "pricetransparency.providence.org",
+  "mrf_host_verified_via": "cms-hpt.txt",
+  "cms_hpt_url": "https://www.providence.org/cms-hpt.txt",
+  "source_page_url": "https://www.providence.org/billing-support/pricing-transparency",
+  "mrf_url": "https://pricetransparency.providence.org/socal/live/951684082_providence-st-johns-health-center_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

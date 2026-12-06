@@ -1,0 +1,86 @@
+{
+  "address": "199 Reedsdale Rd, Milton, MA 02186",
+  "attested_original": true,
+  "city": "Milton",
+  "hospital_id": "beth-israel-deaconess-milton",
+  "hospital_name": "Beth Israel Deaconess Hospital–Milton",
+  "licence": "CC0-1.0",
+  "metro": "Boston-Cambridge-Newton, MA",
+  "procedures": {
+    "59409": {
+      "cash_price": 8599.00,
+      "gross_charge": 8599.00,
+      "max_negotiated": 3518.43,
+      "min_negotiated": 2503.00,
+      "payer_rate_count": 4
+    },
+    "70551": {
+      "cash_price": 1760.00,
+      "gross_charge": 1760.00,
+      "max_negotiated": 547.07,
+      "min_negotiated": 420.80,
+      "payer_rate_count": 3
+    },
+    "74177": {
+      "cash_price": 2563.00,
+      "gross_charge": 2563.00,
+      "max_negotiated": 704.28,
+      "min_negotiated": 704.28,
+      "payer_rate_count": 2
+    },
+    "76700": {
+      "cash_price": 744.00,
+      "gross_charge": 744.00,
+      "max_negotiated": 388.58,
+      "min_negotiated": 128.66,
+      "payer_rate_count": 4
+    },
+    "80053": {
+      "cash_price": 109.00,
+      "gross_charge": 109.00,
+      "max_negotiated": 20.62,
+      "min_negotiated": 8.86,
+      "payer_rate_count": 5
+    },
+    "85025": {
+      "cash_price": 53.00,
+      "gross_charge": 53.00,
+      "max_negotiated": 15.47,
+      "min_negotiated": 6.52,
+      "payer_rate_count": 5
+    },
+    "93005": {
+      "cash_price": 203.00,
+      "gross_charge": 203.00,
+      "max_negotiated": 102.60,
+      "min_negotiated": 43.60,
+      "payer_rate_count": 4
+    },
+    "93306": {
+      "cash_price": 1758.00,
+      "gross_charge": 1758.00,
+      "max_negotiated": 892.33,
+      "min_negotiated": 741.29,
+      "payer_rate_count": 3
+    },
+    "99283": {
+      "cash_price": 841.00,
+      "gross_charge": 841.00,
+      "max_negotiated": 374.93,
+      "min_negotiated": 106.00,
+      "payer_rate_count": 4
+    },
+    "99284": {
+      "cash_price": 1115.00,
+      "gross_charge": 1115.00,
+      "max_negotiated": 737.00,
+      "min_negotiated": 106.00,
+      "payer_rate_count": 4
+    }
+  },
+  "source_bytes": 16454531,
+  "source_sha256": "e29c72cd96324d6c65204d0020bc45f630d5f6de32d94badadc39d7f3640e612",
+  "source_url": "https://bidmilton.org/042103604_beth-israel-deaconess-hospital-milton-inc_standardcharges.json",
+  "state": "MA",
+  "template_version": "3.0.0"
+}

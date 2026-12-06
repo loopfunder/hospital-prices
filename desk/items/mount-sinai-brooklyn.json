@@ -1,0 +1,17 @@
+{
+  "id": "mount-sinai-brooklyn",
+  "hospital_name": "Mount Sinai Brooklyn",
+  "health_system": "Mount Sinai Health System",
+  "city": "Brooklyn",
+  "state": "NY",
+  "metro": "New York-Newark-Jersey City, NY-NJ",
+  "address": "3201 Kings Hwy, Brooklyn, NY 11234",
+  "registered_domain": "www.mountsinai.org",
+  "cms_hpt_url": "https://www.mountsinai.org/cms-hpt.txt",
+  "source_page_url": "https://www.mountsinai.org/about/insurance/price-transparency",
+  "mrf_url": "https://www.mountsinai.org/files/mrf/135564934_mount-sinai-brooklyn_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

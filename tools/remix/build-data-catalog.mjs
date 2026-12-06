@@ -144,12 +144,16 @@ export function buildDataCatalog({
       : undefined;
 
     const city = doc.city ?? idx?.city ?? null;
+    const state = doc.state ?? idx?.state ?? null;
+    const metro = doc.metro ?? idx?.metro ?? null;
     const address = doc.address ?? idx?.address ?? null;
 
     return {
       id,
       title,
       ...(city ? { city } : {}),
+      ...(state ? { state } : {}),
+      ...(metro ? { metro } : {}),
       ...(address ? { address } : {}),
       maker,
       makers,

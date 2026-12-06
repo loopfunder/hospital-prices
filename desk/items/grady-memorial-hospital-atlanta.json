@@ -1,0 +1,17 @@
+{
+  "id": "grady-memorial-hospital-atlanta",
+  "hospital_name": "Grady Memorial Hospital",
+  "health_system": "Grady Health System",
+  "city": "Atlanta",
+  "state": "GA",
+  "metro": "Atlanta-Sandy Springs-Alpharetta, GA",
+  "address": "80 Jesse Hill Jr Dr SE, Atlanta, GA 30303",
+  "registered_domain": "www.gradyhealth.org",
+  "cms_hpt_url": "https://www.gradyhealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.gradyhealth.org/price-transparency/",
+  "mrf_url": "https://www.gradyhealth.org/files/263037695_GradyMemorialHospitalCorporation_standardcharges.csv.zip",
+  "expected_format": "csv-wide",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

@@ -1,0 +1,17 @@
+{
+  "id": "john-muir-walnut-creek",
+  "hospital_name": "John Muir Health Walnut Creek Medical Center",
+  "health_system": "John Muir Health",
+  "city": "Walnut Creek",
+  "state": "CA",
+  "metro": "San Francisco-Oakland-Berkeley, CA",
+  "address": "1601 Ygnacio Valley Rd, Walnut Creek, CA 94598",
+  "registered_domain": "www.johnmuirhealth.com",
+  "cms_hpt_url": "https://www.johnmuirhealth.com/cms-hpt.txt",
+  "source_page_url": "https://www.johnmuirhealth.com/patients-and-visitors/payment-and-insurance/cost-estimator.html",
+  "mrf_url": "https://www.johnmuirhealth.com/content/dam/jmh/Documents/payments-and-insurance/machine-readable-files/94-1461843-1740215219_John-Muir-Health-Walnut-Creek-Medical-Center_standardcharges.zip",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

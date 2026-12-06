@@ -1,0 +1,86 @@
+{
+  "address": "7400 E Osborn Rd, Scottsdale, AZ 85251",
+  "attested_original": true,
+  "city": "Scottsdale",
+  "hospital_id": "honorhealth-scottsdale-osborn",
+  "hospital_name": "HonorHealth Scottsdale Osborn Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "Phoenix-Mesa-Chandler, AZ",
+  "procedures": {
+    "59409": {
+      "cash_price": 9655.00,
+      "gross_charge": 9655.00,
+      "max_negotiated": 5975.25,
+      "min_negotiated": 1752.54,
+      "payer_rate_count": 13
+    },
+    "70551": {
+      "cash_price": 3014.00,
+      "gross_charge": 3014.00,
+      "max_negotiated": 579.31,
+      "min_negotiated": 224.21,
+      "payer_rate_count": 11
+    },
+    "74177": {
+      "cash_price": 5350.00,
+      "gross_charge": 5350.00,
+      "max_negotiated": 982.12,
+      "min_negotiated": 372.28,
+      "payer_rate_count": 11
+    },
+    "76700": {
+      "cash_price": 2413.00,
+      "gross_charge": 2413.00,
+      "max_negotiated": 805.83,
+      "min_negotiated": 111.56,
+      "payer_rate_count": 13
+    },
+    "80053": {
+      "cash_price": 603.00,
+      "gross_charge": 603.00,
+      "max_negotiated": 128.63,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 13
+    },
+    "85025": {
+      "cash_price": 152.00,
+      "gross_charge": 152.00,
+      "max_negotiated": 94.69,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 13
+    },
+    "93005": {
+      "cash_price": 269.00,
+      "gross_charge": 269.00,
+      "max_negotiated": 95.68,
+      "min_negotiated": 12.66,
+      "payer_rate_count": 10
+    },
+    "93306": {
+      "cash_price": 2800.00,
+      "gross_charge": 2800.00,
+      "max_negotiated": 1230.04,
+      "min_negotiated": 275.11,
+      "payer_rate_count": 10
+    },
+    "99283": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 442.76,
+      "min_negotiated": 156.23,
+      "payer_rate_count": 7
+    },
+    "99284": {
+      "cash_price": null,
+      "gross_charge": null,
+      "max_negotiated": 676.79,
+      "min_negotiated": 265.84,
+      "payer_rate_count": 7
+    }
+  },
+  "source_bytes": 72706107,
+  "source_sha256": "f387fec9177b400b97403e16d9e9342dc38d8fe0f537be46458d92b573516dcc",
+  "source_url": "https://www.honorhealth.com/sites/default/files/2023-12/860181654_honorhealthsomc_standardcharges.csv",
+  "state": "AZ",
+  "template_version": "3.0.0"
+}

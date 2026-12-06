@@ -19,5 +19,6 @@
   "specialty_scope": "inpatient_rehabilitation",
   "min_populated_procedures": 7,
   "status": "ready",
-  "blind_agreement_required": 2
+  "blind_agreement_required": 2,
+  "metro": "Austin-Round Rock-San Marcos, TX"
 }

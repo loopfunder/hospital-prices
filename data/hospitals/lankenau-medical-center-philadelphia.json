@@ -1,0 +1,86 @@
+{
+  "address": "100 E Lancaster Ave, Wynnewood, PA 19096",
+  "attested_original": true,
+  "city": "Wynnewood",
+  "hospital_id": "lankenau-medical-center-philadelphia",
+  "hospital_name": "Lankenau Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "Philadelphia-Camden-Wilmington, PA-NJ",
+  "procedures": {
+    "59409": {
+      "cash_price": 1264.40,
+      "gross_charge": 3161.00,
+      "max_negotiated": 4192.34,
+      "min_negotiated": 2505.00,
+      "payer_rate_count": 16
+    },
+    "70551": {
+      "cash_price": 1331.20,
+      "gross_charge": 3328.00,
+      "max_negotiated": 1528.74,
+      "min_negotiated": 247.21,
+      "payer_rate_count": 18
+    },
+    "74177": {
+      "cash_price": 2236.00,
+      "gross_charge": 5590.00,
+      "max_negotiated": 1020.23,
+      "min_negotiated": 361.46,
+      "payer_rate_count": 18
+    },
+    "76700": {
+      "cash_price": 540.00,
+      "gross_charge": 1350.00,
+      "max_negotiated": 366.90,
+      "min_negotiated": 108.32,
+      "payer_rate_count": 18
+    },
+    "80053": {
+      "cash_price": 172.00,
+      "gross_charge": 430.00,
+      "max_negotiated": 46.99,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 18
+    },
+    "85025": {
+      "cash_price": 40.40,
+      "gross_charge": 101.00,
+      "max_negotiated": 35.40,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 18
+    },
+    "93005": {
+      "cash_price": 261.20,
+      "gross_charge": 653.00,
+      "max_negotiated": 235.98,
+      "min_negotiated": 61.12,
+      "payer_rate_count": 16
+    },
+    "93306": {
+      "cash_price": 1958.00,
+      "gross_charge": 4895.00,
+      "max_negotiated": 2084.49,
+      "min_negotiated": 566.12,
+      "payer_rate_count": 16
+    },
+    "99283": {
+      "cash_price": 674.00,
+      "gross_charge": 1685.00,
+      "max_negotiated": 353.53,
+      "min_negotiated": 282.82,
+      "payer_rate_count": 10
+    },
+    "99284": {
+      "cash_price": 944.00,
+      "gross_charge": 2360.00,
+      "max_negotiated": 540.39,
+      "min_negotiated": 432.31,
+      "payer_rate_count": 10
+    }
+  },
+  "source_bytes": 60042530,
+  "source_sha256": "ee55095ae2db2022e74ec6668888349a0c736b3a9fa322a8c58fd0f588f8703b",
+  "source_url": "https://www.mainlinehealth.org/-/media/files/pdf/basic-content/patient-services/patient-billing/price-transparency/2026/23-1352160_lankenau-medical-center_standardcharges.csv",
+  "state": "PA",
+  "template_version": "3.0.0"
+}

@@ -146,7 +146,8 @@ function buildDesktopHtml(hospitals, ranges) {
 
     const snapshotHtml = sample
     .map((h) => {
-      const city = (h.data.city || h.slot.city) && (h.slot.state || 'TX') ? `${h.data.city || h.slot.city}, ${h.slot.state || 'TX'}` : 'Texas';
+      const st = h.data.state || h.slot.state || 'TX';
+      const city = (h.data.city || h.slot.city) && st ? `${h.data.city || h.slot.city}, ${st}` : 'US Metro';
       const rows = HIGHLIGHT_PROCS.map((p) => {
         const c = formatCellRange(h.data.procedures[p.code]);
         return `
@@ -403,8 +404,8 @@ function buildDesktopHtml(hospitals, ranges) {
     <div class="hero">
       <div>
         <div class="eyebrow">TEXAS · PUBLIC HOSPITAL PRICE COMPARISON</div>
-        <h1>Compare Real Hospital Prices Across Texas</h1>
-        <p class="subtitle">${hospitals.length} Texas hospitals listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
+        <h1>Compare Real Hospital Prices Across Top 10 US Metros</h1>
+        <p class="subtitle">${hospitals.length} verified hospitals across the Top 10 US Metros &amp; Texas listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
       </div>
       <div class="badge-col">
         <span class="count-pill">${hospitals.length} Hospitals · 10 Common Procedures · A–Z</span>
@@ -413,12 +414,12 @@ function buildDesktopHtml(hospitals, ranges) {
 
     <div class="body">
       <div>
-        <div class="section-label">Published Price Ranges Across All ${hospitals.length} Texas Hospitals (Actual Min–Max · No Rankings)</div>
+        <div class="section-label">Published Price Ranges Across All ${hospitals.length} US Hospitals (Actual Min–Max · No Rankings)</div>
         <div class="tiles">${tilesHtml}</div>
       </div>
 
       <div>
-        <div class="section-label">Alphabetical Side-by-Side Snapshot — First 3 of ${hospitals.length} Texas Hospitals (A–Z)</div>
+        <div class="section-label">Alphabetical Side-by-Side Snapshot — First 3 of ${hospitals.length} US Hospitals (A–Z)</div>
         <div class="snap-grid">${snapshotHtml}</div>
       </div>
 
@@ -608,13 +609,13 @@ function buildMobileHtml(hospitals, ranges) {
   <div class="page">
     <div class="hero">
       <div class="eyebrow">TEXAS · ${hospitals.length} HOSPITALS (A–Z)</div>
-      <h1>Compare Real Hospital Prices Across Texas</h1>
-      <p class="subtitle">${hospitals.length} Texas hospitals listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
+      <h1>Compare Real Hospital Prices Across Top 10 US Metros</h1>
+      <p class="subtitle">${hospitals.length} verified US hospitals listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
     </div>
 
     <div class="body">
       <div>
-        <div class="section-label">Published Price Ranges Across ${hospitals.length} Texas Hospitals</div>
+        <div class="section-label">Published Price Ranges Across ${hospitals.length} US Hospitals</div>
         <div class="tiles">${tilesHtml}</div>
       </div>
 

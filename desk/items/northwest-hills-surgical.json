@@ -12,5 +12,6 @@
   "mrf_url": "https://northwesthillssurgical.com/582028767_Northwest_Hills_Surgical_Hospital_standardcharges.csv",
   "expected_format": "csv-tall",
   "status": "ready",
-  "blind_agreement_required": 2
+  "blind_agreement_required": 2,
+  "metro": "Austin-Round Rock-San Marcos, TX"
 }

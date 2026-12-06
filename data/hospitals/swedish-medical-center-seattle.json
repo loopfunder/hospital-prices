@@ -1,0 +1,86 @@
+{
+  "address": "747 Broadway, Seattle, WA 98122",
+  "attested_original": true,
+  "city": "Seattle",
+  "hospital_id": "swedish-medical-center-seattle",
+  "hospital_name": "Swedish Medical Center - First Hill Campus",
+  "licence": "CC0-1.0",
+  "metro": "Seattle-Tacoma-Bellevue, WA",
+  "procedures": {
+    "59409": {
+      "cash_price": 7345.92,
+      "gross_charge": 15304.00,
+      "max_negotiated": 15900.04,
+      "min_negotiated": 3748.56,
+      "payer_rate_count": 31
+    },
+    "70551": {
+      "cash_price": 788.40,
+      "gross_charge": 1642.50,
+      "max_negotiated": 1171.96,
+      "min_negotiated": 276.30,
+      "payer_rate_count": 31
+    },
+    "74177": {
+      "cash_price": 818.16,
+      "gross_charge": 1704.50,
+      "max_negotiated": 1909.25,
+      "min_negotiated": 403.99,
+      "payer_rate_count": 31
+    },
+    "76700": {
+      "cash_price": 888.72,
+      "gross_charge": 1851.50,
+      "max_negotiated": 560.40,
+      "min_negotiated": 121.06,
+      "payer_rate_count": 31
+    },
+    "80053": {
+      "cash_price": 55.68,
+      "gross_charge": 116.00,
+      "max_negotiated": 52.80,
+      "min_negotiated": 9.50,
+      "payer_rate_count": 19
+    },
+    "85025": {
+      "cash_price": 48.96,
+      "gross_charge": 102.00,
+      "max_negotiated": 38.85,
+      "min_negotiated": 6.99,
+      "payer_rate_count": 19
+    },
+    "93005": {
+      "cash_price": 139.44,
+      "gross_charge": 290.50,
+      "max_negotiated": 289.76,
+      "min_negotiated": 68.31,
+      "payer_rate_count": 30
+    },
+    "93306": {
+      "cash_price": 1789.68,
+      "gross_charge": 3728.50,
+      "max_negotiated": 2683.87,
+      "min_negotiated": 632.74,
+      "payer_rate_count": 30
+    },
+    "99283": {
+      "cash_price": 589.68,
+      "gross_charge": 1228.50,
+      "max_negotiated": 1340.80,
+      "min_negotiated": 316.11,
+      "payer_rate_count": 30
+    },
+    "99284": {
+      "cash_price": 887.52,
+      "gross_charge": 1849.00,
+      "max_negotiated": 2049.50,
+      "min_negotiated": 483.19,
+      "payer_rate_count": 30
+    }
+  },
+  "source_bytes": 234112770,
+  "source_sha256": "85cdce4f8e845bdc715a2f1feb4f187f47e6f3f44be8b60f82ae8dfebf3ba256",
+  "source_url": "https://pricetransparency.providence.org/swedish/live/910433740_swedish-medical-center_standardcharges.json",
+  "state": "WA",
+  "template_version": "3.0.0"
+}

@@ -1,0 +1,86 @@
+{
+  "address": "330 Brookline Ave, Boston, MA 02215",
+  "attested_original": true,
+  "city": "Boston",
+  "hospital_id": "beth-israel-deaconess-medical-center",
+  "hospital_name": "Beth Israel Deaconess Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "Boston-Cambridge-Newton, MA",
+  "procedures": {
+    "59409": {
+      "cash_price": 1173.00,
+      "gross_charge": 1173.00,
+      "max_negotiated": 6205.41,
+      "min_negotiated": 5659.72,
+      "payer_rate_count": 3
+    },
+    "70551": {
+      "cash_price": 3170.00,
+      "gross_charge": 3170.00,
+      "max_negotiated": 673.24,
+      "min_negotiated": 547.07,
+      "payer_rate_count": 4
+    },
+    "74177": {
+      "cash_price": 3721.00,
+      "gross_charge": 3721.00,
+      "max_negotiated": 1126.77,
+      "min_negotiated": 1067.90,
+      "payer_rate_count": 3
+    },
+    "76700": {
+      "cash_price": 1333.00,
+      "gross_charge": 1333.00,
+      "max_negotiated": 505.64,
+      "min_negotiated": 141.00,
+      "payer_rate_count": 5
+    },
+    "80053": {
+      "cash_price": 658.00,
+      "gross_charge": 658.00,
+      "max_negotiated": 38.08,
+      "min_negotiated": 19.72,
+      "payer_rate_count": 5
+    },
+    "85025": {
+      "cash_price": 79.00,
+      "gross_charge": 79.00,
+      "max_negotiated": 25.20,
+      "min_negotiated": 14.50,
+      "payer_rate_count": 5
+    },
+    "93005": {
+      "cash_price": 301.00,
+      "gross_charge": 301.00,
+      "max_negotiated": 163.23,
+      "min_negotiated": 43.60,
+      "payer_rate_count": 4
+    },
+    "93306": {
+      "cash_price": 3346.00,
+      "gross_charge": 3346.00,
+      "max_negotiated": 1452.67,
+      "min_negotiated": 1192.44,
+      "payer_rate_count": 3
+    },
+    "99283": {
+      "cash_price": 1193.00,
+      "gross_charge": 1193.00,
+      "max_negotiated": 558.96,
+      "min_negotiated": 49.49,
+      "payer_rate_count": 4
+    },
+    "99284": {
+      "cash_price": 1922.00,
+      "gross_charge": 1922.00,
+      "max_negotiated": 903.32,
+      "min_negotiated": 93.01,
+      "payer_rate_count": 4
+    }
+  },
+  "source_bytes": 28109168,
+  "source_sha256": "7e4dd9074968e9bb6b0d9c961b8d8dd5ee94be2249496eadd5135404d2a24e23",
+  "source_url": "https://bidmc.org/042103881_beth-israel-deaconess-medical-center_standardcharges.json",
+  "state": "MA",
+  "template_version": "3.0.0"
+}

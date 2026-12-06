@@ -1,0 +1,86 @@
+{
+  "address": "2801 Atlantic Ave, Long Beach, CA 90806",
+  "attested_original": true,
+  "city": "Long Beach",
+  "hospital_id": "memorialcare-long-beach",
+  "hospital_name": "MemorialCare Long Beach Medical Center",
+  "licence": "CC0-1.0",
+  "metro": "Los Angeles-Long Beach-Anaheim, CA",
+  "procedures": {
+    "59409": {
+      "cash_price": 11003.00,
+      "gross_charge": 11003.00,
+      "max_negotiated": 14600.00,
+      "min_negotiated": 1276.00,
+      "payer_rate_count": 36
+    },
+    "70551": {
+      "cash_price": 7384.00,
+      "gross_charge": 7384.00,
+      "max_negotiated": 5673.49,
+      "min_negotiated": 199.47,
+      "payer_rate_count": 31
+    },
+    "74177": {
+      "cash_price": 10055.00,
+      "gross_charge": 10055.00,
+      "max_negotiated": 3576.97,
+      "min_negotiated": 291.66,
+      "payer_rate_count": 31
+    },
+    "76700": {
+      "cash_price": 1386.50,
+      "gross_charge": 1386.50,
+      "max_negotiated": 1001.88,
+      "min_negotiated": 87.40,
+      "payer_rate_count": 34
+    },
+    "80053": {
+      "cash_price": 883.00,
+      "gross_charge": 883.00,
+      "max_negotiated": 138.69,
+      "min_negotiated": 6.86,
+      "payer_rate_count": 32
+    },
+    "85025": {
+      "cash_price": 62.00,
+      "gross_charge": 62.00,
+      "max_negotiated": 101.98,
+      "min_negotiated": 5.05,
+      "payer_rate_count": 32
+    },
+    "93005": {
+      "cash_price": 822.00,
+      "gross_charge": 822.00,
+      "max_negotiated": 1168.00,
+      "min_negotiated": 49.32,
+      "payer_rate_count": 27
+    },
+    "93306": {
+      "cash_price": 4158.00,
+      "gross_charge": 4158.00,
+      "max_negotiated": 2920.00,
+      "min_negotiated": 456.81,
+      "payer_rate_count": 22
+    },
+    "99283": {
+      "cash_price": 2498.00,
+      "gross_charge": 2498.00,
+      "max_negotiated": 1128.73,
+      "min_negotiated": 228.21,
+      "payer_rate_count": 20
+    },
+    "99284": {
+      "cash_price": 4035.00,
+      "gross_charge": 4035.00,
+      "max_negotiated": 1725.33,
+      "min_negotiated": 348.83,
+      "payer_rate_count": 20
+    }
+  },
+  "source_bytes": 118720612,
+  "source_sha256": "2c5d583ed6b6ba00cd22caca6d53c75be3f06ba5eb976879e210185172c15850",
+  "source_url": "https://www.memorialcare.org/sites/default/files/_images/content/Patient-Financial-Services/953527031-1477596583_long-beach-memorial-medical-center_standardcharges.json",
+  "state": "CA",
+  "template_version": "3.0.0"
+}

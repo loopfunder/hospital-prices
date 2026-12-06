@@ -32,9 +32,16 @@ const REQUIRED_TOP_KEYS = Object.freeze([
   'template_version'
 ]);
 
-const OPTIONAL_TOP_KEYS = Object.freeze([
+const REQUIRED_SLOT_MATCH_OPTIONAL_KEYS = Object.freeze([
   'address',
   'city'
+]);
+
+const OPTIONAL_TOP_KEYS = Object.freeze([
+  'address',
+  'city',
+  'metro',
+  'state'
 ]);
 
 const ALLOWED_TOP_KEY_SET = new Set([...REQUIRED_TOP_KEYS, ...OPTIONAL_TOP_KEYS]);
@@ -151,13 +158,15 @@ export function validateAtlasItem(rawInput, slot) {
   }
 
   for (const field of OPTIONAL_TOP_KEYS) {
-    if (Object.prototype.hasOwnProperty.call(parsed, field)) {
+    const hasField = Object.prototype.hasOwnProperty.call(parsed, field);
+    if (hasField) {
       const val = parsed[field];
       if (typeof val !== 'string' || val.trim().length === 0 || /[\r\n]/.test(val)) {
         errors.push(`${field} must be a non-empty single-line string when present`);
       }
     }
-    if (slot && typeof slot[field] === 'string' && slot[field].trim().length > 0) {
+    const mustMatchIfSlotDeclares = REQUIRED_SLOT_MATCH_OPTIONAL_KEYS.includes(field) || hasField;
+    if (mustMatchIfSlotDeclares && slot && typeof slot[field] === 'string' && slot[field].trim().length > 0) {
       if (parsed[field] !== slot[field]) {
         errors.push(`${field} ${JSON.stringify(parsed[field] ?? null)} does not match slot ${field} ${JSON.stringify(slot[field])}`);
       }

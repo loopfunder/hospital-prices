@@ -1,0 +1,86 @@
+{
+  "address": "80 Jesse Hill Jr Dr SE, Atlanta, GA 30303",
+  "attested_original": true,
+  "city": "Atlanta",
+  "hospital_id": "grady-memorial-hospital-atlanta",
+  "hospital_name": "Grady Memorial Hospital",
+  "licence": "CC0-1.0",
+  "metro": "Atlanta-Sandy Springs-Alpharetta, GA",
+  "procedures": {
+    "59409": {
+      "cash_price": 10065.60,
+      "gross_charge": 10065.60,
+      "max_negotiated": 8052.48,
+      "min_negotiated": 1489.71,
+      "payer_rate_count": 33
+    },
+    "70551": {
+      "cash_price": 5561.00,
+      "gross_charge": 5561.00,
+      "max_negotiated": 4448.80,
+      "min_negotiated": 240.50,
+      "payer_rate_count": 33
+    },
+    "74177": {
+      "cash_price": 10272.00,
+      "gross_charge": 10272.00,
+      "max_negotiated": 8217.60,
+      "min_negotiated": 355.33,
+      "payer_rate_count": 33
+    },
+    "76700": {
+      "cash_price": 2181.00,
+      "gross_charge": 2181.00,
+      "max_negotiated": 1744.80,
+      "min_negotiated": 105.81,
+      "payer_rate_count": 33
+    },
+    "80053": {
+      "cash_price": 522.92,
+      "gross_charge": 522.92,
+      "max_negotiated": 459.08,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 33
+    },
+    "85025": {
+      "cash_price": 238.45,
+      "gross_charge": 238.45,
+      "max_negotiated": 226.32,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 33
+    },
+    "93005": {
+      "cash_price": 675.15,
+      "gross_charge": 675.15,
+      "max_negotiated": 540.12,
+      "min_negotiated": 16.59,
+      "payer_rate_count": 30
+    },
+    "93306": {
+      "cash_price": 5169.25,
+      "gross_charge": 5169.25,
+      "max_negotiated": 4135.40,
+      "min_negotiated": 344.81,
+      "payer_rate_count": 30
+    },
+    "99283": {
+      "cash_price": 2779.00,
+      "gross_charge": 2779.00,
+      "max_negotiated": 2779.00,
+      "min_negotiated": 275.49,
+      "payer_rate_count": 30
+    },
+    "99284": {
+      "cash_price": 4253.00,
+      "gross_charge": 4253.00,
+      "max_negotiated": 4253.00,
+      "min_negotiated": 423.67,
+      "payer_rate_count": 30
+    }
+  },
+  "source_bytes": 5936790,
+  "source_sha256": "3a26dd319a0abc902f8b25d7149ee5be537b1abb4951c42840801a16d0abc4ad",
+  "source_url": "https://www.gradyhealth.org/files/263037695_GradyMemorialHospitalCorporation_standardcharges.csv.zip",
+  "state": "GA",
+  "template_version": "3.0.0"
+}

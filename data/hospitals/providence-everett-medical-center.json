@@ -1,0 +1,86 @@
+{
+  "address": "1321 Colby Ave, Everett, WA 98201",
+  "attested_original": true,
+  "city": "Everett",
+  "hospital_id": "providence-everett-medical-center",
+  "hospital_name": "Providence Regional Medical Center Everett",
+  "licence": "CC0-1.0",
+  "metro": "Seattle-Tacoma-Bellevue, WA",
+  "procedures": {
+    "59409": {
+      "cash_price": 4739.28,
+      "gross_charge": 9114.00,
+      "max_negotiated": 11433.13,
+      "min_negotiated": 1985.00,
+      "payer_rate_count": 20
+    },
+    "70551": {
+      "cash_price": 569.92,
+      "gross_charge": 1096.00,
+      "max_negotiated": 978.77,
+      "min_negotiated": 271.72,
+      "payer_rate_count": 20
+    },
+    "74177": {
+      "cash_price": 2491.84,
+      "gross_charge": 4792.00,
+      "max_negotiated": 1603.77,
+      "min_negotiated": 397.30,
+      "payer_rate_count": 20
+    },
+    "76700": {
+      "cash_price": 477.88,
+      "gross_charge": 919.00,
+      "max_negotiated": 478.48,
+      "min_negotiated": 119.06,
+      "payer_rate_count": 20
+    },
+    "80053": {
+      "cash_price": 60.32,
+      "gross_charge": 116.00,
+      "max_negotiated": 68.22,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 16
+    },
+    "85025": {
+      "cash_price": 54.60,
+      "gross_charge": 105.00,
+      "max_negotiated": 50.15,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 16
+    },
+    "93005": {
+      "cash_price": 102.44,
+      "gross_charge": 197.00,
+      "max_negotiated": 231.04,
+      "min_negotiated": 67.18,
+      "payer_rate_count": 19
+    },
+    "93306": {
+      "cash_price": 955.24,
+      "gross_charge": 1837.00,
+      "max_negotiated": 2040.96,
+      "min_negotiated": 622.26,
+      "payer_rate_count": 19
+    },
+    "99283": {
+      "cash_price": 387.40,
+      "gross_charge": 745.00,
+      "max_negotiated": 964.12,
+      "min_negotiated": 310.87,
+      "payer_rate_count": 17
+    },
+    "99284": {
+      "cash_price": 816.66,
+      "gross_charge": 1570.50,
+      "max_negotiated": 1477.52,
+      "min_negotiated": 475.18,
+      "payer_rate_count": 17
+    }
+  },
+  "source_bytes": 218857959,
+  "source_sha256": "b7d7ee544c298a350fc359ddb3b3852a4b513bed8e4786bbc943b6e8777e071c",
+  "source_url": "https://pricetransparency.providence.org/wamt/live/352346161_providence-regional-medical-center-everett_standardcharges.json",
+  "state": "WA",
+  "template_version": "3.0.0"
+}

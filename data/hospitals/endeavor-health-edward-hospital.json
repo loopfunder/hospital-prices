@@ -1,0 +1,86 @@
+{
+  "address": "801 S Washington St, Naperville, IL 60540",
+  "attested_original": true,
+  "city": "Naperville",
+  "hospital_id": "endeavor-health-edward-hospital",
+  "hospital_name": "Endeavor Health Edward Hospital",
+  "licence": "CC0-1.0",
+  "metro": "Chicago-Naperville-Elgin, IL",
+  "procedures": {
+    "59409": {
+      "cash_price": 5240.00,
+      "gross_charge": 5240.00,
+      "max_negotiated": 5588.50,
+      "min_negotiated": 3052.90,
+      "payer_rate_count": 5
+    },
+    "70551": {
+      "cash_price": 4028.00,
+      "gross_charge": 4028.00,
+      "max_negotiated": 912.67,
+      "min_negotiated": 255.69,
+      "payer_rate_count": 3
+    },
+    "74177": {
+      "cash_price": 8609.00,
+      "gross_charge": 8609.00,
+      "max_negotiated": 978.91,
+      "min_negotiated": 373.86,
+      "payer_rate_count": 3
+    },
+    "76700": {
+      "cash_price": 2072.00,
+      "gross_charge": 2072.00,
+      "max_negotiated": 334.69,
+      "min_negotiated": 112.03,
+      "payer_rate_count": 3
+    },
+    "80053": {
+      "cash_price": 244.00,
+      "gross_charge": 244.00,
+      "max_negotiated": 23.23,
+      "min_negotiated": 10.56,
+      "payer_rate_count": 5
+    },
+    "85025": {
+      "cash_price": 103.00,
+      "gross_charge": 103.00,
+      "max_negotiated": 17.09,
+      "min_negotiated": 7.77,
+      "payer_rate_count": 5
+    },
+    "93005": {
+      "cash_price": 534.00,
+      "gross_charge": 534.00,
+      "max_negotiated": 101.84,
+      "min_negotiated": 23.87,
+      "payer_rate_count": 3
+    },
+    "93306": {
+      "cash_price": 2226.00,
+      "gross_charge": 2226.00,
+      "max_negotiated": 943.32,
+      "min_negotiated": 496.50,
+      "payer_rate_count": 3
+    },
+    "99283": {
+      "cash_price": 1221.50,
+      "gross_charge": 1221.50,
+      "max_negotiated": 471.26,
+      "min_negotiated": 190.76,
+      "payer_rate_count": 3
+    },
+    "99284": {
+      "cash_price": 1881.50,
+      "gross_charge": 1881.50,
+      "max_negotiated": 720.35,
+      "min_negotiated": 364.34,
+      "payer_rate_count": 3
+    }
+  },
+  "source_bytes": 28636101,
+  "source_sha256": "fec6998d00afbe8f59973a884e2ba21e3013af49b3510cf7f1ec78d14ea7564a",
+  "source_url": "https://www.endeavorhealth.org/363297173_1427069632_edward-hospital_standardcharges.json",
+  "state": "IL",
+  "template_version": "3.0.0"
+}

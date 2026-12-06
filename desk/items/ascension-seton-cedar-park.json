@@ -12,5 +12,6 @@
   "mrf_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/203904667_cedar-park-regional-medical-center_standardcharges.csv",
   "expected_format": "csv-tall-zip",
   "status": "ready",
-  "blind_agreement_required": 2
+  "blind_agreement_required": 2,
+  "metro": "Austin-Round Rock-San Marcos, TX"
 }

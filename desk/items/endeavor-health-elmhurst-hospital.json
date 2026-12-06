@@ -1,0 +1,17 @@
+{
+  "id": "endeavor-health-elmhurst-hospital",
+  "hospital_name": "Endeavor Health Elmhurst Hospital",
+  "health_system": "Endeavor Health",
+  "city": "Elmhurst",
+  "state": "IL",
+  "metro": "Chicago-Naperville-Elgin, IL",
+  "address": "155 E Brush Hill Rd, Elmhurst, IL 60126",
+  "registered_domain": "www.endeavorhealth.org",
+  "cms_hpt_url": "https://www.endeavorhealth.org/cms-hpt.txt",
+  "source_page_url": "https://www.endeavorhealth.org/patients-visitors/billing-insurance/price-transparency",
+  "mrf_url": "https://www.endeavorhealth.org/362167784_1548306343_elmhurst-memorial-hospital_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

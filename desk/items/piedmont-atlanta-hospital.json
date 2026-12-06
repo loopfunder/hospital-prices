@@ -1,0 +1,17 @@
+{
+  "id": "piedmont-atlanta-hospital",
+  "hospital_name": "Piedmont Atlanta Hospital",
+  "health_system": "Piedmont Healthcare",
+  "city": "Atlanta",
+  "state": "GA",
+  "metro": "Atlanta-Sandy Springs-Alpharetta, GA",
+  "address": "1968 Peachtree Rd NW, Atlanta, GA 30309",
+  "registered_domain": "www.piedmont.org",
+  "cms_hpt_url": "https://www.piedmont.org/cms-hpt.txt",
+  "source_page_url": "https://www.piedmont.org/patients-visitors/billing-and-financial-information/price-transparency",
+  "mrf_url": "https://www.piedmont.org/-/media/files/patients-and-visitors/price-estimates/price-estimates-2026/580566213_piedmont-atlanta-hospital_standardcharges.zip",
+  "expected_format": "csv-tall",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

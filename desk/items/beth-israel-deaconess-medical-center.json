@@ -1,0 +1,19 @@
+{
+  "id": "beth-israel-deaconess-medical-center",
+  "hospital_name": "Beth Israel Deaconess Medical Center",
+  "health_system": "Beth Israel Lahey Health",
+  "city": "Boston",
+  "state": "MA",
+  "metro": "Boston-Cambridge-Newton, MA",
+  "address": "330 Brookline Ave, Boston, MA 02215",
+  "registered_domain": "www.bilh.org",
+  "mrf_host": "bidmc.org",
+  "mrf_host_verified_via": "cms-hpt.txt",
+  "cms_hpt_url": "https://www.bilh.org/cms-hpt.txt",
+  "source_page_url": "https://www.bilh.org/patients-visitors/billing-insurance/price-transparency",
+  "mrf_url": "https://bidmc.org/042103881_beth-israel-deaconess-medical-center_standardcharges.json",
+  "expected_format": "json",
+  "status": "ready",
+  "agree": 2,
+  "blind_agreement_required": 2
+}

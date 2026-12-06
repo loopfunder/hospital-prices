@@ -427,3 +427,18 @@ test('generated index.html restores deep-linked compare state, switches tabs, sy
   assert.equal(dom.elements.get('tab-compare').getAttribute('aria-selected'), 'true');
   assert.equal(dom.elements.get('compare-city-select').value, 'Austin');
 });
+
+test('data/hospitals/index.json and data/index.json keep strict alphabetical hospital_name ordering', () => {
+  for (const rel of ['data/hospitals/index.json', 'data/index.json']) {
+    const idx = JSON.parse(fs.readFileSync(path.resolve(rel), 'utf8'));
+    assert.ok(Array.isArray(idx.items) && idx.items.length >= 26, `${rel} must list 26+ hospitals`);
+    for (let i = 1; i < idx.items.length; i++) {
+      const prev = idx.items[i - 1].hospital_name;
+      const cur = idx.items[i].hospital_name;
+      assert.ok(
+        prev.localeCompare(cur, 'en') <= 0,
+        `${rel} out-of-order at index ${i}: "${prev}" should not follow "${cur}"`
+      );
+    }
+  }
+});

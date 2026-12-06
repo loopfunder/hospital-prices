@@ -155,13 +155,18 @@ export function buildRelease({
   for (const { rel } of records) {
     copyIfExists(join(root, rel), join(stage, rel));
   }
+  const useSrc = join(root, 'use.txt');
+  if (!existsSync(useSrc)) {
+    throw new Error('missing required use.txt');
+  }
+  copyFileSync(useSrc, join(stage, 'use.txt'));
+
   for (const rel of [
     'data/index.json',
     'data/hospitals/index.json',
     'data/all.ndjson',
     'data/procedures.json',
     'datapackage.json',
-    'use.txt',
     ...(LICENCE.files ?? ['LICENSE']),
   ]) {
     copyIfExists(join(root, rel), join(stage, rel));

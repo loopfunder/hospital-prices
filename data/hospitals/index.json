@@ -17,18 +17,6 @@
       "licence": "CC0-1.0"
     },
     {
-      "id": "ascension-seton-austin",
-      "hospital_name": "Ascension Seton Medical Center Austin",
-      "city": "Austin",
-      "address": "1201 W 38th St, Austin, TX 78705",
-      "path": "data/hospitals/ascension-seton-austin.json",
-      "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
-      "source_sha256": "e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
-      "template_version": "3.0.0",
-      "adapter": null,
-      "licence": "CC0-1.0"
-    },
-    {
       "id": "ascension-seton-cedar-park",
       "hospital_name": "Ascension Seton Cedar Park Hospital",
       "city": "Cedar Park",
@@ -65,6 +53,18 @@
       "licence": "CC0-1.0"
     },
     {
+      "id": "ascension-seton-austin",
+      "hospital_name": "Ascension Seton Medical Center Austin",
+      "city": "Austin",
+      "address": "1201 W 38th St, Austin, TX 78705",
+      "path": "data/hospitals/ascension-seton-austin.json",
+      "source_url": "https://healthcare.ascension.org/-/media/project/ascension/healthcare/price-transparency-files/tx-csv/741109643-1164526786_ascension-seton_standardcharges.csv",
+      "source_sha256": "e769cde91f53710f53506252a4d5d5cf8b018a1df0ec772ae688a3ca98f3536f",
+      "template_version": "3.0.0",
+      "adapter": null,
+      "licence": "CC0-1.0"
+    },
+    {
       "id": "ascension-seton-northwest",
       "hospital_name": "Ascension Seton Northwest",
       "city": "Austin",
@@ -86,18 +86,6 @@
       "source_sha256": "3f8e2775fc214e71638f83ac5707030a9289df7dce1edb5eae29dc5a00113d24",
       "template_version": "3.0.0",
       "adapter": null,
-      "licence": "CC0-1.0"
-    },
-    {
-      "id": "baylor-university-medical-center-dallas",
-      "hospital_name": "Baylor University Medical Center",
-      "city": "Dallas",
-      "address": "3500 Gaston Ave., Dallas, TX 75246",
-      "path": "data/hospitals/baylor-university-medical-center-dallas.json",
-      "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/751837454_baylor-university-medical-center_standardcharges.csv",
-      "source_sha256": "c7b93e5499110d8d5bdad39be8be0074ad7528560dad3dda3f3ee4cfb604f0c2",
-      "template_version": "3.0.0",
-      "adapter": "bsw-health",
       "licence": "CC0-1.0"
     },
     {
@@ -180,6 +168,18 @@
       "path": "data/hospitals/bsw-medical-center-temple.json",
       "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/741166904_baylor-scott--white-medical-center--temple_standardcharges.csv",
       "source_sha256": "68d22ef57a7c13a5c319857a61d76c5c3bb47c93cb0f97409895cfa2552cf9e5",
+      "template_version": "3.0.0",
+      "adapter": "bsw-health",
+      "licence": "CC0-1.0"
+    },
+    {
+      "id": "baylor-university-medical-center-dallas",
+      "hospital_name": "Baylor University Medical Center",
+      "city": "Dallas",
+      "address": "3500 Gaston Ave., Dallas, TX 75246",
+      "path": "data/hospitals/baylor-university-medical-center-dallas.json",
+      "source_url": "https://wadcdn.azureedge.net/bswhealth/com/siteassets/pricing-transparency/751837454_baylor-university-medical-center_standardcharges.csv",
+      "source_sha256": "c7b93e5499110d8d5bdad39be8be0074ad7528560dad3dda3f3ee4cfb604f0c2",
       "template_version": "3.0.0",
       "adapter": "bsw-health",
       "licence": "CC0-1.0"

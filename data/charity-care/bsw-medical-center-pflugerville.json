@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 365,
+  "discount_fpl_pct": 500,
+  "fap_url": "https://www.bswhealth.com/patient-tools/registration-and-billing/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 200,
+  "hospital_id": "bsw-medical-center-pflugerville",
+  "hospital_name": "Baylor Scott & White Medical Center - Pflugerville",
+  "notes": "Verified BSWH 501(r) FAP (Attachment A): <=200% FPG financially indigent receives 100% discount; 201-500% FPG medically indigent with BSWH bills >=5% of annual income capped at 10% gross income or AGB; policy extends 240-day federal floor to 365 days from first billing statement.",
+  "source_sha256": "d4b179abd5883d8eee43e9e103e846e8f093dcd7166caf79a1edfa28c79757c2",
+  "source_url": "https://edge.sitecorecloud.io/baylorscott7127-bswhealth416c-prodb8d1-6471/media/Project/BSW/Sites/BSWHealth/Documents/Patient-Tools/patient-registration-and-billing/financial-assistance-policy.pdf",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

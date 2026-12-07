@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 365,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.christushealth.org/plan-care/bill-pay/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 300,
+  "hospital_id": "christus-santa-rosa-san-marcos",
+  "hospital_name": "CHRISTUS Santa Rosa Hospital - San Marcos",
+  "notes": "Verified CHRISTUS Health 2026 501(r) FAP (Attachment A): <=300% FPL receives 100% charity care; >300% to <=400% FPL receives partial charity discount capped at AGB; policy accepts applications within 12 months (365 days) of first post-discharge billing statement.",
+  "source_sha256": "27a56945bbcb9cee1bb76bc78f6c1c7e41886230b2eed21fe55a5dc3bfda981b",
+  "source_url": "https://www.christushealth.org/-/media/christus-health/plan-care/files/bill-pay/financial-assistance/financial-language-documents/2026/financial-assistance-policy.ashx",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

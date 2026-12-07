@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": null,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.encompasshealth.com/locations/austin-rehab/financial-information",
+  "fap_verified": true,
+  "free_care_fpl_pct": 200,
+  "hospital_id": "encompass-health-austin",
+  "hospital_name": "Encompass Health Rehabilitation Hospital of Austin",
+  "notes": "Verified Encompass Health Rehabilitation Hospital of Austin FAP (for-profit operator publishing formal charity policy + AGB cap): <=200% FPG receives 100% discount; 201-300% FPG receives 75%; 301-400% FPG receives 50%; charges capped at AGB via prospective Medicare method; no ECAs such as lawsuits or credit reporting.",
+  "source_sha256": "101b626193c3ded0eb86643ddc0c238031841e8f949811324b41bb698bc01625",
+  "source_url": "https://edge.sitecorecloud.io/encompasshee178-encompasshed9db-prodb258-07da/media/Project/EncompassHealth/encompasshealth/Files/Financial-Assistance/Financial_Assistance_Policy/austin-financial-assistance-policy.pdf",
+  "state": "TX",
+  "tax_status": "for_profit",
+  "verified_at": "2026-12-07"
+}

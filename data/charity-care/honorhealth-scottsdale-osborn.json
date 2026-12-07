@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.honorhealth.com/patients-visitors/financial-assistance-policy",
+  "fap_verified": true,
+  "free_care_fpl_pct": 200,
+  "hospital_id": "honorhealth-scottsdale-osborn",
+  "hospital_name": "HonorHealth Scottsdale Osborn Medical Center",
+  "notes": "Verified HonorHealth 501(r) FAP: <=200% FPG receives 100% free care; >200% and <400% FPG receives 87% discount capped at AGB; 240-day application period from first post-discharge billing statement.",
+  "source_sha256": "389f66029f9cf4c0577b13849c3ca3ed2cc9057c427bd30c62705af503508494",
+  "source_url": "https://www.honorhealth.com/sites/default/files/2026-06/financial-assistance-policy-english-26.pdf",
+  "state": "AZ",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

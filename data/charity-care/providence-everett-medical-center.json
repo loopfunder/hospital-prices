@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.providence.org/billing-support/help-paying-your-bill",
+  "fap_verified": true,
+  "free_care_fpl_pct": 300,
+  "hospital_id": "providence-everett-medical-center",
+  "hospital_name": "Providence Regional Medical Center Everett",
+  "notes": "Verified Providence Washington 501(r) & WA Charity Care Act FAP: <=300% FPL receives 100% free care; 301-400% FPL receives sliding discount (80% minimum) capped at AGB; 240-day application period.",
+  "source_sha256": "c6623441d63429736b5b8ee9415e2dbbbc97318ff54bffe123804f839b907033",
+  "source_url": "https://www.providence.org/-/media/project/psjh/shared/files/financial-assistance/policy/wa/fa-policy-english.pdf",
+  "state": "WA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

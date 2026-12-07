@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.texaschildrens.org/patients-families/insurance-and-billing/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 250,
+  "hospital_id": "texas-childrens-north-austin",
+  "hospital_name": "Texas Children's Hospital North Austin Campus",
+  "notes": "Verified Texas Children's Hospital 501(r) FAP: 0-250% FPL receives 100% charity discount; 251-325% FPL receives 75% discount; 326-400% FPL receives 57% discount capped at AGB; 240-day federal application period.",
+  "source_sha256": "bed276c9b468ec60655d4450007a765557c6948f6d9282dedd93098e9e3de0bf",
+  "source_url": "https://www.texaschildrens.org/sites/tc/files/uploads/documents/Financial_Assistance_and_Charity_Care_Policy_(36593_2).pdf",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

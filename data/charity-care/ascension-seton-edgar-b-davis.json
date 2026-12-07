@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://healthcare.ascension.org/financial-assistance/texas-ascension-seton-financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 250,
+  "hospital_id": "ascension-seton-edgar-b-davis",
+  "hospital_name": "Ascension Seton Edgar B. Davis",
+  "notes": "Verified Ascension Seton (Austin/Central TX) 501(r) FAP: <=250% FPL receives 100% charity care; 251-400% FPL receives sliding-scale discounts (95% at 251-300%, 90% at 301-350%, 85% at 351-400%); >400% FPL eligible for Means Test if medical debt >= gross income; asset limit applies above 250% FPL; 240-day application period and AGB look-back cap.",
+  "source_sha256": "d5541f94799a4b17de96c1f8923a01454ba64c3b322d13dfa5f7e1373da92f21",
+  "source_url": "https://healthcare.ascension.org/-/media/healthcare/financial-assistance/texas/txaus/fap/runningfile_txaus_english_financial-assistance-policy.pdf",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 500,
+  "fap_url": "https://www.mainlinehealth.org/patient-services/patient-billing/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 300,
+  "hospital_id": "paoli-hospital-philadelphia",
+  "hospital_name": "Paoli Hospital",
+  "notes": "Verified Main Line Health 501(r) FAP: <=300% FPL receives 100% free care; 301-500% FPL receives 86% discount; uninsured patients >500% FPL receive 40-60% self-pay discounts; 240-day application period and AGB cap.",
+  "source_sha256": "015ee985928196a4a0b4bd167e326b1aeb67a6ee3ba0d7d6277b2ec174c7a34e",
+  "source_url": "https://www.mainlinehealth.org/-/media/files/pdf/basic-content/about/policies/financial-assistance/mlh-financial-assistance-policy-english.pdf",
+  "state": "PA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

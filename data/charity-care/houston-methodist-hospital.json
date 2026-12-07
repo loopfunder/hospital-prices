@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 500,
+  "fap_url": "https://www.houstonmethodist.org/pay-your-bill/new-policies/",
+  "fap_verified": true,
+  "free_care_fpl_pct": 200,
+  "hospital_id": "houston-methodist-hospital",
+  "hospital_name": "Houston Methodist Hospital",
+  "notes": "Verified Houston Methodist 501(r) FAP: <=200% FPL financially indigent receives 100% discount; 201-500% FPL receives medically indigent sliding discount capped at lowest entity AGB; >500% FPL may qualify for catastrophic relief; no wage garnishments or home liens.",
+  "source_sha256": "b2f23222493bfdd2668ee3a5f6694048811a0da23fc3dc5d89db57fb5183378a",
+  "source_url": "https://www.houstonmethodist.org/-/media/pdf/for-patients/bill_pay/english/fa_full.ashx",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

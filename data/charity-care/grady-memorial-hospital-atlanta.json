@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.gradyhealth.org/financial-assistance-program/",
+  "fap_verified": true,
+  "free_care_fpl_pct": null,
+  "hospital_id": "grady-memorial-hospital-atlanta",
+  "hospital_name": "Grady Memorial Hospital",
+  "notes": "Verified Grady Health System 501(r) FAP (operated by nonprofit Grady Memorial Hospital Corp.): Fulton and DeKalb County residents <=400% FPL qualify for sliding charity fee schedule ($20-$250 copays may apply at lower FPL tiers rather than unconditional $0 waiver); emergency/non-elective care eligible out-of-county; 240-day period and AGB cap.",
+  "source_sha256": "c678d1357243b26b6a257a04174c1e5fb23b84e3e4af0c78f87096d9848153b8",
+  "source_url": "https://www.gradyhealth.org/wp-content/uploads/Financial-Assistance-Program-Policy-1.pdf",
+  "state": "GA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

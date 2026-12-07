@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.memorialcare.org/patients-visitors/patient-financial-tools-and-resources/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 250,
+  "hospital_id": "memorialcare-long-beach",
+  "hospital_name": "MemorialCare Long Beach Medical Center",
+  "notes": "Verified MemorialCare Long Beach 501(r) & California Hospital Fair Pricing Act FAP (effective Apr 2026): <=250% FPL receives 100% full assistance; 251-400% FPL receives discounted care capped at Medicare/Medi-Cal expected payment per CA AB 1020 and 501(r) AGB; 180-day ECA moratorium and 240-day federal application floor.",
+  "source_sha256": "653b0e095531bf2691c0b99b47eb21af6ddd0785d381608fbaeb751353d078db",
+  "source_url": "https://www.memorialcare.org/sites/default/files/_images/content/Patient-Financial-Services/MHS_Financial_Assistance_Policy_Effective_Apr_6_2026.pdf",
+  "state": "CA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

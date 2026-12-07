@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.johnmuirhealth.com/patients-and-visitors/payment-and-insurance/help-paying-your-bill/patient-financial-assistance-program.html",
+  "fap_verified": true,
+  "free_care_fpl_pct": null,
+  "hospital_id": "john-muir-concord",
+  "hospital_name": "John Muir Health Concord Medical Center",
+  "notes": "Verified John Muir Health 501(r) & California Hospital Fair Pricing Act FAP: <=400% FPL eligible to have all or part of hospital bill waived or discounted (brochure covers free/discounted care up to 400% FPL without publishing a standalone free-care cutoff); 240-day federal application period and AGB cap.",
+  "source_sha256": "5053d3850681dfb062800c755b80177113d71ddd4b64414be11f8a52b9a8f17a",
+  "source_url": "https://www.johnmuirhealth.com/content/dam/jmh/Dept-Specific/patients-and-visitors/patient-financial-assistance-resources/English-J019-ACCTG-12%2009.26.25%20FINAL.PDF",
+  "state": "CA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

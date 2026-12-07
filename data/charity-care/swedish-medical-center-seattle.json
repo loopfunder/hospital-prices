@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.swedish.org/patients-and-visitors/billing-and-financial-assistance/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 300,
+  "hospital_id": "swedish-medical-center-seattle",
+  "hospital_name": "Swedish Medical Center - First Hill Campus",
+  "notes": "Verified Swedish Health Services (First Hill, Seattle) 501(r) & WA Charity Care Act FAP: <=300% FPL receives 100% charity care; 301-400% FPL receives 80% discount capped at AGB; 240-day application period.",
+  "source_sha256": "68fa15e6f80c35c5dd9d038b2bca5e96e9d442ff45c347c0c2d1ea8aafbc79a2",
+  "source_url": "https://www.swedish.org/-/media/project/psjh/shared/files/financial-assistance/policy/swedish/fa-policy-english.pdf?rev=11f883dc16924a188b5f466d5e92d8a8&hash=7E98B5D722AF62242668A56E03BA6226",
+  "state": "WA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

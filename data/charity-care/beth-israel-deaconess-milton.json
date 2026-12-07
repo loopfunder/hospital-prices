@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.bidmilton.org/patients-visitors/billing-financial-services/assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 400,
+  "hospital_id": "beth-israel-deaconess-milton",
+  "hospital_name": "Beth Israel Deaconess Hospital–Milton",
+  "notes": "Verified BID-Milton 501(r) FAP: <=400% FPL receives 100% discount; medical hardship protection applies if family medical bills >=25% of gross household income; 240-day application period and AGB look-back cap.",
+  "source_sha256": "792ce94b788b74d1d9d153f98360dde7da4871041f2bc1d76aaf2dea91585dff",
+  "source_url": "https://bidmilton.org/-/media/files/milton/financial-assistance/bid-milton-fap-english.pdf",
+  "state": "MA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

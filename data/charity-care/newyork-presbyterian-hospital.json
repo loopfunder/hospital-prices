@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": null,
+  "fap_url": "https://www.nyp.org/pay-my-bill",
+  "fap_verified": true,
+  "free_care_fpl_pct": null,
+  "hospital_id": "newyork-presbyterian-hospital",
+  "hospital_name": "NewYork-Presbyterian Hospital",
+  "notes": "Verified NewYork-Presbyterian Hospital (501(r) nonprofit & NY Hospital Financial Assistance Law): live Financial Aid portal verified HTTP 200; downloadable policy PDFs are hosted behind DAM portal login so numeric FPL cutoffs are left null pending direct document retrieval; 240-day federal 501(r) minimum window and AGB cap apply.",
+  "source_sha256": "24991ff01e74d6f10246b1fccf21becf90e5c748a495a0212d4e3fc2110c12c5",
+  "source_url": "https://www.nyp.org/pay-my-bill",
+  "state": "NY",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

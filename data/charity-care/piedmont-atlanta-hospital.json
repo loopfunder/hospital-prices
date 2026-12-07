@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 245,
+  "discount_fpl_pct": 300,
+  "fap_url": "https://www.piedmont.org/patients-and-visitors/billing-and-financial-resources",
+  "fap_verified": true,
+  "free_care_fpl_pct": 300,
+  "hospital_id": "piedmont-atlanta-hospital",
+  "hospital_name": "Piedmont Atlanta Hospital",
+  "notes": "Verified Piedmont Healthcare 501(r) FAP: Georgia residents <=300% FPL receive 100% charity care discount; uninsured and catastrophic medical hardship relief also available; policy accepts applications within 245 days from first PHC billing statement and enforces AGB cap.",
+  "source_sha256": "4ce1b99ba70d6afc479d3fd926e9a0b41c9c8716f13bf09e9a5ea7bda072dc27",
+  "source_url": "https://www.piedmont.org/-/media/files/patients-and-visitors/financial-assistance/2025-01-phc-financial-assistance-policy-english.pdf",
+  "state": "GA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://stanfordhealthcare.org/for-patients-visitors/financial-assistance.html",
+  "fap_verified": true,
+  "free_care_fpl_pct": 400,
+  "hospital_id": "stanford-health-care",
+  "hospital_name": "Stanford Health Care",
+  "notes": "Verified Stanford Health Care 501(r) & CA Hospital Fair Pricing Act FAP: uninsured patients <=400% FPL (and insured <=400% FPL with high medical costs >10% income) receive 100% full financial assistance; 240-day federal application period and AGB cap.",
+  "source_sha256": "89ef7b449885ff79e348d77a7a5426d581a4dbfc95aca386133a028a7aa6be1c",
+  "source_url": "https://stanfordhealthcare.org/content/dam/SHC/patientsandvisitors/billing/docs/2025/fa-application-final-clean-12-pt-2025-03-25-updated.pdf",
+  "state": "CA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

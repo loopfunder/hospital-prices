@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.bidmc.org/patients-visitors/billing-financial-services/assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 400,
+  "hospital_id": "beth-israel-deaconess-medical-center",
+  "hospital_name": "Beth Israel Deaconess Medical Center",
+  "notes": "Verified BIDMC 501(r) FAP: <=400% FPL receives 100% waiver of patient-responsible balance; Massachusetts Health Safety Net applies 0-300% FPL with partial coverage; 240-day application period and AGB look-back cap.",
+  "source_sha256": "a822ec2f640b1c759eacf09497d2c4845e8bd85a6f2e098b6cde3098cdc5931c",
+  "source_url": "https://bidmc.org/-/media/files/bidmc/financial-assistance/english/bidmc-fap-english.pdf",
+  "state": "MA",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

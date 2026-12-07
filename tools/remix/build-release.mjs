@@ -166,10 +166,18 @@ export function buildRelease({
     'data/hospitals/index.json',
     'data/all.ndjson',
     'data/procedures.json',
+    'data/charity-care.json',
     'datapackage.json',
     ...(LICENCE.files ?? ['LICENSE']),
   ]) {
     copyIfExists(join(root, rel), join(stage, rel));
+  }
+
+  const ccDir = join(root, 'data/charity-care');
+  if (existsSync(ccDir)) {
+    for (const f of readdirSync(ccDir).filter((n) => n.endsWith('.json')).sort()) {
+      copyIfExists(join(ccDir, f), join(stage, 'data/charity-care', f));
+    }
   }
 
   // Copy SVG/raster thumbnails for built records

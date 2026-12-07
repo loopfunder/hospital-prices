@@ -4,7 +4,7 @@
  * directly and inlined into standalone index.html.
  */
 
-export const VALID_ATLAS_VIEWS = Object.freeze(['single', 'compare', 'coverage']);
+export const VALID_ATLAS_VIEWS = Object.freeze(['single', 'compare', 'coverage', 'bill-fighter']);
 export const DEFAULT_CPT_CODE = '70551';
 export const KNOWN_ATLAS_PARAMS = Object.freeze([
   'view',
@@ -222,7 +222,7 @@ export function serializeAtlasState(state, defaults = {}, data = null) {
   const params = new URLSearchParams();
   params.set('view', view);
 
-  if (view === 'single') {
+  if (view === 'single' || view === 'bill-fighter') {
     if (hospital) params.set('hospital', hospital);
     if (cpt) params.set('cpt', cpt);
   } else if (view === 'compare') {
@@ -278,6 +278,10 @@ export function describeAtlasState(state, data, { isDefault = false } = {}) {
   const make = (heading) => ({ heading, title: heading + ' · ' + ATLAS_SITE_NAME });
 
   if (state?.view === 'coverage') return make('US metro coverage and open hospital slots');
+  if (state?.view === 'bill-fighter') {
+    const bfHosp = allHospitals.find((x) => x.hospital_id === state?.hospital);
+    return make('Free Bill Fighter & 501(r) Charity Care' + (bfHosp ? ' · ' + bfHosp.hospital_name : ''));
+  }
   if (!proc) return home;
   const procText = proc.label + ' (CPT ' + proc.code + ')';
 

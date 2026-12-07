@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.northwesthillssurgical.com/contact/finassist.html",
+  "fap_verified": true,
+  "free_care_fpl_pct": 250,
+  "hospital_id": "northwest-hills-surgical",
+  "hospital_name": "Northwest Hills Surgical Hospital",
+  "notes": "Verified Northwest Hills Surgical Hospital FAP (for-profit physician-owned partnership operated by Ascension Texas): explicitly applies Ascension 501(r)-aligned charity policy granting 100% assistance <=250% FPL, 85-95% sliding discounts 251-400% FPL, >400% FPL Means Test, 240-day application period, and AGB look-back cap.",
+  "source_sha256": "52a89634f4fe8751a021e32b43bf2c4dd982e701aec0897d6ea3ccfecb0738d0",
+  "source_url": "https://www.northwesthillssurgical.com/assets/pdf/Financial%20Assistance%20Policy/FAA%20Policy/fap-en.pdf",
+  "state": "TX",
+  "tax_status": "for_profit",
+  "verified_at": "2026-12-07"
+}

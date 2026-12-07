@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://www.mountsinai.org/about/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": null,
+  "hospital_id": "mount-sinai-brooklyn",
+  "hospital_name": "Mount Sinai Brooklyn",
+  "notes": "Verified Mount Sinai Health System 2026 501(r) & NY Hospital Financial Assistance Law Sliding Fee Scale: <=400% FPL capped at 10% of NYS Medicaid rate for Levels 1-3 ($0 patient fee for Level 1 OB and pediatric visits only); 240-day federal application period and AGB cap.",
+  "source_sha256": "df8d3e885de85802ab83ceac0d5051d7b560cfc11c59cb30b52f25d6bdd4452f",
+  "source_url": "https://www.mountsinai.org/files/MSHealth/Assets/HS/About/Financial%20Aid/Appendix-F-Sliding-Fee-Scale-Discount-Table.pdf",
+  "state": "NY",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

@@ -191,6 +191,12 @@ export function buildDataCatalog({
     exportsObj.datapackage = fileEntry('datapackage.json', dpAbs, Boolean(siteDir && existsSync(join(siteDir, 'datapackage.json'))), baseUrl);
   }
 
+  const ccRel = 'data/charity-care.json';
+  const ccAbs = [siteDir && join(siteDir, ccRel), join(root, ccRel)].filter(Boolean).find((p) => existsSync(p));
+  if (ccAbs) {
+    exportsObj.charity_care = fileEntry(ccRel, ccAbs, Boolean(siteDir && existsSync(join(siteDir, ccRel))), baseUrl);
+  }
+
   const deskItemsDir = join(root, 'desk/items');
   const slots = existsSync(deskItemsDir)
     ? readdirSync(deskItemsDir).filter((n) => n.endsWith('.json')).length

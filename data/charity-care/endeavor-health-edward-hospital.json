@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 600,
+  "fap_url": "https://www.endeavorhealth.org/patients-visitors/billing-insurance/financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 200,
+  "hospital_id": "endeavor-health-edward-hospital",
+  "hospital_name": "Endeavor Health Edward Hospital",
+  "notes": "Verified Endeavor Health 501(r) FAP: <=200% FPL receives 100% write-off; uninsured Illinois residents 201-600% FPL qualify for sliding discounts under Illinois Hospital Uninsured Patient Discount Act (210 ILCS 89); insured patients discounted up to 400% FPL; 240-day application period and AGB look-back cap.",
+  "source_sha256": "0afa52b3ab2b70177e1b4005f7bfcf7200d8581c9538cddfe42ecfc1143f2d39",
+  "source_url": "https://www.endeavorhealth.org/sites/default/files/2025-07/financial-assistance-policy-english.pdf",
+  "state": "IL",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

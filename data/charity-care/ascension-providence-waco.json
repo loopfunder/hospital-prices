@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": true,
+  "application_window_days": 240,
+  "discount_fpl_pct": 400,
+  "fap_url": "https://healthcare.ascension.org/financial-assistance/texas-ascension-providence-financial-assistance",
+  "fap_verified": true,
+  "free_care_fpl_pct": 250,
+  "hospital_id": "ascension-providence-waco",
+  "hospital_name": "Ascension Providence",
+  "notes": "Verified Ascension Providence (Waco, TX) 501(r) FAP: <=250% FPL receives 100% charity care; 251-400% FPL receives sliding-scale discounts (90% at 251-300%, 80% at 301-350%, 75% at 351-400%); >400% FPL eligible for Means Test if medical debt >= gross income; asset limit applies above 250% FPL; 240-day application period and AGB look-back cap.",
+  "source_sha256": "8480a403b6356a1d2ae595b817122d64bd220e89bb93af3ad32a7acf16b9e4d4",
+  "source_url": "https://healthcare.ascension.org/-/media/healthcare/financial-assistance/texas/txwac/fap/runningfile_txwac_english_financial-assistance-policy.pdf",
+  "state": "TX",
+  "tax_status": "nonprofit_501r",
+  "verified_at": "2026-12-07"
+}

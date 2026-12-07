@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Texas Hospital Price Atlas — canonical, blind-agreed extractions from official CMS 45 CFR Part 180 hospital machine-readable files.",
+  "description": "US Hospital Price Atlas & Free Bill-Fighter — canonical, blind-agreed extractions from official CMS 45 CFR Part 180 hospital machine-readable files paired with verified IRS 501(r) charity care policies.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20.0.0"

@@ -11,6 +11,21 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { loadCharityCareMap } from './charity-care.mjs';
+
+function charityBadgeText(charity) {
+  if (!charity) return '501(r) policy verified';
+  if (charity.free_care_fpl_pct !== null) {
+    return `501(r): <=${charity.free_care_fpl_pct}% FPL free` +
+      (charity.discount_fpl_pct && charity.discount_fpl_pct > charity.free_care_fpl_pct
+        ? `, <=${charity.discount_fpl_pct}% discount`
+        : '');
+  }
+  if (charity.discount_fpl_pct !== null) {
+    return `Charity care: <=${charity.discount_fpl_pct}% FPL discount`;
+  }
+  return charity.fap_url ? 'Official FAP verified' : 'For-profit · CMS cash rate audit';
+}
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -124,8 +139,9 @@ function formatCellRange(rec) {
   return { primary: 'Not listed', cash: null };
 }
 
-function buildDesktopHtml(hospitals, ranges) {
+function buildDesktopHtml(hospitals, ranges, charityMap) {
   const sample = hospitals.slice(0, 3);
+  const fapCount = [...charityMap.values()].filter((c) => c.fap_verified && c.fap_url).length;
   const tilesHtml = ranges
     .map(
       (r) => `
@@ -158,11 +174,13 @@ function buildDesktopHtml(hospitals, ranges) {
             </span>
           </div>`;
       }).join('');
+      const cc = charityBadgeText(charityMap.get(h.data.hospital_id));
       return `
         <div class="snap-card">
           <div class="snap-city">${esc(city)}</div>
           <div class="snap-name">${esc(h.data.hospital_name)}</div>
           <div class="snap-rows">${rows}</div>
+          <div class="snap-cc">${esc(cc)}</div>
         </div>`;
     })
     .join('');
@@ -378,6 +396,14 @@ function buildDesktopHtml(hospitals, ranges) {
     font-weight: 600;
     font-size: 12.5px;
   }
+  .snap-cc {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #dfddd6;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f6b64;
+  }
   .notice-bar {
     background: #f6f3e8;
     border: 1.5px solid #d6c89a;
@@ -403,12 +429,12 @@ function buildDesktopHtml(hospitals, ranges) {
   <div class="page">
     <div class="hero">
       <div>
-        <div class="eyebrow">TEXAS · PUBLIC HOSPITAL PRICE COMPARISON</div>
-        <h1>Compare Real Hospital Prices Across Top 10 US Metros</h1>
-        <p class="subtitle">${hospitals.length} verified hospitals across the Top 10 US Metros &amp; Texas listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
+        <div class="eyebrow">45 CFR PART 180 · IRS 501(r) CHARITY CARE · NO SURPRISES ACT</div>
+        <h1>US Hospital Price Atlas &amp; Free Bill-Fighter</h1>
+        <p class="subtitle">${hospitals.length} verified hospitals across Top 10 US Metros &amp; Texas · Compare published CMS prices, screen ${fapCount} verified financial assistance policies (2026 HHS FPL), and build itemized 1-click dispute packets locally.</p>
       </div>
       <div class="badge-col">
-        <span class="count-pill">${hospitals.length} Hospitals · 10 Common Procedures · A–Z</span>
+        <span class="count-pill">${hospitals.length} Hospitals · Free Bill-Fighter · A–Z</span>
       </div>
     </div>
 
@@ -419,13 +445,13 @@ function buildDesktopHtml(hospitals, ranges) {
       </div>
 
       <div>
-        <div class="section-label">Alphabetical Side-by-Side Snapshot — First 3 of ${hospitals.length} US Hospitals (A–Z)</div>
+        <div class="section-label">Price &amp; 501(r) Charity Care Snapshot — First 3 of ${hospitals.length} US Hospitals (A–Z)</div>
         <div class="snap-grid">${snapshotHtml}</div>
       </div>
 
       <div class="notice-bar">
-        <span>Published by the hospital; not a bill, quote or estimate of what you pay. Zero rankings.</span>
-        <span class="notice-right">Direct links to official hospital price files · loopfunder.com</span>
+        <span>Published by the hospital; not a bill, quote or estimate of what you pay. All Bill-Fighter math runs locally in browser.</span>
+        <span class="notice-right">CMS MRFs + IRS 501(r) · loopfunder.com</span>
       </div>
     </div>
   </div>
@@ -433,8 +459,9 @@ function buildDesktopHtml(hospitals, ranges) {
 </html>`;
 }
 
-function buildMobileHtml(hospitals, ranges) {
+function buildMobileHtml(hospitals, ranges, charityMap) {
   const sample = hospitals.slice(0, 3);
+  const fapCount = [...charityMap.values()].filter((c) => c.fap_verified && c.fap_url).length;
   const tilesHtml = ranges
     .map(
       (r) => `
@@ -451,12 +478,13 @@ function buildMobileHtml(hospitals, ranges) {
     .map((h) => {
       const mri = formatCellRange(h.data.procedures['70551']);
       const er = formatCellRange(h.data.procedures['99284']);
+      const cc = charityBadgeText(charityMap.get(h.data.hospital_id));
       return `
       <div class="hosp-row">
         <div class="hosp-name">${esc(h.data.hospital_name)}</div>
         <div class="hosp-prices">
           <span><strong>Brain MRI:</strong> ${esc(mri.primary)}${mri.cash ? ` (${esc(mri.cash)})` : ''}</span>
-          <span><strong>ER Level 4:</strong> ${esc(er.primary)}${er.cash ? ` (${esc(er.cash)})` : ''}</span>
+          <span><strong>ER Level 4:</strong> ${esc(er.primary)}${er.cash ? ` (${esc(er.cash)})` : ''} · <strong style="color:#0f2b38;">${esc(cc)}</strong></span>
         </div>
       </div>`;
     })
@@ -608,9 +636,9 @@ function buildMobileHtml(hospitals, ranges) {
 <body>
   <div class="page">
     <div class="hero">
-      <div class="eyebrow">TEXAS · ${hospitals.length} HOSPITALS (A–Z)</div>
-      <h1>Compare Real Hospital Prices Across Top 10 US Metros</h1>
-      <p class="subtitle">${hospitals.length} verified US hospitals listed alphabetically with real published prices and direct links to each hospital's official price file.</p>
+      <div class="eyebrow">45 CFR 180 · IRS 501(r) · ${hospitals.length} HOSPITALS (A–Z)</div>
+      <h1>US Hospital Price Atlas &amp; Free Bill-Fighter</h1>
+      <p class="subtitle">${hospitals.length} verified US hospitals · Compare published CMS prices, check ${fapCount} verified financial assistance policies, and generate dispute packets locally.</p>
     </div>
 
     <div class="body">
@@ -620,12 +648,12 @@ function buildMobileHtml(hospitals, ranges) {
       </div>
 
       <div>
-        <div class="section-label">Alphabetical Snapshot (First 3 of ${hospitals.length} Hospitals · A–Z)</div>
+        <div class="section-label">Price &amp; 501(r) Snapshot (First 3 of ${hospitals.length} · A–Z)</div>
         <div class="hosp-list">${sampleHtml}</div>
       </div>
 
       <div class="notice-bar">
-        Published by the hospital; not a bill, quote or estimate of what you pay. Zero rankings.
+        Published by the hospital; not a bill, quote or estimate of what you pay. Runs 100% locally.
       </div>
     </div>
   </div>
@@ -663,13 +691,14 @@ function renderHtmlToJpeg(chromePath, html, width, height, outJpg) {
 function main() {
   const chromePath = findChrome();
   const hospitals = loadHospitals();
+  const charityMap = loadCharityCareMap();
   const ranges = computeMetroRanges(hospitals);
   fs.mkdirSync(path.resolve('shots'), { recursive: true });
 
-  renderHtmlToJpeg(chromePath, buildDesktopHtml(hospitals, ranges), 1600, 1000, path.resolve('shots/world.jpg'));
+  renderHtmlToJpeg(chromePath, buildDesktopHtml(hospitals, ranges, charityMap), 1600, 1000, path.resolve('shots/world.jpg'));
   renderHtmlToJpeg(
     chromePath,
-    buildMobileHtml(hospitals, ranges),
+    buildMobileHtml(hospitals, ranges, charityMap),
     800,
     1000,
     path.resolve('shots/world-mobile.jpg')

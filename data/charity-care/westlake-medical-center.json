@@ -1,0 +1,16 @@
+{
+  "agb_cap_applies": false,
+  "application_window_days": null,
+  "discount_fpl_pct": null,
+  "fap_url": null,
+  "fap_verified": true,
+  "free_care_fpl_pct": null,
+  "hospital_id": "westlake-medical-center",
+  "hospital_name": "The Hospital at Westlake Medical Center",
+  "notes": "Verified The Hospital at Westlake Medical Center (physician-owned for-profit facility under 42 CFR 489.3): patient billing portal verified HTTP 200; no IRS 501(r) financial assistance or charity care policy is published on the hospital website.",
+  "source_sha256": "7efb857137dc79acbf19edb2c6f10faa7ce1585aaeae0612d5a38ccfcf991079",
+  "source_url": "https://www.westlakemedical.com/patient-billing-resources/",
+  "state": "TX",
+  "tax_status": "for_profit",
+  "verified_at": "2026-12-07"
+}

@@ -1053,6 +1053,7 @@ const html = `<!doctype html>
     .bf-form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      align-items: end;
       gap: 12px;
       margin-bottom: 12px;
     }
@@ -2521,6 +2522,8 @@ ${billFighterSource}
         }
 
         // 4. Local Dispute Packet
+        const now = new Date();
+        const localToday = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         const packetText = generateDisputePacket({
           hospital: {
             hospital_id: h.hospital_id,
@@ -2537,7 +2540,7 @@ ${billFighterSource}
           patientName: bfPatientNameEl?.value?.trim() || '[YOUR FULL NAME]',
           accountNumber: bfAccountNumEl?.value?.trim() || '[PATIENT ACCOUNT / CLAIM NUMBER]',
           serviceDate: bfServiceDateEl?.value?.trim() || '[DATE OF SERVICE]',
-          todayDate: '2026-12-07'
+          todayDate: localToday
         });
         bfPacketOutputEl.value = packetText;
       }

@@ -10,11 +10,21 @@ A `data-atlas` project extracting 10 common hospital CPT procedures from officia
 - **`tools/charity-care.mjs`:** Pure validator and compiler verifying 1:1 coverage with `data/hospitals/*.json`.
 - **`tools/bill-fighter.mjs`:** Zero-dependency ESM module shared between Node tests and the built browser app:
   - **2025 & 2026 HHS Federal Poverty Level (FPL) guidelines** (48 contiguous states + DC, Alaska, Hawaii)
-  - **Price Benchmark Audit** comparing billed charges against published CMS Cash Price, Insured Min–Max Range, and Gross Charge
+  - **Single-charge comparison** against the hospital’s published cash price, negotiated minimum and maximum rates, and gross charge
   - **Household income comparison and nonprofit policy guidance** (`26 CFR § 1.501(r)-4` to `-6`)
   - **Separate billing rights prompts** for private insurance and uninsured or self-pay care
-  - **1-Click Itemized Bill & Charity Care Dispute Packet** generator (Copy & `.txt` download, zero uploads)
+  - **Local request letter** with optional identifiers, a preview, copy and text download
 - **`index.html` (`tools/build-atlas.mjs` + `tools/atlas-state.mjs`):** Preserves `Single Hospital Lookup`, `Side-by-Side (Alphabetical)`, and `US Metro Coverage & Adapters` tabs (`?view=single`, `?view=compare`, `?view=coverage`) while adding a first-class **Bill Fighter** tab (`?view=bill-fighter`) and pre-selected CTAs on hospital views.
+
+## Compare a charge privately
+
+Open the Bill Fighter tab and select the hospital and CPT code. The worksheet starts blank. To compare one facility charge, check that the code, setting, units and included fees match the record. Enter the amount before insurance adjustments and confirm the match. Missing prices stay unavailable.
+
+The [federal price definitions](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.20) distinguish cash prices, gross charges and negotiated rates. A difference alone cannot establish an error or the amount you owe. Compare the itemized statement with your plan’s explanation of benefits using the [CMS bill guide](https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/how-read-your-bill). The atlas record date reflects a file change in this repository. Confirm price effective dates with the facility.
+
+- **What stays local.** The worksheet runs from the built `index.html` offline. Opening source links requires an internet connection. The hospital and code may appear in browser history. Sharing from the Bill Fighter tab produces a link to a blank worksheet.
+- **What enters the letter.** Review the selected hospital, any matched charge and flagged questions. Household income, family size and self-pay comparison amounts stay out. Personal fields appear only when enabled. Turning them off erases the entries. Integrations must pass `includeIdentifiers: true` to `generateDisputePacket` to include patient details.
+- **What clearing does.** The Clear entries controls and a change of hospital or procedure reset the private fields. Copies on your device or clipboard remain. Use a secure channel when sending any letter.
 
 ## Financial assistance
 
@@ -44,7 +54,7 @@ npm run check -- --all
 node tools/charity-care.mjs --build
 node tools/charity-care.mjs
 
-# 3. Rebuild data/all.ndjson, datapackage.json, thumbs/*.svg, and standalone index.html
+# 3. Rebuild in a full-history checkout so atlas record dates come from the original commits
 npm run build
 
 # 4. Run full test suite (extractor, security, deep links, share links, release, bill-fighter)

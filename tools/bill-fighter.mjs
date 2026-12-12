@@ -105,28 +105,29 @@ function pctDiff(billed, benchmark) {
   return Math.round(((billed - benchmark) / benchmark) * 1000) / 10;
 }
 
-export function auditBillCharge({ billedAmount, procedure } = {}) {
-  const billed = Number(billedAmount);
-  if (!Number.isFinite(billed) || billed < 0 || !procedure || typeof procedure !== 'object') {
-    return null;
-  }
+export function auditBillCharge({ billedAmount, procedure, confirmedMatch = true } = {}) {
+  const cents = usdCents(billedAmount);
+  if (confirmedMatch !== true || cents === null || !procedure) return null;
+  const billed = cents / 100;
+  const price = (value) => Number.isFinite(value) && value >= 0 ? value : null;
+  const cash = price(procedure.cash);
+  const min = price(procedure.min);
+  const max = price(procedure.max);
+  const gross = price(procedure.gross);
+  if ([cash, min, max, gross].every((value) => value === null)) return null;
 
-  const cash = Number.isFinite(procedure.cash) ? procedure.cash : null;
-  const min = Number.isFinite(procedure.min) ? procedure.min : null;
-  const max = Number.isFinite(procedure.max) ? procedure.max : null;
-  const gross = Number.isFinite(procedure.gross) ? procedure.gross : null;
-
-  const overCashDollars = cash !== null ? Math.round((billed - cash) * 100) / 100 : null;
+  const difference = (value) => value === null ? null : (cents - Math.round(value * 100)) / 100;
+  const overCashDollars = difference(cash);
   const overCashPct = cash !== null ? pctDiff(billed, cash) : null;
   const ratioToCash = cash !== null && cash > 0 ? Math.round((billed / cash) * 100) / 100 : null;
 
-  const overMinDollars = min !== null ? Math.round((billed - min) * 100) / 100 : null;
+  const overMinDollars = difference(min);
   const overMinPct = min !== null ? pctDiff(billed, min) : null;
 
-  const overMaxDollars = max !== null ? Math.round((billed - max) * 100) / 100 : null;
+  const overMaxDollars = difference(max);
   const overMaxPct = max !== null ? pctDiff(billed, max) : null;
 
-  const vsGrossDollars = gross !== null ? Math.round((billed - gross) * 100) / 100 : null;
+  const vsGrossDollars = difference(gross);
   const vsGrossPct = gross !== null ? pctDiff(billed, gross) : null;
 
   const flags = [];
@@ -333,92 +334,48 @@ export function checkNoSurprisesAct({
   };
 }
 
+function letterField(value, placeholder) {
+  const oneLine = String(value ?? '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
+  return oneLine.slice(0, 120) || placeholder;
+}
+
 export function generateDisputePacket({
-  hospital,
-  policy,
-  audit,
-  nsaResult,
-  patientName = '[YOUR FULL NAME]',
-  accountNumber = '[PATIENT ACCOUNT / CLAIM NUMBER]',
-  serviceDate = '[DATE OF SERVICE]',
-  todayDate = null
+  hospital, policy, audit, nsaResult, includeIdentifiers = false,
+  patientName, accountNumber, serviceDate, todayDate = null
 } = {}) {
+  if (hospital?.hospital_id && policy?.hospital_id && hospital.hospital_id !== policy.hospital_id) policy = null;
   const dateLabel = todayDate || localCalendarDate();
-  const hospitalName = hospital?.name || policy?.hospital_name || '[HOSPITAL NAME]';
+  const hospitalName = hospital?.hospital_name || hospital?.name || policy?.hospital_name || '[HOSPITAL NAME]';
   const cityState = [hospital?.city, hospital?.state || policy?.state].filter(Boolean).join(', ');
-  const mrfUrl = hospital?.source_url || '(not recorded)';
-  const mrfDate = hospital?.last_updated || 'N/A';
+  const mrfUrl = hospital?.source_url;
+  const recordDate = hospital?.record_date || 'date unknown';
+  const include = includeIdentifiers === true;
+  const name = letterField(include ? patientName : null, '[YOUR FULL NAME]');
+  const account = letterField(include ? accountNumber : null, '[PATIENT ACCOUNT / CLAIM NUMBER]');
+  const service = include && calendarDay(serviceDate) !== null && serviceDate <= dateLabel
+    ? serviceDate : '[DATE OF SERVICE]';
 
-  const lines = [];
-  lines.push(`Date: ${dateLabel}`);
-  lines.push(`To: Patient Financial Services / Billing Department`);
-  lines.push(`${hospitalName}${cityState ? ' (' + cityState + ')' : ''}`);
-  lines.push(`Patient / Guarantor: ${patientName}`);
-  lines.push(`Account / Claim Reference: ${accountNumber}`);
-  lines.push(`Date(s) of Service: ${serviceDate}`);
-  lines.push('');
-
-  const subjectParts = ['Request for Itemized Bill'];
-  if (audit) subjectParts.push(`CMS Price Benchmark Audit (CPT ${audit.code})`);
-  if (policy?.tax_status === 'nonprofit_501r' || policy?.fap_url) {
-    subjectParts.push(
-      policy?.tax_status === 'nonprofit_501r'
-        ? 'IRS 501(r) Financial Assistance Information'
-        : 'Financial Assistance Review'
-    );
-  }
-  if (nsaResult?.triggers?.length) subjectParts.push('Billing Review');
-
-  lines.push(`RE: ${subjectParts.join(' & ')}`);
-  lines.push('');
-  lines.push('Dear Patient Financial Services Team,');
-  lines.push('');
-  lines.push(
-    `I am writing regarding the balance billed for services rendered at ${hospitalName} on ${serviceDate} (Account: ${accountNumber}). ` +
-      'Please place a temporary hold on billing escalation, interest, or external collections while the requests below are reviewed.'
-  );
-  lines.push('');
-
-  // Section 1: Itemized bill & CMS benchmark audit
-  lines.push('1. FORMAL REQUEST FOR COMPLETE ITEMIZED STATEMENT & CODING REVIEW');
-  lines.push(
-    'Please provide a complete, line-item itemized statement showing every CPT/HCPCS code, ICD-10 diagnosis code, NDC drug code, and revenue code billed, along with documentation supporting any facility fees.'
-  );
+  const lines = [
+    dateLabel, 'Patient Financial Services / Billing Department',
+    hospitalName + (cityState ? ' (' + cityState + ')' : ''),
+    'Patient or guarantor — ' + name, 'Account or claim — ' + account, 'Date of service — ' + service, '',
+    'Request for an itemized bill and financial assistance information', '',
+    'Dear Patient Financial Services Team,', '',
+    'Please review this account and let me know whether you can pause collection activity while you respond.', '',
+    '1. ITEMIZED STATEMENT AND CHARGE REVIEW',
+    'Please send an itemized statement with service dates, billing codes, units, facility fees, payments, insurance adjustments and the remaining balance. Please identify any separately billed providers.'
+  ];
 
   if (audit) {
-    lines.push('');
-    lines.push(
-      `CMS Hospital Price Transparency Benchmark Comparison (45 CFR Part 180) for CPT ${audit.code} (${audit.label}):`
-    );
-    lines.push(`- Billed / Quoted Charge Entered: ${fmtUsdExact(audit.billedAmount)}`);
-    if (audit.benchmarks.cash !== null) {
-      const diffTxt =
-        audit.overCashDollars > 0
-          ? ` (+${fmtUsdExact(audit.overCashDollars)} / +${audit.overCashPct}% above published cash rate)`
-          : ' (at or below published cash rate)';
-      lines.push(`- Hospital Published Discounted Cash Price: ${fmtUsdExact(audit.benchmarks.cash)}${diffTxt}`);
-    }
-    if (audit.benchmarks.min !== null && audit.benchmarks.max !== null) {
-      lines.push(
-        `- Hospital Published Negotiated Insurer Range: ${fmtUsdExact(audit.benchmarks.min)} to ${fmtUsdExact(audit.benchmarks.max)}`
-      );
-      if (audit.overMaxDollars !== null && audit.overMaxDollars > 0) {
-        lines.push(
-          `  * Note: The billed amount exceeds the hospital's highest published commercial negotiated rate by ${fmtUsdExact(audit.overMaxDollars)}.`
-        );
-      }
-    }
-    if (audit.benchmarks.gross !== null) {
-      lines.push(`- Hospital Published Gross Charge: ${fmtUsdExact(audit.benchmarks.gross)}`);
-    }
-    lines.push(
-      `Source: ${hospitalName} CMS machine-readable price transparency file (dated ${mrfDate}): ${mrfUrl}`
-    );
-    if (audit.benchmarks.cash !== null && audit.billedAmount > audit.benchmarks.cash) {
-      lines.push(
-        `Request: If no third-party insurer adjustment has already reduced my balance below ${fmtUsdExact(audit.benchmarks.cash)}, please adjust the patient responsibility to at most your published discounted cash rate of ${fmtUsdExact(audit.benchmarks.cash)}.`
-      );
-    }
+    const price = audit.benchmarks;
+    lines.push('', 'For CPT ' + audit.code + (audit.label ? ' (' + audit.label + ')' : '') +
+      ', the facility charge I entered is ' + fmtUsdExact(audit.billedAmount) + '.');
+    lines.push('Please confirm whether the service, setting, units and included fees match the hospital’s public price record.');
+    if (price.cash !== null) lines.push('- Published cash price ' + fmtUsdExact(price.cash));
+    if (price.gross !== null) lines.push('- Gross charge before discounts ' + fmtUsdExact(price.gross));
+    if (price.min !== null) lines.push('- Lowest recorded negotiated rate ' + fmtUsdExact(price.min));
+    if (price.max !== null) lines.push('- Highest recorded negotiated rate ' + fmtUsdExact(price.max));
+    lines.push('Please explain which rate and adjustments applied to my account and how my balance was calculated.');
   }
 
   // A request for documents is separate from applying. Leave income and
@@ -445,11 +402,11 @@ export function generateDisputePacket({
     lines.push('CMS guidance reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + nsaResult.complaintUrl);
   }
 
-  // Verified reference appendix
-  lines.push('');
-  lines.push('SOURCES FOR THIS REQUEST');
-  lines.push(`- Hospital CMS MRF URL: ${mrfUrl}`);
-  if (policy?.fap_url) lines.push(`- Hospital FAP Page URL: ${policy.fap_url}`);
+  if ((mrfUrl && audit) || policy?.source_url || policy?.tax_status === 'nonprofit_501r') lines.push('', 'SOURCES FOR THIS REQUEST');
+  if (mrfUrl && audit) {
+    lines.push('- Hospital price file, atlas record dated ' + recordDate + ' — ' + mrfUrl);
+    lines.push('- Federal charge definitions — https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.20');
+  }
   if (policy?.tax_status === 'nonprofit_501r') {
     lines.push('- IRS Section 501(r) financial assistance policies, reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + ASSISTANCE_SOURCES.policy);
   }
@@ -461,10 +418,10 @@ export function generateDisputePacket({
     );
   }
   lines.push('');
-  lines.push('Please confirm receipt in writing and pause any collection activity during your review.');
+  lines.push('Please confirm receipt in writing and tell me if you need more information.');
   lines.push('');
   lines.push('Sincerely,');
-  lines.push(patientName);
+  lines.push(name);
   lines.push('');
   lines.push(`[Generated locally via US Hospital Price Atlas Bill-Fighter — ${BILL_FIGHTER_DISCLAIMER}]`);
 

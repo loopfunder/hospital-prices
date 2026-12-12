@@ -367,6 +367,7 @@ const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>US Hospital Price Atlas — Compare Real Published Hospital Prices</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
@@ -1009,6 +1010,36 @@ const html = `<!doctype html>
       color: var(--ink);
       margin-bottom: 4px;
     }
+    :focus-visible { outline: 3px solid #14699d; outline-offset: 4px; }
+    #view-bill-fighter [tabindex="-1"] { scroll-margin-top: 16px; }
+    .bill-active header .hero-actions, .bill-active header .subtitle { display: none; }
+    .bill-active header { padding-block: 14px; }
+    .bill-active header .notice-banner { margin-top: 10px; }
+    .bill-active main { padding-top: 14px; }
+    .bf-toolbar, .bf-toolbar nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bf-toolbar { justify-content: space-between; margin-bottom: 16px; }
+    .bf-toolbar nav button {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .bf-toolbar nav button:hover { border-color: var(--accent); }
+    .bf-privacy { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: 8px 0 12px; }
+    #bf-clear-status:not(:empty) { font-weight: 650; color: var(--ink); }
+    .bf-check-item.bf-choice { margin: 12px 0; align-items: center; min-height: 44px; }
+    .bf-check-item.bf-choice input { width: 18px; height: 18px; flex-shrink: 0; margin: 0; }
+    .bf-item { font-size: 14px; font-weight: 650; color: var(--accent); margin: 0 0 8px; }
+    .bf-delta { font-size: 12px; padding-top: 3px; }
     .bf-disclaimer {
       padding: 11px 14px;
       border-radius: 8px;
@@ -1095,11 +1126,19 @@ const html = `<!doctype html>
     .bf-result-box details ul { padding-left: 18px; }
     .bf-result-box details li { margin-bottom: 7px; }
     .bf-source-links { display: flex; flex-wrap: wrap; gap: 6px 15px; }
-    .bf-source-links a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+    .bf-source-links a, .bf-date a {
+      display: inline-flex;
+      min-height: 30px;
+      align-items: center;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-underline-offset: 3px;
+    }
     .bf-date { margin: 6px 0 10px; font-size: 12px; color: var(--ink-muted); }
     .bf-audit-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 10px 0;
     }
@@ -1153,11 +1192,11 @@ const html = `<!doctype html>
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
-      min-height: 240px;
-      padding: 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.45;
+      min-height: 290px;
+      padding: 14px;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
       color: var(--ink);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1194,10 +1233,21 @@ const html = `<!doctype html>
     }
     @media (max-width: 820px) {
       .bf-grid { grid-template-columns: 1fr; }
-      .bf-input { font-size: 16px; min-height: 44px; }
+      .bf-input, #view-bill-fighter select { font-size: 16px; min-height: 44px; }
+      .bf-toolbar nav { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bf-toolbar button, .bf-packet-actions button { min-height: 44px; }
+      .bf-toolbar > button { width: 100%; }
+      .bf-packet-output { font-size: 14px; }
+      #view-bill-fighter .controls { grid-template-columns: 1fr; }
+      #view-bill-fighter .controls > * { min-width: 0; }
     }
     @media (max-width: 600px) {
       header { padding: 18px 14px 16px; }
+      .bill-active .toolbar-row { margin-bottom: 12px; }
+      .bill-active .tabs { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bill-active .tab-btn { font-size: 13px; min-height: 44px; padding: 6px; }
+      .bill-active .share-bar button { min-height: 42px; }
+      .bill-active .eyebrow .atlas-scope { display: none; }
       main { padding: 16px 14px 36px; }
       .panel { padding: 14px; }
       h1 { font-size: 23px; }
@@ -1213,12 +1263,15 @@ const html = `<!doctype html>
       .row-source-narrow a { color: var(--accent); }
       th, td { padding: 9px 8px; font-size: 13px; }
     }
+    @media (max-width: 355px) {
+      .bf-audit-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="eyebrow"><a href="./">US Hospital Price Atlas</a> · 45 CFR Part 180 · Top 10 US Metros &amp; Texas (${hospitals.length} Hospitals) · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
+      <div class="eyebrow"><a href="./">US Hospital Price Atlas</a><span class="atlas-scope"> · 45 CFR Part 180 · Top 10 US Metros &amp; Texas (${hospitals.length} Hospitals)</span> · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
       <h1 id="page-heading">US Hospital Price Atlas</h1>
       <p class="subtitle">
         Compare published cash and insurance-negotiated hospital prices across ${hospitals.length} verified hospitals spanning the Top 10 US Metros and Texas for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
@@ -1389,35 +1442,50 @@ const html = `<!doctype html>
           Informational tool, not legal or medical advice — all calculations run locally in your browser. Zero network uploads, zero accounts.
         </div>
 
+        <p class="bf-privacy">Switching hospitals or codes clears entries. Your browser address may show both selections. Sharing opens a blank worksheet.</p>
+        <div id="bf-clear-status" role="status" class="bf-privacy"></div>
         <div class="controls">
           <div>
             <label for="bf-hospital-select">Hospital</label>
-            <select id="bf-hospital-select"></select>
+            <select id="bf-hospital-select" autocomplete="off"></select>
           </div>
           <div>
-            <label for="bf-procedure-select">Procedure (CPT Benchmark)</label>
-            <select id="bf-procedure-select"></select>
+            <label for="bf-procedure-select">Procedure (CPT)</label>
+            <select id="bf-procedure-select" autocomplete="off"></select>
           </div>
         </div>
 
+        <div class="bf-toolbar">
+          <nav aria-label="Worksheet sections">
+            <button type="button" data-bf-jump="bf-charge">1. Charge</button>
+            <button type="button" data-bf-jump="bf-assistance">2. Assistance</button>
+            <button type="button" data-bf-jump="bf-rights">3. Rights</button>
+            <button type="button" data-bf-jump="bf-letter">4. Letter</button>
+          </nav>
+          <button type="button" id="bf-clear" class="btn-secondary">Clear entries</button>
+        </div>
+
         <div class="bf-grid">
-          <div class="bf-card">
-            <h2>1. Price Benchmark Audit</h2>
-            <p class="bf-sub">Compare a quoted or billed dollar charge against the hospital's published CMS Cash Price, Insured Range, and Gross Charge.</p>
-            <div class="bf-form-row">
-              <div>
-                <label for="bf-billed-amount">Quoted / Billed Charge ($ USD)</label>
-                <input id="bf-billed-amount" class="bf-input" type="number" min="0" step="1" value="3500" />
-              </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button type="button" id="bf-use-gross-btn" class="btn-secondary" style="width:100%;">Use Gross Charge</button>
-              </div>
-            </div>
+          <div class="bf-card" id="bf-charge" tabindex="-1" role="region" aria-labelledby="bf-charge-heading">
+            <h2 id="bf-charge-heading">1. Compare a single charge</h2>
+            <p class="bf-item" id="bf-charge-item"></p>
+            <p class="bf-sub" id="bf-charge-hint">Use a facility charge before insurance adjustments. Keep the total bill, separate clinician fees and your remaining balance out of this comparison.</p>
+            <label for="bf-billed-amount">Charge for one item ($)</label>
+            <input id="bf-billed-amount" class="bf-input" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" aria-describedby="bf-charge-item bf-charge-hint" />
+            <label class="bf-check-item bf-choice">
+              <input type="checkbox" id="bf-confirm-code" autocomplete="off" />
+              <span id="bf-confirm-label"></span>
+            </label>
             <div id="bf-audit-output" class="bf-result-box"></div>
+            <p class="bf-sub">A difference is a reason to ask questions. Your insurance terms and adjustments affect what you owe. Compare your bill with the explanation of benefits from your plan.</p>
+            <div class="bf-source-links">
+              <a href="https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/how-read-your-bill" target="_blank" rel="noopener noreferrer">Read a bill with CMS ↗</a>
+              <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.20" target="_blank" rel="noopener noreferrer">Federal price definitions ↗</a>
+            </div>
           </div>
 
-          <div class="bf-card" id="bf-assistance">
-            <h2>2. Check financial assistance</h2>
+          <div class="bf-card" id="bf-assistance" role="region" aria-labelledby="bf-assistance-title" tabindex="-1">
+            <h2 id="bf-assistance-title">2. Check financial assistance</h2>
             <p class="bf-sub">The hospital decides who qualifies. Its policy may use a percentage of the federal poverty level (FPL). Open the policy below even if you skip this comparison.</p>
             <div class="bf-form-row">
               <div>
@@ -1457,8 +1525,8 @@ const html = `<!doctype html>
           </div>
         </div>
 
-        <div class="bf-card-full" id="bf-rights">
-          <h2>3. Check surprise billing questions</h2>
+        <div class="bf-card-full" id="bf-rights" role="region" aria-labelledby="bf-rights-title" tabindex="-1">
+          <h2 id="bf-rights-title">3. Check surprise billing questions</h2>
           <p class="bf-sub">Choose how you paid for this care. Federal protections depend on the plan, setting and services.</p>
           <label for="bf-coverage">How was this care billed?</label>
           <select id="bf-coverage" class="bf-input" autocomplete="off" aria-describedby="bf-path-note">
@@ -1520,29 +1588,38 @@ const html = `<!doctype html>
           <div id="bf-nsa-output" class="bf-result-box"></div>
         </div>
 
-        <div class="bf-card-full">
-          <h2>4. Request an itemized bill and financial assistance</h2>
-          <p class="bf-sub">Generated 100% locally citing the exact hospital CMS MRF, published prices, official Financial Assistance Policy link, verified SHA-256, and statutory rules.</p>
-          <div class="bf-form-row">
-            <div>
-              <label for="bf-patient-name">Patient Name (Optional Local Placeholder)</label>
-              <input id="bf-patient-name" class="bf-input" type="text" placeholder="[YOUR FULL NAME]" />
+        <div class="bf-card-full" id="bf-letter" tabindex="-1" role="region" aria-labelledby="bf-letter-heading">
+          <h2 id="bf-letter-heading">4. Review your request letter</h2>
+          <p class="bf-sub">Check the hospital, dates and charges before sending through the hospital’s secure channel. The letter requests an itemized bill and application instructions. It does not submit an application or open a dispute.</p>
+          <label class="bf-check-item bf-choice">
+            <input type="checkbox" id="bf-include-details" autocomplete="off" aria-controls="bf-identity" />
+            <span>Include personal details in the letter. Leave unchecked to fill in the placeholders later.</span>
+          </label>
+          <fieldset id="bf-identity" class="bf-path" disabled hidden>
+            <legend>Optional details for this letter</legend>
+            <div class="bf-form-row">
+              <div>
+                <label for="bf-patient-name">Patient or guarantor</label>
+                <input id="bf-patient-name" class="bf-input" type="text" autocomplete="off" spellcheck="false" maxlength="120" />
+              </div>
+              <div>
+                <label for="bf-account-number">Account or claim</label>
+                <input id="bf-account-number" class="bf-input" type="text" autocomplete="off" spellcheck="false" maxlength="120" />
+              </div>
+              <div>
+                <label for="bf-service-date">Date of service</label>
+                <input id="bf-service-date" class="bf-input" type="date" autocomplete="off" />
+              </div>
             </div>
-            <div>
-              <label for="bf-account-number">Account / Claim # (Optional)</label>
-              <input id="bf-account-number" class="bf-input" type="text" placeholder="[PATIENT ACCOUNT / CLAIM NUMBER]" />
-            </div>
-            <div>
-              <label for="bf-service-date">Date of Service (Optional)</label>
-              <input id="bf-service-date" class="bf-input" type="text" placeholder="[DATE OF SERVICE]" />
-            </div>
-          </div>
+          </fieldset>
+          <textarea id="bf-packet-output" class="bf-packet-output" readonly autocomplete="off" spellcheck="false" aria-label="Request letter preview"></textarea>
+          <p class="bf-privacy">Copy saves the letter to your clipboard. Download saves a text file. Clearing the worksheet leaves those copies on your device.</p>
           <div class="bf-packet-actions">
-            <button type="button" id="bf-copy-packet" class="bf-cta-btn">Copy Dispute Packet</button>
-            <button type="button" id="bf-download-packet" class="btn-secondary">Download .txt Packet</button>
-            <span id="bf-packet-status" class="share-status" aria-live="polite"></span>
+            <button type="button" id="bf-copy-packet" class="bf-cta-btn">Copy letter</button>
+            <button type="button" id="bf-download-packet" class="btn-secondary">Download .txt</button>
+            <button type="button" id="bf-clear-letter" class="btn-secondary">Clear entries</button>
+            <span id="bf-packet-status" class="share-status" role="status"></span>
           </div>
-          <textarea id="bf-packet-output" class="bf-packet-output" readonly aria-label="Generated hospital bill dispute packet"></textarea>
         </div>
 
         <div class="bf-help-banner">
@@ -1638,7 +1715,12 @@ ${billFighterSource}
       const bfHospSel = document.getElementById('bf-hospital-select');
       const bfProcSel = document.getElementById('bf-procedure-select');
       const bfBilledEl = document.getElementById('bf-billed-amount');
-      const bfUseGrossBtn = document.getElementById('bf-use-gross-btn');
+      const bfPanel = document.getElementById('view-bill-fighter');
+      const bfConfirmCode = document.getElementById('bf-confirm-code');
+      const bfIncludeDetails = document.getElementById('bf-include-details');
+      const bfIdentity = document.getElementById('bf-identity');
+      const bfClearStatus = document.getElementById('bf-clear-status');
+      let bfContext = '';
       const bfHouseholdEl = document.getElementById('bf-household-size');
       const bfIncomeEl = document.getElementById('bf-annual-income');
       const bfStateSel = document.getElementById('bf-state');
@@ -1750,11 +1832,15 @@ ${billFighterSource}
       ];
 
       function setActiveTab(view) {
+        document.body?.classList?.toggle('bill-active', view === 'bill-fighter');
         tabs.forEach(([key, btnId, panelId]) => {
           const active = key === view;
           const btn = document.getElementById(btnId);
           const panel = document.getElementById(panelId);
-          if (btn) btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (btn) {
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            btn.tabIndex = active ? 0 : -1;
+          }
           if (panel) panel.classList.toggle('hidden', !active);
         });
       }
@@ -1781,7 +1867,7 @@ ${billFighterSource}
         compare: 'Copy link to this comparison',
         single: 'Copy link to this lookup',
         coverage: 'Copy link to this page',
-        'bill-fighter': 'Copy link to Bill Fighter'
+        'bill-fighter': 'Copy blank worksheet link'
       };
 
       function updateHeading() {
@@ -1791,7 +1877,7 @@ ${billFighterSource}
           headingEl.textContent = d.heading;
           headingEl.classList.toggle('describes', !isDefault);
         }
-        document.title = d.title;
+        document.title = state.view === 'bill-fighter' ? 'Bill help · US Hospital Price Atlas' : d.title;
         copyShareBtn.textContent = COPY_LABELS[state.view] || COPY_LABELS.compare;
       }
 
@@ -1830,10 +1916,13 @@ ${billFighterSource}
           ? window.location.origin
           : '';
         const pathname = typeof window !== 'undefined' ? (window.location?.pathname || '/') : '/';
-        return origin + pathname + qs;
+        const online = origin.startsWith('https://') || origin.startsWith('http://');
+        const base = online ? origin + pathname : 'https://loopfunder.github.io/hospital-prices/';
+        return base + (state.view === 'bill-fighter' ? '?view=bill-fighter' : qs);
       }
 
       function pushUrlState(mode) {
+        if (bfContext && bfContext !== state.hospital + ':' + state.cpt) renderBillFighter();
         updateHeading();
         if (typeof window === 'undefined' || !window.history) return;
         const fn = mode === 'push' ? window.history.pushState : window.history.replaceState;
@@ -2553,94 +2642,93 @@ ${billFighterSource}
         }
       }
 
+      function updateIdentityFields() {
+        const hide = !bfIncludeDetails.checked;
+        bfIdentity.hidden = bfIdentity.disabled = hide;
+        if (hide) {
+          bfPatientNameEl.value = bfAccountNumEl.value = bfServiceDateEl.value = '';
+        }
+      }
+
+      function clearWorksheet(message = '') {
+        for (const field of bfPanel.querySelectorAll('input')) {
+          if (field.type === 'checkbox') field.checked = false;
+          else field.value = '';
+        }
+        bfStateSel.value = bfCoverage.value = '';
+        bfYearSel.value = DEFAULT_FPL_YEAR;
+        updateCoverage();
+        updateIdentityFields();
+        bfPacketOutputEl.value = '';
+        bfClearStatus.textContent = message;
+      }
+
+      function renderCharge(hospital, meta, record) {
+        const procedure = {
+          code: meta.code, label: meta.label,
+          cash: record.cash_price, min: record.min_negotiated,
+          max: record.max_negotiated, gross: record.gross_charge
+        };
+        const available = [procedure.cash, procedure.min, procedure.max, procedure.gross].some(Number.isFinite);
+        bfBilledEl.disabled = bfConfirmCode.disabled = !available;
+        document.getElementById('bf-charge-item').textContent = 'CPT ' + meta.code + ' · ' + meta.label;
+        const label = 'I matched the code, hospital, service setting, units and included fees. Compare this charge and include it in my letter.';
+        document.getElementById('bf-confirm-label').textContent = label;
+        const audit = auditBillCharge({
+          procedure, billedAmount: bfBilledEl.value, confirmedMatch: bfConfirmCode.checked
+        });
+        const metric = (label, value, delta) => {
+          const difference = delta == null ? '' : delta === 0 ? 'Same amount' :
+            'Your charge is ' + fmtMoney(Math.abs(delta)) + (delta > 0 ? ' higher' : ' lower');
+          return '<div class="bf-mini-metric"><div class="bf-mini-label">' + label + '</div>' +
+            '<div class="bf-mini-val">' + esc(fmtMoney(value) || 'Not recorded') + '</div>' +
+            (difference ? '<div class="bf-delta">' + esc(difference) + '</div>' : '') + '</div>';
+        };
+        const prompt = !available
+          ? 'No comparable prices are recorded for this code. Ask for an itemized statement.'
+          : audit ? 'Comparing ' + fmtMoney(audit.billedAmount) + ' with published prices for CPT ' + meta.code + '.'
+          : bfBilledEl.validity.badInput || (bfBilledEl.value && usdCents(bfBilledEl.value) === null)
+            ? 'Check the amount. Use $0 or more with up to two decimal places.'
+            : 'Enter a charge and confirm the match to compare it. You can skip this step.';
+        const output =
+          '<div role="status">' + esc(prompt) + '</div>' +
+          '<div class="bf-audit-grid">' +
+          metric('Cash price', procedure.cash, audit?.overCashDollars) +
+          metric('Gross charge', procedure.gross, audit?.vsGrossDollars) +
+          metric('Negotiated minimum', procedure.min, audit?.overMinDollars) +
+          metric('Negotiated maximum', procedure.max, audit?.overMaxDollars) +
+          '</div><div class="bf-date">' + sourceLink(hospital.source_url, 'Hospital price file') +
+          ' · Atlas record ' + esc(hospital.record_date || 'undated') + '</div>';
+        if (bfAuditOutEl.innerHTML !== output) bfAuditOutEl.innerHTML = output;
+        return audit;
+      }
+
       function renderBillFighter() {
         if (!bfAuditOutEl || !bfCharityOutEl || !bfNsaOutEl || !bfPacketOutputEl) return;
-        const h = hospitalById.get(bfHospSel?.value || state.hospital) || hospitals[0];
-        if (!h) return;
-        const code = bfProcSel?.value || state.cpt;
-        const meta = procByCode.get(code) || procedures[0];
-        const rec = h.procedures?.[meta.code] || {};
+        const h = hospitalById.get(state.hospital);
+        const meta = procByCode.get(state.cpt);
+        if (!h || !meta) return;
+        const context = h.hospital_id + ':' + meta.code;
+        if (bfContext && bfContext !== context) {
+          clearWorksheet('New selection. Previous entries cleared.');
+        }
+        bfContext = context;
+        bfHospSel.value = h.hospital_id;
+        bfProcSel.value = meta.code;
+        bfPacketStatusEl.textContent = '';
         const policy = charityById.get(h.hospital_id) || {
           hospital_id: h.hospital_id, hospital_name: h.hospital_name,
           notes: 'Policy metadata pending verification.'
         };
-
-        // 1. Price Benchmark Audit
-        const rawBilled = bfBilledEl ? String(bfBilledEl.value).trim() : '';
-        const billedNum = rawBilled === '' ? NaN : Number(rawBilled);
-        const procBench = {
-          code: meta.code,
-          label: meta.label,
-          cash: rec.cash_price ?? null,
-          min: rec.min_negotiated ?? null,
-          max: rec.max_negotiated ?? null,
-          gross: rec.gross_charge ?? null
-        };
-        const audit = Number.isFinite(billedNum) && billedNum >= 0
-          ? auditBillCharge({ billedAmount: billedNum, procedure: procBench })
-          : null;
-
-        if (!audit) {
-          bfAuditOutEl.innerHTML =
-            '<div style="color:var(--ink-muted);">Enter a quoted or billed dollar charge (&gt;= $0) above to audit against CMS price benchmarks for <strong>' +
-            esc(h.hospital_name) + '</strong>.</div>';
-        } else {
-          const pillCls = audit.flags.includes('EXCEEDS_MAX_NEGOTIATED') || audit.flags.includes('EXCEEDS_GROSS_CHARGE')
-            ? 'bf-pill bf-pill-warn'
-            : audit.flags.includes('WITHIN_CASH_BENCHMARK')
-              ? 'bf-pill bf-pill-free'
-              : 'bf-pill bf-pill-discount';
-          let pillText = 'Compared against CMS MRF benchmarks';
-          if (audit.flags.includes('EXCEEDS_GROSS_CHARGE')) {
-            pillText = 'Flag: Billed amount exceeds published Gross Charge';
-          } else if (audit.flags.includes('EXCEEDS_MAX_NEGOTIATED')) {
-            pillText = 'Flag: Above highest negotiated insurer rate';
-          } else if (audit.flags.includes('ABOVE_CASH_RATE') && audit.overCashDollars !== null) {
-            pillText = '+' + (fmtMoney(audit.overCashDollars) || '') + ' (+' + audit.overCashPct + '%) above CMS cash price';
-          } else if (audit.flags.includes('WITHIN_CASH_BENCHMARK')) {
-            pillText = 'At or below published CMS cash benchmark';
-          }
-
-          const negRange =
-            audit.benchmarks.min !== null && audit.benchmarks.max !== null
-              ? esc(fmtMoney(audit.benchmarks.min)) + ' – ' + esc(fmtMoney(audit.benchmarks.max))
-              : 'Not published';
-
-          bfAuditOutEl.innerHTML =
-            '<span class="' + pillCls + '">' + esc(pillText) + '</span>' +
-            '<div class="bf-audit-grid">' +
-            '<div class="bf-mini-metric"><div class="bf-mini-label">CMS Cash Price</div><div class="bf-mini-val">' + esc(fmtMoney(audit.benchmarks.cash) || 'N/A') + '</div></div>' +
-            '<div class="bf-mini-metric"><div class="bf-mini-label">Insurer Range</div><div class="bf-mini-val" style="font-size:13px;">' + negRange + '</div></div>' +
-            '<div class="bf-mini-metric"><div class="bf-mini-label">Gross Charge</div><div class="bf-mini-val">' + esc(fmtMoney(audit.benchmarks.gross) || 'N/A') + '</div></div>' +
-            '</div>' +
-            '<div style="color:var(--ink-muted);font-size:12px;">' +
-            'Source: <a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Official CMS MRF</a>' +
-            ' · SHA-256: <code>' + esc(String(h.source_sha256 || '').slice(0, 16)) + '…</code></div>';
-        }
-
+        const audit = renderCharge(h, meta, h.procedures?.[meta.code] || {});
         renderAssistance(policy);
-
         const nsaResult = renderBillingRights();
-
-        // 4. Local Dispute Packet
-        const packetText = generateDisputePacket({
-          hospital: {
-            hospital_id: h.hospital_id,
-            name: h.hospital_name,
-            city: h.city,
-            state: h.state,
-            source_url: h.source_url,
-            last_updated: h.record_date || 'N/A'
-          },
-          policy,
-          audit,
-          nsaResult,
-          patientName: bfPatientNameEl?.value?.trim() || '[YOUR FULL NAME]',
-          accountNumber: bfAccountNumEl?.value?.trim() || '[PATIENT ACCOUNT / CLAIM NUMBER]',
-          serviceDate: bfServiceDateEl?.value?.trim() || '[DATE OF SERVICE]',
-          todayDate: localCalendarDate()
+        bfPacketOutputEl.value = generateDisputePacket({
+          hospital: h, policy, audit, nsaResult,
+          includeIdentifiers: bfIncludeDetails.checked,
+          patientName: bfPatientNameEl.value, accountNumber: bfAccountNumEl.value,
+          serviceDate: bfServiceDateEl.value
         });
-        bfPacketOutputEl.value = packetText;
       }
 
       function openBillFighter(hospitalId, cptCode) {
@@ -2659,7 +2747,9 @@ ${billFighterSource}
         pushUrlState('push');
         const panelEl = document.getElementById('view-bill-fighter');
         if (panelEl && typeof panelEl.scrollIntoView === 'function') {
-          panelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          bfHospSel?.focus({ preventScroll: true });
+          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          panelEl.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
         }
       }
 
@@ -2687,9 +2777,21 @@ ${billFighterSource}
       }
 
       // Tabs
-      tabs.forEach(([key, btnId]) => {
+      tabs.forEach(([key, btnId], index) => {
         const btn = document.getElementById(btnId);
         if (!btn) return;
+        btn.addEventListener('keydown', (event) => {
+          const destination = {
+            ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            ArrowRight: (index + 1) % tabs.length,
+            Home: 0, End: tabs.length - 1
+          }[event.key];
+          if (!Number.isInteger(destination)) return;
+          event.preventDefault();
+          const target = document.getElementById(tabs[destination][1]);
+          target.focus();
+          target.click();
+        });
         btn.addEventListener('click', () => {
           state.view = key;
           setActiveTab(key);
@@ -2739,14 +2841,35 @@ ${billFighterSource}
         });
       }
 
-      if (bfUseGrossBtn) {
-        bfUseGrossBtn.addEventListener('click', () => {
-          const h = hospitalById.get(bfHospSel?.value || state.hospital) || hospitals[0];
-          const rec = h?.procedures?.[bfProcSel?.value || state.cpt];
-          const sample = rec?.gross_charge ?? rec?.max_negotiated ?? rec?.cash_price ?? 3500;
-          if (bfBilledEl) bfBilledEl.value = String(Math.round(sample));
+      function jumpToSection(target) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+      }
+
+      if (bfIncludeDetails) {
+        bfServiceDateEl.max = localCalendarDate();
+        bfIncludeDetails.addEventListener('change', () => {
+          updateIdentityFields();
           renderBillFighter();
         });
+        bfPanel.querySelectorAll('[data-bf-jump]').forEach((button) => {
+          button.addEventListener('click', () => jumpToSection(document.getElementById(button.dataset.bfJump)));
+        });
+        for (const id of ['bf-clear', 'bf-clear-letter']) {
+          document.getElementById(id).addEventListener('click', () => {
+            clearWorksheet('Entries cleared. The hospital and procedure remain selected.');
+            renderBillFighter();
+            if (id === 'bf-clear-letter') bfPacketStatusEl.textContent = 'Entries cleared.';
+          });
+        }
+        // Prevent form history from restoring private values in a cached page.
+        window.addEventListener('pagehide', () => {
+          clearWorksheet();
+          renderBillFighter();
+        });
+        bfPanel.addEventListener('input', () => { bfClearStatus.textContent = ''; });
+        updateIdentityFields();
       }
 
       if (bfCoverage) {
@@ -2759,6 +2882,7 @@ ${billFighterSource}
 
       [
         bfBilledEl,
+        bfConfirmCode,
         bfHouseholdEl,
         bfIncomeEl,
         bfStateSel,
@@ -2784,30 +2908,33 @@ ${billFighterSource}
           try {
             if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
               await navigator.clipboard.writeText(text);
-              if (bfPacketStatusEl) bfPacketStatusEl.textContent = 'Dispute packet copied.';
+              if (bfPacketStatusEl && bfPacketOutputEl.value === text) bfPacketStatusEl.textContent = 'Letter copied to your clipboard.';
               return;
             }
           } catch {
             // fallback status
           }
-          if (bfPacketStatusEl) bfPacketStatusEl.textContent = 'Select and copy the packet text below.';
+          if (bfPacketOutputEl?.value === text) {
+            bfPacketOutputEl.focus();
+            bfPacketOutputEl.select();
+            if (bfPacketStatusEl) bfPacketStatusEl.textContent = 'Copy the selected letter using your device controls.';
+          }
         });
       }
 
       if (bfDownloadPacketBtn) {
         bfDownloadPacketBtn.addEventListener('click', () => {
           const text = bfPacketOutputEl?.value || '';
-          const hId = bfHospSel?.value || state.hospital || 'hospital';
           const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'bill-dispute-' + hId + '.txt';
+          a.download = 'billing-request.txt';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          if (bfPacketStatusEl) bfPacketStatusEl.textContent = 'Downloaded bill-dispute-' + hId + '.txt.';
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          if (bfPacketStatusEl) bfPacketStatusEl.textContent = 'Requested download of billing-request.txt.';
         });
       }
 
@@ -2923,7 +3050,8 @@ ${billFighterSource}
             return;
           }
           try {
-            await navigator.share({ title: document.title, text: headingEl ? headingEl.textContent : document.title, url: shareUrl });
+            const text = state.view === 'bill-fighter' ? 'Open a blank bill worksheet' : headingEl?.textContent || document.title;
+            await navigator.share({ title: document.title, text, url: shareUrl });
             shareStatusEl.textContent = '';
           } catch (err) {
             if (err && err.name === 'AbortError') return;

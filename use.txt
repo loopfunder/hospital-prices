@@ -43,3 +43,6 @@ Workflow
 3. For hospital assistance, fetch exports.charity_care.url (data/charity-care.json). Check tax_status and verified_at, preserve nulls and verify the policy before using a threshold. The hospital determines eligibility.
 4. Verify downloaded files against their declared sha256 hashes and preserve the mandatory harm_notice and CREDITS.txt attribution.
 5. Open https://loopfunder.github.io/hospital-prices/?view=bill-fighter in a browser to run the 100% client-side Price Benchmark Audit, HHS FPL Screener, coverage-specific billing questions, and a draft request letter. A self-pay comparison uses a written estimate and bill from the same provider. The letter does not initiate a federal dispute.
+
+6. A blank worksheet link includes no patient input. Keep private answers out of URLs. Confirm the facility, service code, setting, units and fees before comparing a charge. The atlas date describes the repository record. Check price effective dates with the hospital.
+7. The letter omits household information. Patient identifiers require explicit inclusion. Clear entries erases worksheet values and leaves any downloads or clipboard copies on the device.

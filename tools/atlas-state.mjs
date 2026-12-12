@@ -280,7 +280,7 @@ export function describeAtlasState(state, data, { isDefault = false } = {}) {
   if (state?.view === 'coverage') return make('US metro coverage and open hospital slots');
   if (state?.view === 'bill-fighter') {
     const bfHosp = allHospitals.find((x) => x.hospital_id === state?.hospital);
-    return make('Free Bill Fighter & 501(r) Charity Care' + (bfHosp ? ' · ' + bfHosp.hospital_name : ''));
+    return make('Free Bill Fighter' + (bfHosp ? ' · ' + bfHosp.hospital_name : ''));
   }
   if (!proc) return home;
   const procText = proc.label + ' (CPT ' + proc.code + ')';

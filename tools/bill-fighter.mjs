@@ -14,6 +14,7 @@ export const DEFAULT_FPL_YEAR = '2026';
 export const HHS_FPL_GUIDELINES = Object.freeze({
   '2026': Object.freeze({
     year: '2026',
+    noticeUrl: 'https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00760.pdf',
     sourceUrl: 'https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines',
     contiguous: Object.freeze({ base1: 15960, perAdditional: 5680 }),
     AK: Object.freeze({ base1: 19950, perAdditional: 7100 }),
@@ -21,6 +22,7 @@ export const HHS_FPL_GUIDELINES = Object.freeze({
   }),
   '2025': Object.freeze({
     year: '2025',
+    noticeUrl: 'https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf',
     sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf',
     contiguous: Object.freeze({ base1: 15650, perAdditional: 5500 }),
     AK: Object.freeze({ base1: 19550, perAdditional: 6880 }),
@@ -28,60 +30,64 @@ export const HHS_FPL_GUIDELINES = Object.freeze({
   })
 });
 
+export const GUIDANCE_CHECKED_AT = '2026-12-11';
+export const ASSISTANCE_SOURCES = Object.freeze({
+  policy: 'https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4',
+  charges: 'https://www.irs.gov/charities-non-profits/limitation-on-charges-section-501r5',
+  collections: 'https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6'
+});
+
+const LOWER_48_DC = new Set(
+  'AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY 48DC'.split(' ')
+);
+
 export function getFplRegion(stateCode) {
   const code = String(stateCode ?? '').trim().toUpperCase();
   if (code === 'AK' || code === 'ALASKA') return 'AK';
   if (code === 'HI' || code === 'HAWAII') return 'HI';
-  return 'contiguous';
+  return LOWER_48_DC.has(code) ? 'contiguous' : null;
 }
 
-export function getFplThreshold(householdSize, stateCode = 'TX', year = DEFAULT_FPL_YEAR) {
-  const table = HHS_FPL_GUIDELINES[String(year ?? DEFAULT_FPL_YEAR)];
-  if (!table) return null;
-  const parsedSize = Number(householdSize);
-  if (!Number.isFinite(parsedSize) || parsedSize < 1) return null;
-  const size = Math.floor(parsedSize);
+// Accept a real zero and at most two decimal places. Empty HTML controls
+// must never be interpreted as a zero-dollar income or a zero-dollar bill.
+function usdCents(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const text = String(value).trim();
+  if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(text)) return null;
+  const [whole, fraction = ''] = text.split('.');
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function getFplThreshold(householdSize, stateCode, year = DEFAULT_FPL_YEAR) {
   const region = getFplRegion(stateCode);
-  const band = table[region];
-  return band.base1 + (size - 1) * band.perAdditional;
+  const table = HHS_FPL_GUIDELINES[year];
+  const band = table?.[region];
+  if (!band || !/^\d+$/.test(String(householdSize).trim())) return null;
+  const size = Number(householdSize);
+  if (!Number.isSafeInteger(size) || size < 1) return null;
+  const amount = band.base1 + (size - 1) * band.perAdditional;
+  return Number.isSafeInteger(amount * 100) ? amount : null;
 }
 
-export function calculateFplPct({
-  householdSize,
-  annualIncome,
-  state = 'TX',
-  year = DEFAULT_FPL_YEAR
-} = {}) {
-  const table = HHS_FPL_GUIDELINES[String(year ?? DEFAULT_FPL_YEAR)];
-  if (!table) return null;
-  const income = Number(annualIncome);
-  if (!Number.isFinite(income) || income < 0) return null;
-  const size = Number(householdSize);
-  if (!Number.isFinite(size) || size < 1) return null;
-
-  const region = getFplRegion(state);
-  const fplDollars = getFplThreshold(size, state, year);
-  if (!fplDollars) return null;
-
-  const exactPct = (income / fplDollars) * 100;
-  const fplPct = Math.round(exactPct * 10) / 10;
-
+export function calculateFplPct({ householdSize, annualIncome, state, year = DEFAULT_FPL_YEAR } = {}) {
+  const incomeCents = usdCents(annualIncome);
+  const fplDollars = getFplThreshold(householdSize, state, year);
+  if (incomeCents === null || fplDollars === null) return null;
+  const table = HHS_FPL_GUIDELINES[year];
+  const exactPct = incomeCents / fplDollars;
   return {
     year: table.year,
-    region,
-    state: String(state || 'TX').trim().toUpperCase(),
-    householdSize: Math.floor(size),
-    annualIncome: Math.round(income * 100) / 100,
+    region: getFplRegion(state),
+    state: String(state).trim().toUpperCase(),
+    householdSize: Number(householdSize),
+    annualIncome: incomeCents / 100,
     fplDollars,
-    fplPct,
+    fplPct: Math.round(exactPct * 10) / 10,
     fplPctExact: exactPct,
-    sourceUrl: table.sourceUrl
+    sourceUrl: table.sourceUrl,
+    noticeUrl: table.noticeUrl
   };
-}
-
-function fmtUsd(value) {
-  if (!Number.isFinite(value)) return 'N/A';
-  return '$' + Math.round(value).toLocaleString('en-US');
 }
 
 function fmtUsdExact(value) {
@@ -99,28 +105,29 @@ function pctDiff(billed, benchmark) {
   return Math.round(((billed - benchmark) / benchmark) * 1000) / 10;
 }
 
-export function auditBillCharge({ billedAmount, procedure } = {}) {
-  const billed = Number(billedAmount);
-  if (!Number.isFinite(billed) || billed < 0 || !procedure || typeof procedure !== 'object') {
-    return null;
-  }
+export function auditBillCharge({ billedAmount, procedure, confirmedMatch = true } = {}) {
+  const cents = usdCents(billedAmount);
+  if (confirmedMatch !== true || cents === null || !procedure) return null;
+  const billed = cents / 100;
+  const price = (value) => Number.isFinite(value) && value >= 0 ? value : null;
+  const cash = price(procedure.cash);
+  const min = price(procedure.min);
+  const max = price(procedure.max);
+  const gross = price(procedure.gross);
+  if ([cash, min, max, gross].every((value) => value === null)) return null;
 
-  const cash = Number.isFinite(procedure.cash) ? procedure.cash : null;
-  const min = Number.isFinite(procedure.min) ? procedure.min : null;
-  const max = Number.isFinite(procedure.max) ? procedure.max : null;
-  const gross = Number.isFinite(procedure.gross) ? procedure.gross : null;
-
-  const overCashDollars = cash !== null ? Math.round((billed - cash) * 100) / 100 : null;
+  const difference = (value) => value === null ? null : (cents - Math.round(value * 100)) / 100;
+  const overCashDollars = difference(cash);
   const overCashPct = cash !== null ? pctDiff(billed, cash) : null;
   const ratioToCash = cash !== null && cash > 0 ? Math.round((billed / cash) * 100) / 100 : null;
 
-  const overMinDollars = min !== null ? Math.round((billed - min) * 100) / 100 : null;
+  const overMinDollars = difference(min);
   const overMinPct = min !== null ? pctDiff(billed, min) : null;
 
-  const overMaxDollars = max !== null ? Math.round((billed - max) * 100) / 100 : null;
+  const overMaxDollars = difference(max);
   const overMaxPct = max !== null ? pctDiff(billed, max) : null;
 
-  const vsGrossDollars = gross !== null ? Math.round((billed - gross) * 100) / 100 : null;
+  const vsGrossDollars = difference(gross);
   const vsGrossPct = gross !== null ? pctDiff(billed, gross) : null;
 
   const flags = [];
@@ -147,333 +154,274 @@ export function auditBillCharge({ billedAmount, procedure } = {}) {
   };
 }
 
-export function screenCharityCare({
-  policy,
-  householdSize,
-  annualIncome,
-  state = 'TX',
-  year = DEFAULT_FPL_YEAR
-} = {}) {
-  if (!policy || typeof policy !== 'object') return null;
-
-  const fpl = calculateFplPct({
-    householdSize,
-    annualIncome,
-    state: state || policy.state || 'TX',
-    year
-  });
-  if (!fpl) return null;
-
+// Policy provenance, links and application instructions are available even
+// when a visitor does not supply any household information.
+export function getAssistanceGuide(policy = {}) {
   const is501r = policy.tax_status === 'nonprofit_501r';
-  const statutoryFloorDays = is501r ? 240 : null;
-  const windowDays =
-    typeof policy.application_window_days === 'number'
-      ? policy.application_window_days
-      : statutoryFloorDays;
-
-  const freePct = typeof policy.free_care_fpl_pct === 'number' ? policy.free_care_fpl_pct : null;
-  const discPct = typeof policy.discount_fpl_pct === 'number' ? policy.discount_fpl_pct : null;
-
-  const statutoryRights = [];
-  if (is501r) {
-    statutoryRights.push(
-      'IRS Section 501(r) (26 CFR 1.501(r)-4 to -6) requires written Financial Assistance Policies for nonprofit hospitals.'
-    );
-    statutoryRights.push(
-      `Minimum 240-day application period from the first post-discharge billing statement (26 CFR 1.501(r)-6).${
-        windowDays && windowDays > 240 ? ` This hospital policy specifies ${windowDays} days.` : ''
-      }`
-    );
-    statutoryRights.push(
-      'Extraordinary collection actions (credit reporting, lawsuits, wage garnishment) require 120+ days notice after initial bill and must stop while a 501(r) application is pending.'
-    );
-  }
-  if (policy.agb_cap_applies) {
-    statutoryRights.push(
-      'AGB cap applies (26 CFR 1.501(r)-5): FAP-eligible patients cannot be charged more than Amounts Generally Billed to insured patients for emergency or medically necessary care.'
-    );
-  }
-
-  let tier = 'policy_manual_check';
-  let headline = 'Check hospital Financial Assistance Policy & hardship rules';
-  let summary = '';
-
-  if (policy.tax_status === 'for_profit' && !policy.fap_url) {
-    tier = 'no_501r_policy';
-    headline = 'For-profit facility — no IRS 501(r) Financial Assistance Policy published';
-    summary =
-      `Household income is ${fpl.fplPct}% of the ${fpl.year} HHS FPL (${fmtUsd(fpl.fplDollars)} for household of ${fpl.householdSize}). ` +
-      'This hospital does not publish an IRS 501(r) charity care policy on its website. Focus on itemized billing audit, published CMS cash price negotiation, and No Surprises Act checks.';
-  } else if (freePct !== null && fpl.fplPctExact <= freePct) {
-    tier = 'free_care_likely';
-    headline = `Likely eligible for 100% free care (income ${fpl.fplPct}% <= ${freePct}% FPL)`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr for a household of ${fpl.householdSize} in ${fpl.state} ` +
-      `(${fpl.fplPct}% of ${fpl.year} HHS FPL), household income falls within this hospital's verified ${freePct}% FPL free-care threshold` +
-      (is501r ? ' under IRS 501(r).' : ' under hospital policy.');
-  } else if (discPct !== null && fpl.fplPctExact <= discPct) {
-    tier = 'discount_care_likely';
-    headline = `Likely eligible for financial assistance discount (income ${fpl.fplPct}% <= ${discPct}% FPL)`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr for a household of ${fpl.householdSize} in ${fpl.state} ` +
-      `(${fpl.fplPct}% of ${fpl.year} HHS FPL), household income is above free care` +
-      (freePct !== null ? ` (${freePct}% FPL)` : '') +
-      ` and within the verified ${discPct}% FPL discount threshold` +
-      (policy.agb_cap_applies ? ', with charges capped at Amounts Generally Billed (AGB).' : '.');
-  } else if (freePct === null && discPct === null) {
-    tier = 'policy_manual_check';
-    headline = 'Official FPL thresholds require direct review of hospital policy';
-    summary =
-      `Household income is ${fpl.fplPct}% of ${fpl.year} HHS FPL (${fmtUsd(fpl.fplDollars)} for household of ${fpl.householdSize}). ` +
-      'Exact numeric FPL cutoffs were not directly confirmed in machine-readable form for this hospital; review the official policy link and submit a 501(r) financial assistance application if experiencing financial hardship.';
-  } else {
-    tier = 'above_standard_fpl';
-    headline = `Above standard FPL cutoff (${fpl.fplPct}% > ${discPct ?? freePct}% FPL) — check hardship / self-pay rules`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr (${fpl.fplPct}% of ${fpl.year} HHS FPL), household income exceeds the standard ${discPct ?? freePct}% FPL threshold. ` +
-      'Many hospitals still offer catastrophic/medical-indigence waivers when medical bills exceed a percentage of income, or uninsured self-pay discounts benchmarked to CMS cash prices.';
-  }
-
+  const verified = policy.fap_verified === true;
+  const threshold = (n) => verified && Number.isFinite(n) && n >= 0 ? n : null;
+  const statutoryRights = is501r ? [
+    'For hospitals subject to IRS Section 501(r), ask for the financial assistance policy, application and list of covered providers. Separate clinician bills may have different rules.',
+    'The application period generally extends at least 240 days after the first post-discharge bill is provided. It may be longer. Ask the hospital for the date that applies to your care.',
+    'Before most extraordinary collection actions, the hospital generally must wait at least 120 days after that first statement. Separate written notice is generally required at least 30 days before the action.',
+    'A timely, complete application requires the hospital to suspend extraordinary collection actions while it decides. If paperwork is incomplete, ask what to send and when.',
+    'For eligible patients, emergency and other medically necessary care is subject to a limit based on amounts generally billed to insured patients.'
+  ] : [];
   return {
-    tier,
-    headline,
-    summary,
-    fpl,
-    taxStatus: policy.tax_status,
-    freeCareFplPct: freePct,
-    discountFplPct: discPct,
-    applicationWindowDays: windowDays,
-    statutoryFloorDays,
-    agbCapApplies: Boolean(policy.agb_cap_applies),
+    taxStatus: policy.tax_status || null,
+    freeCareFplPct: threshold(policy.free_care_fpl_pct),
+    discountFplPct: threshold(policy.discount_fpl_pct),
+    applicationWindowDays: verified ? policy.application_window_days ?? null : null,
+    statutoryFloorDays: is501r ? 240 : null,
+    agbCapApplies: verified && policy.agb_cap_applies === true,
     fapUrl: policy.fap_url || null,
     sourceUrl: policy.source_url || null,
     sourceSha256: policy.source_sha256 || null,
+    policyVerifiedAt: verified ? policy.verified_at || null : null,
+    guidanceCheckedAt: GUIDANCE_CHECKED_AT,
     notes: policy.notes || '',
     statutoryRights
   };
 }
 
-export function checkNoSurprisesAct({
-  isEmergency = false,
-  isAirAmbulance = false,
-  isOonAtInNetworkFacility = false,
-  isUninsuredOverGfe = false,
-  hasConsentWaiverSigned = false
-} = {}) {
-  const triggers = [];
-  const warnings = [];
+export function screenCharityCare({ policy, householdSize, annualIncome, state, year = DEFAULT_FPL_YEAR } = {}) {
+  if (!policy || typeof policy !== 'object') return null;
+  const fpl = calculateFplPct({ householdSize, annualIncome, state, year });
+  if (!fpl) return null;
+  const guide = getAssistanceGuide(policy);
+  // FPL dollars times the recorded percentage gives a threshold in cents.
+  // A rounded percentage is suitable for display only.
+  const limit = (pct) => pct === null ? null : Math.round(fpl.fplDollars * pct);
+  const free = limit(guide.freeCareFplPct);
+  const discount = limit(guide.discountFplPct);
+  const income = usdCents(annualIncome);
+  const summary = 'Annual income of ' + fmtUsdExact(fpl.annualIncome) + ' is about ' + fpl.fplPct +
+    '% of the ' + fpl.year + ' HHS guideline of ' + fmtUsdExact(fpl.fplDollars) +
+    ' for a household of ' + fpl.householdSize + '.';
 
-  if (isEmergency) {
-    triggers.push({
-      code: 'NSA_EMERGENCY',
-      citation: '42 U.S.C. § 300gg-111(a)',
-      title: 'Emergency Care Balance-Billing Ban',
-      summary:
-        'Federal law prohibits out-of-network emergency departments and providers from balance billing patients above in-network cost-sharing, and prohibits prior authorization requirements. Post-stabilization waivers cannot bypass emergency protections.'
-    });
+  // Keep existing tier IDs for consumers. The labels describe comparisons,
+  // never eligibility decisions. The hospital determines covered services.
+  let tier = 'policy_manual_check';
+  let headline = 'No income threshold recorded. Ask the hospital for its current policy.';
+  if (policy.tax_status === 'for_profit' && !guide.fapUrl) {
+    tier = 'no_501r_policy';
+    headline = 'No policy link recorded. Ask billing about financial assistance and self-pay options.';
+  } else if (free !== null && income <= free) {
+    tier = 'free_care_likely';
+    headline = 'At or below the recorded free care threshold';
+  } else if (discount !== null && income <= discount) {
+    tier = 'discount_care_likely';
+    headline = 'Within the recorded discount threshold';
+  } else if (free !== null || discount !== null) {
+    tier = 'above_standard_fpl';
+    headline = 'Above the recorded threshold. Ask about hardship assistance.';
   }
-
-  if (isAirAmbulance) {
-    triggers.push({
-      code: 'NSA_AIR_AMBULANCE',
-      citation: '42 U.S.C. § 300gg-112',
-      title: 'Out-of-Network Air Ambulance Protection',
-      summary:
-        'Privately insured patients are protected from surprise balance bills for out-of-network air ambulance transports and only owe in-network cost-sharing amounts (ground ambulance is covered only where state law applies).'
-    });
-  }
-
-  if (isOonAtInNetworkFacility) {
-    const ancillaryText = hasConsentWaiverSigned
-      ? 'If you were given a notice-and-consent form, note that consent waivers are INVALID for emergency care and for ancillary specialists (anesthesiology, radiology, pathology, neonatology, assistant surgeons, hospitalists, or diagnostic labs) or when no in-network option was available.'
-      : 'Out-of-network providers delivering non-emergency care at an in-network hospital or ambulatory surgical center cannot balance bill above in-network cost-sharing without valid written notice and consent meeting strict federal rules (never valid for ancillary specialists).';
-
-    triggers.push({
-      code: 'NSA_OON_AT_IN_NETWORK_FACILITY',
-      citation: '42 U.S.C. § 300gg-111(b)',
-      title: 'Out-of-Network Provider at In-Network Hospital',
-      summary: ancillaryText
-    });
-  }
-
-  if (isUninsuredOverGfe) {
-    triggers.push({
-      code: 'NSA_GOOD_FAITH_ESTIMATE',
-      citation: '42 U.S.C. § 300gg-136',
-      title: 'Uninsured / Self-Pay Good Faith Estimate Dispute ($400+ Rule)',
-      summary:
-        'Uninsured and self-pay patients billed at least $400 above a written Good Faith Estimate can trigger the federal Patient-Provider Dispute Resolution (PPDR) process within 120 calendar days of receiving the initial bill.'
-    });
-  }
-
-  if (hasConsentWaiverSigned && !isEmergency && !isOonAtInNetworkFacility) {
-    warnings.push(
-      'You indicated a consent waiver was signed. Check whether the provider was an ancillary specialist (radiology, anesthesia, pathology, ER) or delivered emergency care — federal law bars waivers in those situations.'
-    );
-  }
-
   return {
-    protected: triggers.length > 0,
-    triggers,
-    warnings,
-    complaintUrl: 'https://www.cms.gov/nosurprises/consumers'
+    ...guide, fpl, tier, headline, summary,
+    freeCareIncome: free === null ? null : free / 100,
+    discountIncome: discount === null ? null : discount / 100
   };
 }
 
-export function generateDisputePacket({
-  hospital,
-  policy,
-  audit,
-  charityResult,
-  nsaResult,
-  patientName = '[YOUR FULL NAME]',
-  accountNumber = '[PATIENT ACCOUNT / CLAIM NUMBER]',
-  serviceDate = '[DATE OF SERVICE]',
-  todayDate = null
+export const BILLING_RIGHTS = Object.freeze({
+  insured: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/insurance',
+  selfPay: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/without-insurance',
+  dispute: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill',
+  rule: 'https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620'
+});
+
+function localCalendarDate() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+
+const DAY_MS = 86400000;
+function calendarDay(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const utc = Date.parse(value + 'T00:00:00Z');
+  if (!Number.isFinite(utc) || new Date(utc).toISOString().slice(0, 10) !== value) return null;
+  return utc / DAY_MS;
+}
+
+// CMS consumer guidance asks for the printed date. The federal regulation
+// addresses receipt. Show an early planning marker, never a filing decision.
+export function compareGoodFaithEstimate({
+  estimate, bill, sameProvider, writtenEstimate, toldProvider, recentCare,
+  initialBillDate, today = localCalendarDate()
 } = {}) {
-  const dateLabel = todayDate || new Date().toISOString().slice(0, 10);
-  const hospitalName = hospital?.name || policy?.hospital_name || '[HOSPITAL NAME]';
-  const cityState = [hospital?.city, hospital?.state || policy?.state].filter(Boolean).join(', ');
-  const mrfUrl = hospital?.source_url || '(not recorded)';
-  const mrfDate = hospital?.last_updated || 'N/A';
-
-  const lines = [];
-  lines.push(`Date: ${dateLabel}`);
-  lines.push(`To: Patient Financial Services / Billing Department`);
-  lines.push(`${hospitalName}${cityState ? ' (' + cityState + ')' : ''}`);
-  lines.push(`Patient / Guarantor: ${patientName}`);
-  lines.push(`Account / Claim Reference: ${accountNumber}`);
-  lines.push(`Date(s) of Service: ${serviceDate}`);
-  lines.push('');
-
-  const subjectParts = ['Request for Itemized Bill'];
-  if (audit) subjectParts.push(`CMS Price Benchmark Audit (CPT ${audit.code})`);
-  if (charityResult && (policy?.tax_status === 'nonprofit_501r' || policy?.fap_url)) {
-    subjectParts.push(
-      policy?.tax_status === 'nonprofit_501r'
-        ? 'IRS 501(r) Financial Assistance Screening'
-        : 'Financial Assistance Review'
-    );
+  const result = { difference: null, calendarDays: null, planningDate: null };
+  const step = (status, nextStep) => ({ ...result, status, nextStep });
+  if (sameProvider !== true) {
+    return step('check-provider', 'Match one provider or facility on both documents. Compare other providers separately.');
   }
-  if (nsaResult?.protected) subjectParts.push('Federal No Surprises Act Notice');
+  const estimated = usdCents(estimate);
+  const billed = usdCents(bill);
+  if (estimated === null || billed === null) {
+    return step('check-amounts', 'Enter both totals in dollars and cents. Leave missing amounts blank.');
+  }
+  const difference = billed - estimated;
+  result.difference = difference / 100;
+  if (difference < 40000) {
+    return step('below-amount', 'The difference is below the $400 test. Ask for an itemized bill if a charge looks wrong.');
+  }
+  if (writtenEstimate !== true || toldProvider !== true || recentCare !== true) {
+    return step('check-history', 'Check the care date, your self-pay notice and the written estimate with CMS before relying on this comparison.');
+  }
+  const issued = calendarDay(initialBillDate);
+  const now = calendarDay(today);
+  if (issued === null || now === null || issued > now || initialBillDate < '2022-01-01') {
+    return step('check-date', 'Check the date on the initial bill, from January 1, 2022 through today. Contact CMS promptly if you are unsure.');
+  }
+  result.calendarDays = now - issued;
+  result.planningDate = new Date((issued + 120) * DAY_MS).toISOString().slice(0, 10);
+  if (result.calendarDays > 120) {
+    return step('check-timing', 'The printed date is over 120 days ago. Contact CMS promptly about receipt timing and options.');
+  }
+  return step('review-with-cms', 'The amount reaches the $400 test. Review the other conditions with CMS now. Keep the estimate and first bill together.');
+}
 
-  lines.push(`RE: ${subjectParts.join(' & ')}`);
-  lines.push('');
-  lines.push('Dear Patient Financial Services Team,');
-  lines.push('');
-  lines.push(
-    `I am writing regarding the balance billed for services rendered at ${hospitalName} on ${serviceDate} (Account: ${accountNumber}). ` +
-      'Please place a temporary hold on billing escalation, interest, or external collections while the requests below are reviewed.'
-  );
-  lines.push('');
+export function checkNoSurprisesAct({
+  coverage, estimate, isEmergency = false, isAirAmbulance = false,
+  isOonAtInNetworkFacility = false, isUninsuredOverGfe = false, hasConsentWaiverSigned = false
+} = {}) {
+  const triggers = [];
+  const warnings = [];
+  // Existing integrations can still supply prompts without a coverage field.
+  // The interactive tool always requires a separate path for each type of bill.
+  const legacy = coverage === undefined;
+  const insured = legacy || coverage === 'private';
+  const comparison = coverage === 'self-pay' ? compareGoodFaithEstimate(estimate) : null;
 
-  // Section 1: Itemized bill & CMS benchmark audit
-  lines.push('1. FORMAL REQUEST FOR COMPLETE ITEMIZED STATEMENT & CODING REVIEW');
-  lines.push(
-    'Please provide a complete, line-item itemized statement showing every CPT/HCPCS code, ICD-10 diagnosis code, NDC drug code, and revenue code billed, along with documentation supporting any facility fees.'
-  );
+  if (insured && isEmergency) {
+    triggers.push({
+      code: 'NSA_EMERGENCY',
+      citation: '42 U.S.C. §§ 300gg-111(a), 300gg-131',
+      title: 'Emergency care',
+      summary: 'Ask the plan to check in-network cost sharing for covered emergency care. Special notice and consent conditions can apply to post-stabilization services.'
+    });
+  }
+  if (insured && isAirAmbulance) {
+    triggers.push({
+      code: 'NSA_AIR_AMBULANCE',
+      citation: '42 U.S.C. §§ 300gg-112, 300gg-135',
+      title: 'Out-of-network air ambulance',
+      summary: 'For covered air transport, check whether the plan used in-network cost sharing. Ground ambulance rules differ.'
+    });
+  }
+  if (insured && isOonAtInNetworkFacility) {
+    triggers.push({
+      code: 'NSA_OON_AT_IN_NETWORK_FACILITY',
+      citation: '42 U.S.C. §§ 300gg-111(b), 300gg-132',
+      title: 'Out-of-network clinician at an in-network facility',
+      summary: 'Check whether network protections apply. A notice and consent form cannot waive protections for certain services such as anesthesiology and radiology.'
+    });
+  }
+  if (comparison?.status === 'review-with-cms' || (legacy && isUninsuredOverGfe)) {
+    triggers.push({
+      code: 'NSA_GOOD_FAITH_ESTIMATE',
+      citation: '42 U.S.C. §§ 300gg-136, 300gg-137 and 45 CFR § 149.620',
+      title: 'Self-pay estimate review',
+      summary: 'Ask why charges differ from the written good faith estimate for this provider. Check the separate federal patient-provider dispute process with CMS.'
+    });
+  }
+  if (insured && hasConsentWaiverSigned) {
+    warnings.push('Request a copy of the notice and consent form. Ask your plan whether consent was permitted for these services and whether the timing and other requirements were met.');
+  }
+  return {
+    protected: triggers.length > 0, // legacy indicator for review prompts only
+    triggers, warnings, comparison,
+    complaintUrl: comparison || (legacy && isUninsuredOverGfe) ? BILLING_RIGHTS.dispute : BILLING_RIGHTS.insured
+  };
+}
+
+function letterField(value, placeholder) {
+  const oneLine = String(value ?? '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
+  return oneLine.slice(0, 120) || placeholder;
+}
+
+export function generateDisputePacket({
+  hospital, policy, audit, nsaResult, includeIdentifiers = false,
+  patientName, accountNumber, serviceDate, todayDate = null
+} = {}) {
+  if (hospital?.hospital_id && policy?.hospital_id && hospital.hospital_id !== policy.hospital_id) policy = null;
+  const dateLabel = todayDate || localCalendarDate();
+  const hospitalName = hospital?.hospital_name || hospital?.name || policy?.hospital_name || '[HOSPITAL NAME]';
+  const cityState = [hospital?.city, hospital?.state || policy?.state].filter(Boolean).join(', ');
+  const mrfUrl = hospital?.source_url;
+  const recordDate = hospital?.record_date || 'date unknown';
+  const include = includeIdentifiers === true;
+  const name = letterField(include ? patientName : null, '[YOUR FULL NAME]');
+  const account = letterField(include ? accountNumber : null, '[PATIENT ACCOUNT / CLAIM NUMBER]');
+  const service = include && calendarDay(serviceDate) !== null && serviceDate <= dateLabel
+    ? serviceDate : '[DATE OF SERVICE]';
+
+  const lines = [
+    dateLabel, 'Patient Financial Services / Billing Department',
+    hospitalName + (cityState ? ' (' + cityState + ')' : ''),
+    'Patient or guarantor — ' + name, 'Account or claim — ' + account, 'Date of service — ' + service, '',
+    'Request for an itemized bill and financial assistance information', '',
+    'Dear Patient Financial Services Team,', '',
+    'Please review this account and let me know whether you can pause collection activity while you respond.', '',
+    '1. ITEMIZED STATEMENT AND CHARGE REVIEW',
+    'Please send an itemized statement with service dates, billing codes, units, facility fees, payments, insurance adjustments and the remaining balance. Please identify any separately billed providers.'
+  ];
 
   if (audit) {
-    lines.push('');
-    lines.push(
-      `CMS Hospital Price Transparency Benchmark Comparison (45 CFR Part 180) for CPT ${audit.code} (${audit.label}):`
-    );
-    lines.push(`- Billed / Quoted Charge Entered: ${fmtUsdExact(audit.billedAmount)}`);
-    if (audit.benchmarks.cash !== null) {
-      const diffTxt =
-        audit.overCashDollars > 0
-          ? ` (+${fmtUsdExact(audit.overCashDollars)} / +${audit.overCashPct}% above published cash rate)`
-          : ' (at or below published cash rate)';
-      lines.push(`- Hospital Published Discounted Cash Price: ${fmtUsdExact(audit.benchmarks.cash)}${diffTxt}`);
-    }
-    if (audit.benchmarks.min !== null && audit.benchmarks.max !== null) {
-      lines.push(
-        `- Hospital Published Negotiated Insurer Range: ${fmtUsdExact(audit.benchmarks.min)} to ${fmtUsdExact(audit.benchmarks.max)}`
-      );
-      if (audit.overMaxDollars !== null && audit.overMaxDollars > 0) {
-        lines.push(
-          `  * Note: The billed amount exceeds the hospital's highest published commercial negotiated rate by ${fmtUsdExact(audit.overMaxDollars)}.`
-        );
-      }
-    }
-    if (audit.benchmarks.gross !== null) {
-      lines.push(`- Hospital Published Gross Charge: ${fmtUsdExact(audit.benchmarks.gross)}`);
-    }
-    lines.push(
-      `Source: ${hospitalName} CMS machine-readable price transparency file (dated ${mrfDate}): ${mrfUrl}`
-    );
-    if (audit.benchmarks.cash !== null && audit.billedAmount > audit.benchmarks.cash) {
-      lines.push(
-        `Request: If no third-party insurer adjustment has already reduced my balance below ${fmtUsdExact(audit.benchmarks.cash)}, please adjust the patient responsibility to at most your published discounted cash rate of ${fmtUsdExact(audit.benchmarks.cash)}.`
-      );
-    }
+    const price = audit.benchmarks;
+    lines.push('', 'For CPT ' + audit.code + (audit.label ? ' (' + audit.label + ')' : '') +
+      ', the facility charge I entered is ' + fmtUsdExact(audit.billedAmount) + '.');
+    lines.push('Please confirm whether the service, setting, units and included fees match the hospital’s public price record.');
+    if (price.cash !== null) lines.push('- Published cash price ' + fmtUsdExact(price.cash));
+    if (price.gross !== null) lines.push('- Gross charge before discounts ' + fmtUsdExact(price.gross));
+    if (price.min !== null) lines.push('- Lowest recorded negotiated rate ' + fmtUsdExact(price.min));
+    if (price.max !== null) lines.push('- Highest recorded negotiated rate ' + fmtUsdExact(price.max));
+    lines.push('Please explain which rate and adjustments applied to my account and how my balance was calculated.');
   }
 
-  // Section 2: 501(r) / Charity Care
+  // A request for documents is separate from applying. Leave income and
+  // household details in the local comparison, outside the outgoing letter.
   lines.push('');
-  lines.push(
-    policy?.tax_status === 'nonprofit_501r'
-      ? '2. IRS SECTION 501(r) FINANCIAL ASSISTANCE APPLICATION & COLLECTION HOLD'
-      : '2. FINANCIAL ASSISTANCE & CASH-RATE ADJUSTMENT REQUEST'
-  );
-
-  if (charityResult && policy?.tax_status === 'for_profit' && !policy?.fap_url) {
-    lines.push(
-      `${hospitalName} operates as a for-profit hospital without a published IRS 501(r) charity care policy. ` +
-        'Accordingly, I request consideration for your prompt-pay / uninsured self-pay discount aligned with your published CMS cash price benchmark and an interest-free payment plan.'
-    );
+  lines.push('2. FINANCIAL ASSISTANCE INFORMATION');
+  lines.push('Please send your current financial assistance policy, application form, deadline, list of covered providers and instructions for submitting supporting documents securely.');
+  if (policy?.tax_status === 'nonprofit_501r') {
+    lines.push('Please explain how IRS Section 501(r) applies to this account, including any limit on charges for eligible patients. Please confirm how to complete an application and how its review would affect collections.');
   } else {
-    if (policy?.tax_status === 'nonprofit_501r') {
-      const windowTxt = charityResult?.applicationWindowDays ?? 240;
-      lines.push(
-        `Under IRS Section 501(r) (26 CFR 1.501(r)-4 through 1.501(r)-6), as a tax-exempt hospital facility, ${hospitalName} must evaluate timely financial assistance applications (federal minimum 240 days from first post-discharge statement; recorded policy window: ${windowTxt} days), halt any extraordinary collection actions while under review, and cap charges to FAP-eligible patients at Amounts Generally Billed (AGB) per 26 CFR 1.501(r)-5.`
-      );
-    } else if (policy?.fap_url) {
-      lines.push(
-        `Pursuant to ${hospitalName}'s Financial Assistance Policy${policy.agb_cap_applies ? ' (including its Amounts Generally Billed cap)' : ''}, please send a Financial Assistance Application and evaluate my account for relief.`
-      );
-    }
-    if (charityResult) {
-      lines.push(
-        `Preliminary Household Screening Summary (${charityResult.fpl.year} HHS FPL): Household size ${charityResult.fpl.householdSize} in ${charityResult.fpl.state}, gross annual income ${fmtUsdExact(charityResult.fpl.annualIncome)} = ${charityResult.fpl.fplPct}% of HHS FPL (${fmtUsdExact(charityResult.fpl.fplDollars)} threshold). Assessment: ${charityResult.headline}.`
-      );
-    }
-    if (policy?.fap_url) {
-      lines.push(`Official Financial Assistance Page: ${policy.fap_url}`);
-    }
+    lines.push('Please explain any available hardship, self-pay discount or payment plan options and how to request them.');
   }
+  if (policy?.fap_url) lines.push('Financial assistance information: ' + policy.fap_url);
 
-  // Section 3: No Surprises Act
-  if (nsaResult?.protected) {
+  if (nsaResult?.triggers?.length) {
     lines.push('');
-    lines.push('3. FEDERAL NO SURPRISES ACT BALANCE-BILLING NOTICE (42 U.S.C. § 300gg-111 / § 300gg-136)');
-    lines.push(
-      'Based on the care circumstances noted below, federal balance-billing and/or Good Faith Estimate protections appear to apply:'
-    );
-    for (const t of nsaResult.triggers) {
-      lines.push(`- ${t.title} (${t.citation}): ${t.summary}`);
+    lines.push('3. REQUEST FOR BILLING REVIEW');
+    lines.push('Please explain how you evaluated the following billing questions on my account.');
+    for (const t of nsaResult.triggers) lines.push('- ' + t.title + ' (' + t.citation + ')');
+    if (nsaResult.triggers.some(t => t.code === 'NSA_GOOD_FAITH_ESTIMATE')) {
+      lines.push('Please reconcile the itemized charges with the written good faith estimate for your services. This letter does not start a federal dispute.');
     }
-    lines.push(
-      `If out-of-network balance billing or a >= $400 Good Faith Estimate variance is involved, I reserve my right to escalate via CMS No Surprises Help Desk (${nsaResult.complaintUrl}).`
-    );
+    if (nsaResult.warnings?.length) lines.push('Please provide a copy of any notice and consent documents used in determining my charges.');
+    lines.push('CMS guidance reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + nsaResult.complaintUrl);
   }
 
-  // Verified reference appendix
-  lines.push('');
-  lines.push('VERIFIED PUBLIC RECORD REFERENCES:');
-  lines.push(`- Hospital CMS MRF URL: ${mrfUrl}`);
-  if (policy?.fap_url) lines.push(`- Hospital FAP Page URL: ${policy.fap_url}`);
+  if ((mrfUrl && audit) || policy?.source_url || policy?.tax_status === 'nonprofit_501r') lines.push('', 'SOURCES FOR THIS REQUEST');
+  if (mrfUrl && audit) {
+    lines.push('- Hospital price file, atlas record dated ' + recordDate + ' — ' + mrfUrl);
+    lines.push('- Federal charge definitions — https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-E/part-180/subpart-A/section-180.20');
+  }
+  if (policy?.tax_status === 'nonprofit_501r') {
+    lines.push('- IRS Section 501(r) financial assistance policies, reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + ASSISTANCE_SOURCES.policy);
+  }
   if (policy?.source_url) {
+    const label = policy.fap_url ? 'Financial assistance source' : 'Billing page';
     lines.push(
-      `- Verified Policy Document URL: ${policy.source_url}` +
+      `- ${label} (recorded ${policy.verified_at || 'date unknown'}) — ${policy.source_url}` +
         (policy?.source_sha256 ? ` (SHA-256: ${policy.source_sha256})` : '')
     );
   }
   lines.push('');
-  lines.push('Please confirm receipt in writing and pause any collection activity during your review.');
+  lines.push('Please confirm receipt in writing and tell me if you need more information.');
   lines.push('');
   lines.push('Sincerely,');
-  lines.push(patientName);
+  lines.push(name);
   lines.push('');
   lines.push(`[Generated locally via US Hospital Price Atlas Bill-Fighter — ${BILL_FIGHTER_DISCLAIMER}]`);
 

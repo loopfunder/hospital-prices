@@ -14,6 +14,7 @@ export const DEFAULT_FPL_YEAR = '2026';
 export const HHS_FPL_GUIDELINES = Object.freeze({
   '2026': Object.freeze({
     year: '2026',
+    noticeUrl: 'https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00760.pdf',
     sourceUrl: 'https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines',
     contiguous: Object.freeze({ base1: 15960, perAdditional: 5680 }),
     AK: Object.freeze({ base1: 19950, perAdditional: 7100 }),
@@ -21,6 +22,7 @@ export const HHS_FPL_GUIDELINES = Object.freeze({
   }),
   '2025': Object.freeze({
     year: '2025',
+    noticeUrl: 'https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf',
     sourceUrl: 'https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf',
     contiguous: Object.freeze({ base1: 15650, perAdditional: 5500 }),
     AK: Object.freeze({ base1: 19550, perAdditional: 6880 }),
@@ -28,60 +30,64 @@ export const HHS_FPL_GUIDELINES = Object.freeze({
   })
 });
 
+export const GUIDANCE_CHECKED_AT = '2026-12-11';
+export const ASSISTANCE_SOURCES = Object.freeze({
+  policy: 'https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4',
+  charges: 'https://www.irs.gov/charities-non-profits/limitation-on-charges-section-501r5',
+  collections: 'https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6'
+});
+
+const LOWER_48_DC = new Set(
+  'AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY 48DC'.split(' ')
+);
+
 export function getFplRegion(stateCode) {
   const code = String(stateCode ?? '').trim().toUpperCase();
   if (code === 'AK' || code === 'ALASKA') return 'AK';
   if (code === 'HI' || code === 'HAWAII') return 'HI';
-  return 'contiguous';
+  return LOWER_48_DC.has(code) ? 'contiguous' : null;
 }
 
-export function getFplThreshold(householdSize, stateCode = 'TX', year = DEFAULT_FPL_YEAR) {
-  const table = HHS_FPL_GUIDELINES[String(year ?? DEFAULT_FPL_YEAR)];
-  if (!table) return null;
-  const parsedSize = Number(householdSize);
-  if (!Number.isFinite(parsedSize) || parsedSize < 1) return null;
-  const size = Math.floor(parsedSize);
+// Accept a real zero and at most two decimal places. Empty HTML controls
+// must never be interpreted as a zero-dollar income or a zero-dollar bill.
+function usdCents(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const text = String(value).trim();
+  if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(text)) return null;
+  const [whole, fraction = ''] = text.split('.');
+  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+export function getFplThreshold(householdSize, stateCode, year = DEFAULT_FPL_YEAR) {
   const region = getFplRegion(stateCode);
-  const band = table[region];
-  return band.base1 + (size - 1) * band.perAdditional;
+  const table = HHS_FPL_GUIDELINES[year];
+  const band = table?.[region];
+  if (!band || !/^\d+$/.test(String(householdSize).trim())) return null;
+  const size = Number(householdSize);
+  if (!Number.isSafeInteger(size) || size < 1) return null;
+  const amount = band.base1 + (size - 1) * band.perAdditional;
+  return Number.isSafeInteger(amount * 100) ? amount : null;
 }
 
-export function calculateFplPct({
-  householdSize,
-  annualIncome,
-  state = 'TX',
-  year = DEFAULT_FPL_YEAR
-} = {}) {
-  const table = HHS_FPL_GUIDELINES[String(year ?? DEFAULT_FPL_YEAR)];
-  if (!table) return null;
-  const income = Number(annualIncome);
-  if (!Number.isFinite(income) || income < 0) return null;
-  const size = Number(householdSize);
-  if (!Number.isFinite(size) || size < 1) return null;
-
-  const region = getFplRegion(state);
-  const fplDollars = getFplThreshold(size, state, year);
-  if (!fplDollars) return null;
-
-  const exactPct = (income / fplDollars) * 100;
-  const fplPct = Math.round(exactPct * 10) / 10;
-
+export function calculateFplPct({ householdSize, annualIncome, state, year = DEFAULT_FPL_YEAR } = {}) {
+  const incomeCents = usdCents(annualIncome);
+  const fplDollars = getFplThreshold(householdSize, state, year);
+  if (incomeCents === null || fplDollars === null) return null;
+  const table = HHS_FPL_GUIDELINES[year];
+  const exactPct = incomeCents / fplDollars;
   return {
     year: table.year,
-    region,
-    state: String(state || 'TX').trim().toUpperCase(),
-    householdSize: Math.floor(size),
-    annualIncome: Math.round(income * 100) / 100,
+    region: getFplRegion(state),
+    state: String(state).trim().toUpperCase(),
+    householdSize: Number(householdSize),
+    annualIncome: incomeCents / 100,
     fplDollars,
-    fplPct,
+    fplPct: Math.round(exactPct * 10) / 10,
     fplPctExact: exactPct,
-    sourceUrl: table.sourceUrl
+    sourceUrl: table.sourceUrl,
+    noticeUrl: table.noticeUrl
   };
-}
-
-function fmtUsd(value) {
-  if (!Number.isFinite(value)) return 'N/A';
-  return '$' + Math.round(value).toLocaleString('en-US');
 }
 
 function fmtUsdExact(value) {
@@ -147,109 +153,72 @@ export function auditBillCharge({ billedAmount, procedure } = {}) {
   };
 }
 
-export function screenCharityCare({
-  policy,
-  householdSize,
-  annualIncome,
-  state = 'TX',
-  year = DEFAULT_FPL_YEAR
-} = {}) {
-  if (!policy || typeof policy !== 'object') return null;
-
-  const fpl = calculateFplPct({
-    householdSize,
-    annualIncome,
-    state: state || policy.state || 'TX',
-    year
-  });
-  if (!fpl) return null;
-
+// Policy provenance, links and application instructions are available even
+// when a visitor does not supply any household information.
+export function getAssistanceGuide(policy = {}) {
   const is501r = policy.tax_status === 'nonprofit_501r';
-  const statutoryFloorDays = is501r ? 240 : null;
-  const windowDays =
-    typeof policy.application_window_days === 'number'
-      ? policy.application_window_days
-      : statutoryFloorDays;
-
-  const freePct = typeof policy.free_care_fpl_pct === 'number' ? policy.free_care_fpl_pct : null;
-  const discPct = typeof policy.discount_fpl_pct === 'number' ? policy.discount_fpl_pct : null;
-
-  const statutoryRights = [];
-  if (is501r) {
-    statutoryRights.push(
-      'IRS Section 501(r) (26 CFR 1.501(r)-4 to -6) requires written Financial Assistance Policies for nonprofit hospitals.'
-    );
-    statutoryRights.push(
-      `Minimum 240-day application period from the first post-discharge billing statement (26 CFR 1.501(r)-6).${
-        windowDays && windowDays > 240 ? ` This hospital policy specifies ${windowDays} days.` : ''
-      }`
-    );
-    statutoryRights.push(
-      'Extraordinary collection actions (credit reporting, lawsuits, wage garnishment) require 120+ days notice after initial bill and must stop while a 501(r) application is pending.'
-    );
-  }
-  if (policy.agb_cap_applies) {
-    statutoryRights.push(
-      'AGB cap applies (26 CFR 1.501(r)-5): FAP-eligible patients cannot be charged more than Amounts Generally Billed to insured patients for emergency or medically necessary care.'
-    );
-  }
-
-  let tier = 'policy_manual_check';
-  let headline = 'Check hospital Financial Assistance Policy & hardship rules';
-  let summary = '';
-
-  if (policy.tax_status === 'for_profit' && !policy.fap_url) {
-    tier = 'no_501r_policy';
-    headline = 'For-profit facility — no IRS 501(r) Financial Assistance Policy published';
-    summary =
-      `Household income is ${fpl.fplPct}% of the ${fpl.year} HHS FPL (${fmtUsd(fpl.fplDollars)} for household of ${fpl.householdSize}). ` +
-      'This hospital does not publish an IRS 501(r) charity care policy on its website. Focus on itemized billing audit, published CMS cash price negotiation, and No Surprises Act checks.';
-  } else if (freePct !== null && fpl.fplPctExact <= freePct) {
-    tier = 'free_care_likely';
-    headline = `Likely eligible for 100% free care (income ${fpl.fplPct}% <= ${freePct}% FPL)`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr for a household of ${fpl.householdSize} in ${fpl.state} ` +
-      `(${fpl.fplPct}% of ${fpl.year} HHS FPL), household income falls within this hospital's verified ${freePct}% FPL free-care threshold` +
-      (is501r ? ' under IRS 501(r).' : ' under hospital policy.');
-  } else if (discPct !== null && fpl.fplPctExact <= discPct) {
-    tier = 'discount_care_likely';
-    headline = `Likely eligible for financial assistance discount (income ${fpl.fplPct}% <= ${discPct}% FPL)`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr for a household of ${fpl.householdSize} in ${fpl.state} ` +
-      `(${fpl.fplPct}% of ${fpl.year} HHS FPL), household income is above free care` +
-      (freePct !== null ? ` (${freePct}% FPL)` : '') +
-      ` and within the verified ${discPct}% FPL discount threshold` +
-      (policy.agb_cap_applies ? ', with charges capped at Amounts Generally Billed (AGB).' : '.');
-  } else if (freePct === null && discPct === null) {
-    tier = 'policy_manual_check';
-    headline = 'Official FPL thresholds require direct review of hospital policy';
-    summary =
-      `Household income is ${fpl.fplPct}% of ${fpl.year} HHS FPL (${fmtUsd(fpl.fplDollars)} for household of ${fpl.householdSize}). ` +
-      'Exact numeric FPL cutoffs were not directly confirmed in machine-readable form for this hospital; review the official policy link and submit a 501(r) financial assistance application if experiencing financial hardship.';
-  } else {
-    tier = 'above_standard_fpl';
-    headline = `Above standard FPL cutoff (${fpl.fplPct}% > ${discPct ?? freePct}% FPL) — check hardship / self-pay rules`;
-    summary =
-      `At ${fmtUsd(fpl.annualIncome)}/yr (${fpl.fplPct}% of ${fpl.year} HHS FPL), household income exceeds the standard ${discPct ?? freePct}% FPL threshold. ` +
-      'Many hospitals still offer catastrophic/medical-indigence waivers when medical bills exceed a percentage of income, or uninsured self-pay discounts benchmarked to CMS cash prices.';
-  }
-
+  const verified = policy.fap_verified === true;
+  const threshold = (n) => verified && Number.isFinite(n) && n >= 0 ? n : null;
+  const statutoryRights = is501r ? [
+    'For hospitals subject to IRS Section 501(r), ask for the financial assistance policy, application and list of covered providers. Separate clinician bills may have different rules.',
+    'The application period generally extends at least 240 days after the first post-discharge bill is provided. It may be longer. Ask the hospital for the date that applies to your care.',
+    'Before most extraordinary collection actions, the hospital generally must wait at least 120 days after that first statement. Separate written notice is generally required at least 30 days before the action.',
+    'A timely, complete application requires the hospital to suspend extraordinary collection actions while it decides. If paperwork is incomplete, ask what to send and when.',
+    'For eligible patients, emergency and other medically necessary care is subject to a limit based on amounts generally billed to insured patients.'
+  ] : [];
   return {
-    tier,
-    headline,
-    summary,
-    fpl,
-    taxStatus: policy.tax_status,
-    freeCareFplPct: freePct,
-    discountFplPct: discPct,
-    applicationWindowDays: windowDays,
-    statutoryFloorDays,
-    agbCapApplies: Boolean(policy.agb_cap_applies),
+    taxStatus: policy.tax_status || null,
+    freeCareFplPct: threshold(policy.free_care_fpl_pct),
+    discountFplPct: threshold(policy.discount_fpl_pct),
+    applicationWindowDays: verified ? policy.application_window_days ?? null : null,
+    statutoryFloorDays: is501r ? 240 : null,
+    agbCapApplies: verified && policy.agb_cap_applies === true,
     fapUrl: policy.fap_url || null,
     sourceUrl: policy.source_url || null,
     sourceSha256: policy.source_sha256 || null,
+    policyVerifiedAt: verified ? policy.verified_at || null : null,
+    guidanceCheckedAt: GUIDANCE_CHECKED_AT,
     notes: policy.notes || '',
     statutoryRights
+  };
+}
+
+export function screenCharityCare({ policy, householdSize, annualIncome, state, year = DEFAULT_FPL_YEAR } = {}) {
+  if (!policy || typeof policy !== 'object') return null;
+  const fpl = calculateFplPct({ householdSize, annualIncome, state, year });
+  if (!fpl) return null;
+  const guide = getAssistanceGuide(policy);
+  // FPL dollars times the recorded percentage gives a threshold in cents.
+  // A rounded percentage is suitable for display only.
+  const limit = (pct) => pct === null ? null : Math.round(fpl.fplDollars * pct);
+  const free = limit(guide.freeCareFplPct);
+  const discount = limit(guide.discountFplPct);
+  const income = usdCents(annualIncome);
+  const summary = 'Annual income of ' + fmtUsdExact(fpl.annualIncome) + ' is about ' + fpl.fplPct +
+    '% of the ' + fpl.year + ' HHS guideline of ' + fmtUsdExact(fpl.fplDollars) +
+    ' for a household of ' + fpl.householdSize + '.';
+
+  // Keep existing tier IDs for consumers. The labels describe comparisons,
+  // never eligibility decisions. The hospital determines covered services.
+  let tier = 'policy_manual_check';
+  let headline = 'No income threshold recorded. Ask the hospital for its current policy.';
+  if (policy.tax_status === 'for_profit' && !guide.fapUrl) {
+    tier = 'no_501r_policy';
+    headline = 'No policy link recorded. Ask billing about financial assistance and self-pay options.';
+  } else if (free !== null && income <= free) {
+    tier = 'free_care_likely';
+    headline = 'At or below the recorded free care threshold';
+  } else if (discount !== null && income <= discount) {
+    tier = 'discount_care_likely';
+    headline = 'Within the recorded discount threshold';
+  } else if (free !== null || discount !== null) {
+    tier = 'above_standard_fpl';
+    headline = 'Above the recorded threshold. Ask about hardship assistance.';
+  }
+  return {
+    ...guide, fpl, tier, headline, summary,
+    freeCareIncome: free === null ? null : free / 100,
+    discountIncome: discount === null ? null : discount / 100
   };
 }
 
@@ -324,7 +293,6 @@ export function generateDisputePacket({
   hospital,
   policy,
   audit,
-  charityResult,
   nsaResult,
   patientName = '[YOUR FULL NAME]',
   accountNumber = '[PATIENT ACCOUNT / CLAIM NUMBER]',
@@ -348,10 +316,10 @@ export function generateDisputePacket({
 
   const subjectParts = ['Request for Itemized Bill'];
   if (audit) subjectParts.push(`CMS Price Benchmark Audit (CPT ${audit.code})`);
-  if (charityResult && (policy?.tax_status === 'nonprofit_501r' || policy?.fap_url)) {
+  if (policy?.tax_status === 'nonprofit_501r' || policy?.fap_url) {
     subjectParts.push(
       policy?.tax_status === 'nonprofit_501r'
-        ? 'IRS 501(r) Financial Assistance Screening'
+        ? 'IRS 501(r) Financial Assistance Information'
         : 'Financial Assistance Review'
     );
   }
@@ -409,39 +377,17 @@ export function generateDisputePacket({
     }
   }
 
-  // Section 2: 501(r) / Charity Care
+  // A request for documents is separate from applying. Leave income and
+  // household details in the local comparison, outside the outgoing letter.
   lines.push('');
-  lines.push(
-    policy?.tax_status === 'nonprofit_501r'
-      ? '2. IRS SECTION 501(r) FINANCIAL ASSISTANCE APPLICATION & COLLECTION HOLD'
-      : '2. FINANCIAL ASSISTANCE & CASH-RATE ADJUSTMENT REQUEST'
-  );
-
-  if (charityResult && policy?.tax_status === 'for_profit' && !policy?.fap_url) {
-    lines.push(
-      `${hospitalName} operates as a for-profit hospital without a published IRS 501(r) charity care policy. ` +
-        'Accordingly, I request consideration for your prompt-pay / uninsured self-pay discount aligned with your published CMS cash price benchmark and an interest-free payment plan.'
-    );
+  lines.push('2. FINANCIAL ASSISTANCE INFORMATION');
+  lines.push('Please send your current financial assistance policy, application form, deadline, list of covered providers and instructions for submitting supporting documents securely.');
+  if (policy?.tax_status === 'nonprofit_501r') {
+    lines.push('Please explain how IRS Section 501(r) applies to this account, including any limit on charges for eligible patients. Please confirm how to complete an application and how its review would affect collections.');
   } else {
-    if (policy?.tax_status === 'nonprofit_501r') {
-      const windowTxt = charityResult?.applicationWindowDays ?? 240;
-      lines.push(
-        `Under IRS Section 501(r) (26 CFR 1.501(r)-4 through 1.501(r)-6), as a tax-exempt hospital facility, ${hospitalName} must evaluate timely financial assistance applications (federal minimum 240 days from first post-discharge statement; recorded policy window: ${windowTxt} days), halt any extraordinary collection actions while under review, and cap charges to FAP-eligible patients at Amounts Generally Billed (AGB) per 26 CFR 1.501(r)-5.`
-      );
-    } else if (policy?.fap_url) {
-      lines.push(
-        `Pursuant to ${hospitalName}'s Financial Assistance Policy${policy.agb_cap_applies ? ' (including its Amounts Generally Billed cap)' : ''}, please send a Financial Assistance Application and evaluate my account for relief.`
-      );
-    }
-    if (charityResult) {
-      lines.push(
-        `Preliminary Household Screening Summary (${charityResult.fpl.year} HHS FPL): Household size ${charityResult.fpl.householdSize} in ${charityResult.fpl.state}, gross annual income ${fmtUsdExact(charityResult.fpl.annualIncome)} = ${charityResult.fpl.fplPct}% of HHS FPL (${fmtUsdExact(charityResult.fpl.fplDollars)} threshold). Assessment: ${charityResult.headline}.`
-      );
-    }
-    if (policy?.fap_url) {
-      lines.push(`Official Financial Assistance Page: ${policy.fap_url}`);
-    }
+    lines.push('Please explain any available hardship, self-pay discount or payment plan options and how to request them.');
   }
+  if (policy?.fap_url) lines.push('Financial assistance information: ' + policy.fap_url);
 
   // Section 3: No Surprises Act
   if (nsaResult?.protected) {
@@ -460,12 +406,16 @@ export function generateDisputePacket({
 
   // Verified reference appendix
   lines.push('');
-  lines.push('VERIFIED PUBLIC RECORD REFERENCES:');
+  lines.push('SOURCES FOR THIS REQUEST');
   lines.push(`- Hospital CMS MRF URL: ${mrfUrl}`);
   if (policy?.fap_url) lines.push(`- Hospital FAP Page URL: ${policy.fap_url}`);
+  if (policy?.tax_status === 'nonprofit_501r') {
+    lines.push('- IRS Section 501(r) financial assistance policies, reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + ASSISTANCE_SOURCES.policy);
+  }
   if (policy?.source_url) {
+    const label = policy.fap_url ? 'Financial assistance source' : 'Billing page';
     lines.push(
-      `- Verified Policy Document URL: ${policy.source_url}` +
+      `- ${label} (recorded ${policy.verified_at || 'date unknown'}) — ${policy.source_url}` +
         (policy?.source_sha256 ? ` (SHA-256: ${policy.source_sha256})` : '')
     );
   }

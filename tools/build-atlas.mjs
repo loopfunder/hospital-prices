@@ -1057,6 +1057,7 @@ const html = `<!doctype html>
       gap: 12px;
       margin-bottom: 12px;
     }
+    .bf-form-row > * { min-width: 0; }
     .bf-input {
       width: 100%;
       max-width: 100%;
@@ -1088,6 +1089,14 @@ const html = `<!doctype html>
       font-size: 13px;
       line-height: 1.5;
     }
+    .bf-result-box { overflow-wrap: anywhere; }
+    .bf-result-box details { border-top: 1px solid var(--border); }
+    .bf-result-box summary { cursor: pointer; font-weight: 650; padding: 12px 0; }
+    .bf-result-box details ul { padding-left: 18px; }
+    .bf-result-box details li { margin-bottom: 7px; }
+    .bf-source-links { display: flex; flex-wrap: wrap; gap: 6px 15px; }
+    .bf-source-links a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+    .bf-date { margin: 6px 0 10px; font-size: 12px; color: var(--ink-muted); }
     .bf-audit-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -1179,6 +1188,7 @@ const html = `<!doctype html>
     }
     @media (max-width: 820px) {
       .bf-grid { grid-template-columns: 1fr; }
+      .bf-input { font-size: 16px; min-height: 44px; }
     }
     @media (max-width: 600px) {
       header { padding: 18px 14px 16px; }
@@ -1212,7 +1222,7 @@ const html = `<!doctype html>
       </div>
       <div class="hero-actions">
         <button type="button" id="header-bf-cta" class="bf-cta-btn">Fight a Bill / Check Charity Care →</button>
-        <span class="bf-cta-meta">100% client-side in your browser · Zero upload · Verified IRS 501(r) &amp; CMS price benchmarks</span>
+        <span class="bf-cta-meta">100% client-side in your browser · Zero upload · Hospital prices and financial assistance records</span>
       </div>
     </div>
   </header>
@@ -1400,46 +1410,44 @@ const html = `<!doctype html>
             <div id="bf-audit-output" class="bf-result-box"></div>
           </div>
 
-          <div class="bf-card">
-            <h2>2. IRS 501(r) Charity Care Screener</h2>
-            <p class="bf-sub">Check household Federal Poverty Level (HHS FPL) against this hospital's verified Financial Assistance Policy.</p>
+          <div class="bf-card" id="bf-assistance">
+            <h2>2. Check financial assistance</h2>
+            <p class="bf-sub">The hospital decides who qualifies. Its policy may use a percentage of the federal poverty level (FPL). Open the policy below even if you skip this comparison.</p>
             <div class="bf-form-row">
               <div>
-                <label for="bf-household-size">Household Size</label>
-                <input id="bf-household-size" class="bf-input" type="number" min="1" max="20" step="1" value="2" />
+                <label for="bf-household-size">Household size</label>
+                <input id="bf-household-size" class="bf-input" type="number" inputmode="numeric" min="1" step="1" autocomplete="off" aria-describedby="bf-assistance-note" />
               </div>
               <div>
-                <label for="bf-annual-income">Gross Annual Income ($)</label>
-                <input id="bf-annual-income" class="bf-input" type="number" min="0" step="100" value="38000" />
+                <label for="bf-annual-income">Annual income ($)</label>
+                <input id="bf-annual-income" class="bf-input" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off" aria-describedby="bf-assistance-note" />
               </div>
             </div>
             <div class="bf-form-row">
               <div>
-                <label for="bf-state">State (for AK/HI FPL rules)</label>
-                <select id="bf-state" class="bf-input">
-                  <option value="TX">TX (Texas)</option>
-                  <option value="CA">CA (California)</option>
-                  <option value="NY">NY (New York)</option>
-                  <option value="IL">IL (Illinois)</option>
-                  <option value="PA">PA (Pennsylvania)</option>
-                  <option value="GA">GA (Georgia)</option>
-                  <option value="AZ">AZ (Arizona)</option>
-                  <option value="MA">MA (Massachusetts)</option>
-                  <option value="WA">WA (Washington)</option>
-                  <option value="AK">AK (Alaska — higher FPL)</option>
-                  <option value="HI">HI (Hawaii — higher FPL)</option>
-                  <option value="OTHER">Other US State / DC</option>
+                <label for="bf-state">Household area</label>
+                <select id="bf-state" class="bf-input" autocomplete="off">
+                  <option value="">Choose area</option>
+                  <option value="48DC">48 + DC</option>
+                  <option value="AK">Alaska</option>
+                  <option value="HI">Hawaii</option>
+                  <option value="manual">Other / unsure</option>
                 </select>
               </div>
               <div>
-                <label for="bf-fpl-year">HHS FPL Year</label>
-                <select id="bf-fpl-year" class="bf-input">
-                  <option value="2026" selected>2026 HHS Guidelines</option>
-                  <option value="2025">2025 HHS Guidelines</option>
+                <label for="bf-fpl-year">HHS guideline year</label>
+                <select id="bf-fpl-year" class="bf-input" autocomplete="off">
+                  <option value="2026" selected>2026</option>
+                  <option value="2025">2025</option>
                 </select>
               </div>
             </div>
-            <div id="bf-charity-output" class="bf-result-box"></div>
+            <p class="bf-sub" id="bf-assistance-note">Use a whole number for household size. Check which year, household members and income the policy counts. Household details stay out of the letter.</p>
+            <div id="bf-charity-output" class="bf-result-box">
+              <div id="bf-income-comparison" role="status" aria-atomic="true"></div>
+              <div id="bf-policy-limits" class="bf-audit-grid"></div>
+              <div id="bf-policy-evidence"></div>
+            </div>
           </div>
         </div>
 
@@ -1472,7 +1480,7 @@ const html = `<!doctype html>
         </div>
 
         <div class="bf-card-full">
-          <h2>4. 1-Click Itemized Bill &amp; 501(r) Charity Care Dispute Packet</h2>
+          <h2>4. Request an itemized bill and financial assistance</h2>
           <p class="bf-sub">Generated 100% locally citing the exact hospital CMS MRF, published prices, official Financial Assistance Policy link, verified SHA-256, and statutory rules.</p>
           <div class="bf-form-row">
             <div>
@@ -1498,7 +1506,7 @@ const html = `<!doctype html>
 
         <div class="bf-help-banner">
           <div>
-            <strong>Missing your hospital?</strong> All verified hospital price files and 501(r) policies are community-maintained and CC0/Apache open.
+            <strong>Missing your hospital?</strong> Hospital price files and assistance records are community-maintained and CC0/Apache open.
           </div>
           <div class="bf-help-links">
             <a href="https://loopfunder.com/help-build/hospital-prices" target="_blank" rel="noopener noreferrer">Request or Extract a Hospital ↗</a>
@@ -1704,14 +1712,6 @@ ${billFighterSource}
         });
       }
 
-      function syncStateSelectorForHospital(hospitalId) {
-        if (!bfStateSel) return;
-        const h = hospitalById.get(hospitalId);
-        const st = (h?.state || 'TX').toUpperCase();
-        const hasOpt = Array.from(bfStateSel.options || []).some((o) => o.value === st);
-        bfStateSel.value = hasOpt ? st : 'OTHER';
-      }
-
       function syncControlsFromState() {
         setActiveTab(state.view);
         const targetHosp = hospitalById.has(state.hospital) ? state.hospital : defaultState.hospital;
@@ -1721,7 +1721,6 @@ ${billFighterSource}
         cmpSel.value = targetCpt;
         if (bfHospSel) bfHospSel.value = targetHosp;
         if (bfProcSel) bfProcSel.value = targetCpt;
-        syncStateSelectorForHospital(targetHosp);
         if (metroSel) metroSel.value = state.metro || '';
         citySel.value = state.city || '';
         const selectedSet = new Set(state.hospitals || []);
@@ -1864,18 +1863,18 @@ ${billFighterSource}
                 : pol.tax_status === 'public_district'
                   ? 'Public Hospital District'
                   : 'For-Profit Facility';
-            const tierBits = [];
-            if (pol.free_care_fpl_pct !== null) tierBits.push('100% free care <= ' + pol.free_care_fpl_pct + '% FPL');
-            if (pol.discount_fpl_pct !== null) tierBits.push('discounts up to ' + pol.discount_fpl_pct + '% FPL');
+            const tierBits = ['Policy record ' + (pol.verified_at || 'undated')];
+            if (pol.free_care_fpl_pct !== null) tierBits.push('free care threshold ' + pol.free_care_fpl_pct + '% FPL');
+            if (pol.discount_fpl_pct !== null) tierBits.push('discount threshold ' + pol.discount_fpl_pct + '% FPL');
             if (pol.application_window_days !== null) tierBits.push(pol.application_window_days + '-day application window');
             const fapLinkHtml = pol.fap_url
               ? ' · <a href="' + esc(pol.fap_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Official FAP Policy ↗</a>'
-              : ' · No 501(r) FAP published';
+              : ' · No policy link recorded';
             singleCharityCtaEl.innerHTML =
               '<div class="sc-info">' +
               '<div class="sc-title">Charity Care &amp; Bill-Fighter Status: ' + esc(statusLabel) + '</div>' +
               '<div style="color:var(--ink-muted);">' +
-              esc(tierBits.length > 0 ? tierBits.join(' · ') : pol.notes) +
+              esc(tierBits.join(' · ')) +
               fapLinkHtml +
               '</div></div>' +
               '<button type="button" class="bf-cta-btn" data-fight-hospital="' + esc(h.hospital_id) + '">Fight a Bill / Check Charity Care →</button>';
@@ -1936,7 +1935,7 @@ ${billFighterSource}
               '<td><a href="' + esc(h.source_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:12px;">Official MRF (v' + esc(h.template_version) + ')</a>' +
               '<div class="row-date">' + esc(recordDateText(h)) + '</div>' +
               '<div style="margin-top:4px;"><span class="hash" title="' + esc(h.source_sha256) + '">' + esc(h.source_sha256.slice(0, 16)) + '…</span></div>' +
-              '<button type="button" class="bf-inline-btn" data-fight-hospital="' + esc(h.hospital_id) + '">Fight bill / 501(r) →</button></td>' +
+              '<button type="button" class="bf-inline-btn" data-fight-hospital="' + esc(h.hospital_id) + '">Bill help →</button></td>' +
               '</tr>'
             );
           })
@@ -2369,6 +2368,70 @@ ${billFighterSource}
           .join('');
       }
 
+      function sourceLink(url, label) {
+        return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + ' ↗</a>';
+      }
+
+      function renderAssistance(policy) {
+        const guide = getAssistanceGuide(policy);
+        const year = bfYearSel.value;
+        const result = screenCharityCare({
+          policy, householdSize: bfHouseholdEl.value, annualIncome: bfIncomeEl.value,
+          state: bfStateSel.value, year
+        });
+        const comparison = document.getElementById('bf-income-comparison');
+        const incomplete = bfStateSel.value === 'manual'
+          ? 'Ask the hospital which guideline applies to your household.'
+          : 'Choose the area for your household and fill both fields to compare income.';
+        const invalid = !bfIncomeEl.validity.valid || !bfHouseholdEl.validity.valid ||
+          (bfIncomeEl.value && usdCents(bfIncomeEl.value) === null);
+        const message = result
+          ? '<strong>' + esc(result.headline) + '</strong><div>' + esc(result.summary) + '</div>'
+          : esc(invalid ? 'Use a positive whole household size and an income of $0 or more, to the cent.' : incomplete);
+        if (comparison.innerHTML !== message) comparison.innerHTML = message;
+
+        const limit = (title, pct, income) =>
+          '<div class="bf-mini-metric"><div class="bf-mini-label">' + title + '</div>' +
+          '<div class="bf-mini-val">' + (pct === null ? 'Not recorded' : esc(pct + '% FPL')) + '</div>' +
+          (income != null ? '<div>' + esc(fmtUsdExact(income)) + ' per year</div>' : '') + '</div>';
+        document.getElementById('bf-policy-limits').innerHTML =
+          limit('Free care threshold', guide.freeCareFplPct, result?.freeCareIncome) +
+          limit('Discount threshold', guide.discountFplPct, result?.discountIncome);
+
+        const sources = document.getElementById('bf-policy-evidence');
+        const key = policy.hospital_id + ':' + year;
+        if (sources.dataset.key === key) return;
+        sources.dataset.key = key;
+        const links = [];
+        if (guide.fapUrl) links.push(sourceLink(guide.fapUrl, 'Hospital policy'));
+        if (guide.sourceUrl && guide.sourceUrl !== guide.fapUrl) {
+          links.push(sourceLink(guide.sourceUrl, guide.fapUrl ? 'Source document' : 'Billing page'));
+        }
+        links.push(sourceLink(HHS_FPL_GUIDELINES[year].noticeUrl, year + ' HHS guideline'));
+        const rights = guide.statutoryRights;
+        const rightsHtml = rights.length
+          ? '<ul>' + rights.map((item) => '<li>' + esc(item) + '</li>').join('') + '</ul>' +
+            '<div class="bf-source-links">' +
+            sourceLink(ASSISTANCE_SOURCES.policy, 'IRS policy rules') +
+            sourceLink(ASSISTANCE_SOURCES.charges, 'Charge limits') +
+            sourceLink(ASSISTANCE_SOURCES.collections, 'Collection timing') + '</div>'
+          : '<p>Ask the facility for its own deadlines, charge limits, hardship process and list of covered providers.</p>';
+        sources.innerHTML =
+          '<div class="bf-source-links">' + links.join('') + '</div>' +
+          '<p class="bf-date">Policy record ' + esc(guide.policyVerifiedAt || 'undated') +
+          ' · Federal guidance reviewed ' + esc(guide.guidanceCheckedAt) + '</p>' +
+          (!guide.fapUrl ? '<p>No policy link recorded. Ask the billing office directly.</p>' : '') +
+          '<details><summary>How to apply and what to ask</summary>' +
+          '<p>Ask for the current form, the deadline for this bill, supporting documents and a secure way to submit them. Keep a dated copy.</p>' +
+          (guide.applicationWindowDays !== null
+            ? '<p>The policy record lists ' + esc(guide.applicationWindowDays) + ' days. Confirm the start date and any extensions.</p>' : '') +
+          rightsHtml + '</details>' +
+          '<details><summary>Hospital record and source notes</summary>' +
+          '<p>' + esc(guide.notes || 'No source notes recorded.') + '</p>' +
+          (guide.sourceSha256 ? '<p>Recorded SHA-256 <code>' + esc(guide.sourceSha256) + '</code></p>' : '') +
+          '</details>';
+      }
+
       function renderBillFighter() {
         if (!bfAuditOutEl || !bfCharityOutEl || !bfNsaOutEl || !bfPacketOutputEl) return;
         const h = hospitalById.get(bfHospSel?.value || state.hospital) || hospitals[0];
@@ -2377,18 +2440,7 @@ ${billFighterSource}
         const meta = procByCode.get(code) || procedures[0];
         const rec = h.procedures?.[meta.code] || {};
         const policy = charityById.get(h.hospital_id) || {
-          hospital_id: h.hospital_id,
-          hospital_name: h.hospital_name,
-          state: h.state || 'TX',
-          tax_status: 'nonprofit_501r',
-          fap_url: null,
-          fap_verified: false,
-          source_url: h.source_url,
-          source_sha256: null,
-          free_care_fpl_pct: null,
-          discount_fpl_pct: null,
-          application_window_days: null,
-          agb_cap_applies: false,
+          hospital_id: h.hospital_id, hospital_name: h.hospital_name,
           notes: 'Policy metadata pending verification.'
         };
 
@@ -2445,51 +2497,7 @@ ${billFighterSource}
             ' · SHA-256: <code>' + esc(String(h.source_sha256 || '').slice(0, 16)) + '…</code></div>';
         }
 
-        // 2. IRS 501(r) Charity Care Screener
-        const hhSize = Number(bfHouseholdEl?.value || 2);
-        const income = Number(bfIncomeEl?.value || 0);
-        const stCode = bfStateSel?.value || h.state || 'TX';
-        const fplYear = bfYearSel?.value || DEFAULT_FPL_YEAR;
-        const charityResult = screenCharityCare({
-          policy,
-          householdSize: hhSize,
-          annualIncome: income,
-          state: stCode,
-          year: fplYear
-        });
-
-        if (!charityResult) {
-          bfCharityOutEl.innerHTML = '<div style="color:var(--ink-muted);">Enter valid household size (>= 1) and annual income (>= $0).</div>';
-        } else {
-          const tierPillClass =
-            charityResult.tier === 'free_care_likely'
-              ? 'bf-pill bf-pill-free'
-              : charityResult.tier === 'discount_care_likely'
-                ? 'bf-pill bf-pill-discount'
-                : charityResult.tier === 'no_501r_policy'
-                  ? 'bf-pill bf-pill-warn'
-                  : 'bf-pill bf-pill-neutral';
-
-          const fapLinkHtml = charityResult.fapUrl
-            ? '<a href="' + esc(charityResult.fapUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;">Official Financial Assistance Policy ↗</a>'
-            : '<span style="color:var(--ink-muted);">No published 501(r) policy link</span>';
-
-          const rulesBits = [];
-          if (charityResult.freeCareFplPct !== null) rulesBits.push('Free care <= ' + charityResult.freeCareFplPct + '% FPL');
-          if (charityResult.discountFplPct !== null) rulesBits.push('Discount <= ' + charityResult.discountFplPct + '% FPL');
-          if (charityResult.applicationWindowDays !== null) rulesBits.push(charityResult.applicationWindowDays + '-day window');
-          if (charityResult.agbCapApplies) rulesBits.push('AGB cap applies');
-
-          bfCharityOutEl.innerHTML =
-            '<span class="' + tierPillClass + '">' + esc(charityResult.fpl.fplPct + '% of ' + charityResult.fpl.year + ' HHS FPL ($' + charityResult.fpl.fplDollars.toLocaleString('en-US') + ')') + '</span>' +
-            '<div style="font-weight:600;margin-bottom:4px;">' + esc(charityResult.headline) + '</div>' +
-            '<div style="color:var(--ink-muted);margin-bottom:8px;">' + esc(charityResult.summary) + '</div>' +
-            (rulesBits.length > 0 ? '<div style="margin-bottom:6px;"><strong>Verified Rules:</strong> ' + esc(rulesBits.join(' · ')) + '</div>' : '') +
-            '<div style="font-size:12px;color:var(--ink-muted);margin-bottom:6px;">' + esc(charityResult.notes) + '</div>' +
-            '<div style="font-size:12px;">' + fapLinkHtml +
-            (charityResult.sourceSha256 ? ' · Policy SHA-256: <code>' + esc(charityResult.sourceSha256.slice(0, 16)) + '…</code>' : '') +
-            '</div>';
-        }
+        renderAssistance(policy);
 
         // 3. No Surprises Act Checker
         const nsaResult = checkNoSurprisesAct({
@@ -2535,7 +2543,6 @@ ${billFighterSource}
           },
           policy,
           audit,
-          charityResult,
           nsaResult,
           patientName: bfPatientNameEl?.value?.trim() || '[YOUR FULL NAME]',
           accountNumber: bfAccountNumEl?.value?.trim() || '[PATIENT ACCOUNT / CLAIM NUMBER]',
@@ -2621,7 +2628,6 @@ ${billFighterSource}
         bfHospSel.addEventListener('change', () => {
           state.hospital = bfHospSel.value;
           hospSel.value = state.hospital;
-          syncStateSelectorForHospital(state.hospital);
           renderSingle();
           renderBillFighter();
           clearLinkNotice();

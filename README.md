@@ -2,19 +2,27 @@
 
 Live site & Bill-Fighter: https://loopfunder.github.io/hospital-prices/ (`?view=bill-fighter`)
 
-A `data-atlas` project extracting 10 common hospital CPT procedures from official **45 CFR Part 180** hospital Machine-Readable Files (MRFs) across the Top 10 US Metros and Texas into small (< 64 KiB), byte-deterministic, blind-agreed `CC0-1.0` JSON files, paired with a verified **IRS 501(r) Charity Care / Financial Assistance Policy** registry (`data/charity-care/`) and a 100% client-side **Free Bill-Fighter** toolkit.
+A `data-atlas` project extracting 10 common hospital CPT procedures from official **45 CFR Part 180** hospital Machine-Readable Files (MRFs) across the Top 10 US Metros and Texas into small (< 64 KiB), byte-deterministic, blind-agreed `CC0-1.0` JSON files, paired with a dated **Financial Assistance Policy** registry (`data/charity-care/`) and a 100% client-side **Free Bill-Fighter** toolkit.
 
 ## What Was Added & Built
 
-- **`data/charity-care/<hospital_id>.json` & `data/charity-care.json`:** 1:1 verified Financial Assistance Policy (FAP) metadata across all 46 hospitals (tax status, verified HTTPS FAP portal/document URLs, direct HTTP 200 SHA-256 hashes, confirmed free/discounted FPL thresholds with `null` where undisclosed, 240+ day application windows, and Amounts Generally Billed cap applicability).
+- **Dated policy snapshots** in `data/charity-care/<hospital_id>.json` and `data/charity-care.json` map one-to-one to the hospital records. Check `tax_status`, `verified_at`, source links and hashes. Unknown thresholds, application windows or missing policy URLs require follow-up.
 - **`tools/charity-care.mjs`:** Pure validator and compiler verifying 1:1 coverage with `data/hospitals/*.json`.
 - **`tools/bill-fighter.mjs`:** Zero-dependency ESM module shared between Node tests and the built browser app:
   - **2025 & 2026 HHS Federal Poverty Level (FPL) guidelines** (48 contiguous states + DC, Alaska, Hawaii)
   - **Price Benchmark Audit** comparing billed charges against published CMS Cash Price, Insured Min–Max Range, and Gross Charge
-  - **IRS 501(r) Charity Care Screener** (`26 CFR § 1.501(r)-4` to `-6`)
+  - **Household income comparison and nonprofit policy guidance** (`26 CFR § 1.501(r)-4` to `-6`)
   - **Federal No Surprises Act Checker** (`42 U.S.C. § 300gg-111`, `§ 300gg-112`, `§ 300gg-136`)
   - **1-Click Itemized Bill & Charity Care Dispute Packet** generator (Copy & `.txt` download, zero uploads)
 - **`index.html` (`tools/build-atlas.mjs` + `tools/atlas-state.mjs`):** Preserves `Single Hospital Lookup`, `Side-by-Side (Alphabetical)`, and `US Metro Coverage & Adapters` tabs (`?view=single`, `?view=compare`, `?view=coverage`) while adding a first-class **Bill Fighter** tab (`?view=bill-fighter`) and pre-selected CTAs on hospital views.
+
+## Financial assistance
+
+Federal guidance reviewed December 11, 2026. Each hospital snapshot has its own date. Open the policy without entering an income, or compare household income against the amounts on file. The hospital decides eligibility. Verify how it counts income and household members, which professionals it covers and which year applies.
+
+The calculations use [2025 HHS guidelines](https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf) or [2026 HHS guidelines](https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00760.pdf) for the selected household area. Comparisons use cents. The percentage rounds for display only. Missing information stays unknown. Existing API tier names are compatibility identifiers for income bands. No percentage grants or denies care.
+
+For covered tax-exempt hospitals, see IRS guidance on [financial assistance and covered providers](https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4), [limits on charges](https://www.irs.gov/charities-non-profits/limitation-on-charges-section-501r5) and [collection timing](https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6). A voluntary policy at a for-profit facility is handled separately. The letter asks for forms and deadlines. Household details stay out of the letter.
 
 ## Rebuild & Verify Locally
 

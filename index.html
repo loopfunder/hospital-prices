@@ -902,23 +902,33 @@
       .bf-audit-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="./shots/studio/theme.css">
 </head>
 <body>
+  <nav class="lf-nav" aria-label="Loopfunder">
+  <div class="lf-inner">
+    <a class="lf-brand" href="https://loopfunder.com/"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect width="44" height="44" rx="13" fill="#114a3b"/>
+  <g transform="rotate(-29 22 22)" stroke="#f9f7ef" stroke-width="3.5" stroke-linecap="round">
+    <path d="M22 22c-3-5-5-8-9-8a8 8 0 0 0 0 16c4.5 0 6.3-3.7 9-8s5-8 9-8a8 8 0 0 1 0 16c-2.4 0-4.3-1.1-5.8-3.2"/>
+    <circle cx="31" cy="22" r="2.4" stroke="none" fill="#ffd56b"/>
+  </g>
+</svg>Loopfunder</a>
+    <a class="lf-browse" href="https://loopfunder.com/help-build">All projects</a>
+    <a class="lf-board" href="https://loopfunder.com/help-build/hospital-prices">Project board <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+  </div>
+</nav>
   <header>
-    <div class="wrap">
-      <div class="eyebrow"><a href="./">US Hospital Price Atlas</a><span class="atlas-scope"> · 45 CFR Part 180 · Top 10 US Metros &amp; Texas (46 Hospitals)</span> · <a href="https://loopfunder.com/help-build/hospital-prices">Loopfunder Help Build ↗</a></div>
+    <div class="atlas-splash"><div class="wrap"><div class="atlas-intro"><div class="eyebrow"><a href="./">US Hospital Price Atlas</a><span class="atlas-scope"> · 45 CFR Part 180 · Top 10 US Metros &amp; Texas (46 Hospitals)</span> · <a href="https://loopfunder.com/help-build/hospital-prices">Contribute ↗</a></div>
       <h1 id="page-heading">US Hospital Price Atlas</h1>
-      <p class="subtitle">
-        Compare published cash and insurance-negotiated hospital prices across 46 verified hospitals spanning the Top 10 US Metros and Texas for 10 common procedures — listed alphabetically with direct links to each hospital's official price file.
-      </p>
+      <p class="subtitle">Compare cash and insurance-negotiated prices for 10 common procedures at 46 hospitals. Each price links to its source file.</p>
       <div class="notice-banner" role="note">
         Published by the hospital; not a bill, quote or estimate of what you pay.
       </div>
       <div class="hero-actions">
-        <button type="button" id="header-bf-cta" class="bf-cta-btn">Fight a Bill / Check Charity Care →</button>
-        <span class="bf-cta-meta">100% client-side in your browser · Zero upload · Hospital prices and financial assistance records</span>
-      </div>
-    </div>
+        <button type="button" id="header-bf-cta" class="bf-cta-btn">Check a bill or find assistance →</button>
+        <span class="bf-cta-meta">Your entries stay in this browser.</span>
+      </div></div></div></div>
   </header>
 
   <main>
@@ -927,13 +937,13 @@
       <div class="toolbar-row">
         <div class="tabs" role="tablist" aria-label="Lookup views">
           <button class="tab-btn" role="tab" id="tab-single" aria-selected="true" aria-controls="view-single">
-            Single Hospital Lookup
+            Hospital lookup
           </button>
           <button class="tab-btn" role="tab" id="tab-compare" aria-selected="false" aria-controls="view-compare">
-            Side-by-Side (Alphabetical)
+            Compare hospitals
           </button>
           <button class="tab-btn" role="tab" id="tab-coverage" aria-selected="false" aria-controls="view-coverage">
-            US Metro Coverage &amp; Adapters
+            Coverage &amp; sources
           </button>
           <button class="tab-btn" role="tab" id="tab-bill-fighter" aria-selected="false" aria-controls="view-bill-fighter">
             Bill Fighter

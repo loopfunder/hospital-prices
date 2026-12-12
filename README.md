@@ -12,7 +12,7 @@ A `data-atlas` project extracting 10 common hospital CPT procedures from officia
   - **2025 & 2026 HHS Federal Poverty Level (FPL) guidelines** (48 contiguous states + DC, Alaska, Hawaii)
   - **Price Benchmark Audit** comparing billed charges against published CMS Cash Price, Insured Min–Max Range, and Gross Charge
   - **Household income comparison and nonprofit policy guidance** (`26 CFR § 1.501(r)-4` to `-6`)
-  - **Federal No Surprises Act Checker** (`42 U.S.C. § 300gg-111`, `§ 300gg-112`, `§ 300gg-136`)
+  - **Separate billing rights prompts** for private insurance and uninsured or self-pay care
   - **1-Click Itemized Bill & Charity Care Dispute Packet** generator (Copy & `.txt` download, zero uploads)
 - **`index.html` (`tools/build-atlas.mjs` + `tools/atlas-state.mjs`):** Preserves `Single Hospital Lookup`, `Side-by-Side (Alphabetical)`, and `US Metro Coverage & Adapters` tabs (`?view=single`, `?view=compare`, `?view=coverage`) while adding a first-class **Bill Fighter** tab (`?view=bill-fighter`) and pre-selected CTAs on hospital views.
 
@@ -23,6 +23,16 @@ Federal guidance reviewed December 11, 2026. Each hospital snapshot has its own 
 The calculations use [2025 HHS guidelines](https://www.govinfo.gov/content/pkg/FR-2025-01-17/pdf/2025-01377.pdf) or [2026 HHS guidelines](https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00760.pdf) for the selected household area. Comparisons use cents. The percentage rounds for display only. Missing information stays unknown. Existing API tier names are compatibility identifiers for income bands. No percentage grants or denies care.
 
 For covered tax-exempt hospitals, see IRS guidance on [financial assistance and covered providers](https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4), [limits on charges](https://www.irs.gov/charities-non-profits/limitation-on-charges-section-501r5) and [collection timing](https://www.irs.gov/charities-non-profits/billing-and-collections-section-501r6). A voluntary policy at a for-profit facility is handled separately. The letter asks for forms and deadlines. Household details stay out of the letter.
+
+## Estimate and billing review
+
+Use the coverage route for this specific bill. [CMS guidance for insured care](https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/insurance) addresses emergency services, post-stabilization exceptions, covered air transport, certain non-emergency visits and limits on notice and consent. Public programs have separate protections.
+
+For uninsured or self-pay care, compare a written good faith estimate with the total charged by **one provider or facility** for the same care. Keep charges from other providers separate. The difference is calculated in cents. A $400 difference is one condition for the [federal patient-provider dispute process](https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill). Confirm the care date, self-pay notice, estimate timing, documents and other conditions directly with CMS.
+
+CMS checks the date printed on the first bill. [45 CFR §149.620(c)(1)](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620) refers to receipt. To help people act early, the tool marks 120 calendar days after the printed date. Keep proof of delivery and check with CMS promptly, including if the date is uncertain or older. That marker is for planning only. Generating the letter does not start a dispute or extend a deadline.
+
+Existing integrations can still pass the original booleans to `checkNoSurprisesAct`. Its legacy `protected` flag means at least one review prompt was generated. Only the responsible agency or plan can determine the result. The browser always uses a coverage-specific route.
 
 ## Rebuild & Verify Locally
 

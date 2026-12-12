@@ -42,4 +42,4 @@ Workflow
 2. For bulk price analysis, download exports.ndjson.url (data.ndjson) or exports.csv.url (data.csv).
 3. For hospital assistance, fetch exports.charity_care.url (data/charity-care.json). Check tax_status and verified_at, preserve nulls and verify the policy before using a threshold. The hospital determines eligibility.
 4. Verify downloaded files against their declared sha256 hashes and preserve the mandatory harm_notice and CREDITS.txt attribution.
-5. Open https://loopfunder.github.io/hospital-prices/?view=bill-fighter in a browser to run the 100% client-side Price Benchmark Audit, HHS FPL Screener, No Surprises Act checker, and 1-click dispute packet builder.
+5. Open https://loopfunder.github.io/hospital-prices/?view=bill-fighter in a browser to run the 100% client-side Price Benchmark Audit, HHS FPL Screener, coverage-specific billing questions, and a draft request letter. A self-pay comparison uses a written estimate and bill from the same provider. The letter does not initiate a federal dispute.

@@ -1122,6 +1122,12 @@ const html = `<!doctype html>
       font-family: var(--mono);
       margin-top: 2px;
     }
+    .bf-path { padding: 6px 0 0; min-width: 0; margin: 10px 0; border: 0; }
+    .bf-path[hidden] { display: none; }
+    .bf-path legend { padding: 0; font-weight: 650; font-size: 14px; }
+    .bf-path .bf-check-item { min-height: 36px; align-items: center; padding: 5px 0; }
+    .bf-path .bf-check-item input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+    #bf-estimate-fields .bf-form-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); }
     .bf-check-list {
       display: grid;
       gap: 8px;
@@ -1451,31 +1457,66 @@ const html = `<!doctype html>
           </div>
         </div>
 
-        <div class="bf-card-full">
-          <h2>3. Federal No Surprises Act Balance-Billing Check</h2>
-          <p class="bf-sub">Flag situations protected under federal balance-billing rules (42 U.S.C. § 300gg-111, § 300gg-112, § 300gg-136).</p>
-          <div class="bf-check-list">
-            <label class="bf-check-item">
-              <input type="checkbox" id="bf-nsa-emergency" />
-              <span>Emergency Room / Emergency Stabilization care (prior auth &amp; out-of-network balance bills barred)</span>
-            </label>
-            <label class="bf-check-item">
-              <input type="checkbox" id="bf-nsa-air" />
-              <span>Out-of-network Air Ambulance transport (federal balance-billing ban; ground ambulance excluded federally)</span>
-            </label>
-            <label class="bf-check-item">
-              <input type="checkbox" id="bf-nsa-oon" />
-              <span>Out-of-network doctor/specialist at an in-network hospital (e.g., anesthesiologist, radiologist, ER physician, assistant surgeon)</span>
-            </label>
-            <label class="bf-check-item">
-              <input type="checkbox" id="bf-nsa-gfe" />
-              <span>Uninsured / self-pay billed $400+ above a written Good Faith Estimate (PPDR dispute right within 120 days)</span>
-            </label>
-            <label class="bf-check-item">
-              <input type="checkbox" id="bf-nsa-waiver" />
-              <span>A consent / surprise-billing waiver form was signed before care</span>
-            </label>
-          </div>
+        <div class="bf-card-full" id="bf-rights">
+          <h2>3. Check surprise billing questions</h2>
+          <p class="bf-sub">Choose how you paid for this care. Federal protections depend on the plan, setting and services.</p>
+          <label for="bf-coverage">How was this care billed?</label>
+          <select id="bf-coverage" class="bf-input" autocomplete="off" aria-describedby="bf-path-note">
+            <option value="">Choose coverage</option>
+            <option value="private">Employer or individual plan</option>
+            <option value="self-pay">Uninsured or self-pay</option>
+            <option value="other">Public coverage or unsure</option>
+          </select>
+          <p class="bf-date" id="bf-path-note">Changing coverage clears your answers in this section.</p>
+          <fieldset id="bf-insured-fields" class="bf-path" disabled hidden>
+            <legend>Which circumstances apply?</legend>
+            <div class="bf-check-list">
+              <label class="bf-check-item">
+                <input type="checkbox" id="bf-nsa-emergency" autocomplete="off" />
+                <span>Emergency care or services after stabilization</span>
+              </label>
+              <label class="bf-check-item">
+                <input type="checkbox" id="bf-nsa-air" autocomplete="off" />
+                <span>Out-of-network air ambulance transport</span>
+              </label>
+              <label class="bf-check-item">
+                <input type="checkbox" id="bf-nsa-oon" autocomplete="off" />
+                <span>An out-of-network clinician at an in-network hospital, hospital outpatient department or ambulatory surgical center</span>
+              </label>
+              <label class="bf-check-item">
+                <input type="checkbox" id="bf-nsa-waiver" autocomplete="off" />
+                <span>I signed a notice and consent form about out-of-network billing</span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset id="bf-estimate-fields" class="bf-path" disabled hidden>
+            <legend>Compare a written good faith estimate with a bill</legend>
+            <p class="bf-sub">Use both totals for one provider or facility. Keep hospital and clinician bills separate. A public price from this atlas cannot substitute for your estimate.</p>
+            <div class="bf-check-list">
+              <label class="bf-check-item"><input type="checkbox" id="bf-estimate-provider" autocomplete="off" />
+                <span>The estimate and bill cover the same provider or facility and care.</span></label>
+              <label class="bf-check-item"><input type="checkbox" id="bf-estimate-disclosed" autocomplete="off" />
+                <span>I told this provider before care that I would pay without using insurance.</span></label>
+              <label class="bf-check-item"><input type="checkbox" id="bf-estimate-care" autocomplete="off" />
+                <span>I received this care on or after January 1, 2022.</span></label>
+              <label class="bf-check-item"><input type="checkbox" id="bf-estimate-written" autocomplete="off" />
+                <span>I received a written good faith estimate before the scheduled care.</span></label>
+            </div>
+            <div class="bf-form-row">
+              <div>
+                <label for="bf-estimate-total">Estimate total ($)</label>
+                <input type="number" inputmode="decimal" id="bf-estimate-total" class="bf-input" min="0" step="0.01" autocomplete="off" />
+              </div>
+              <div>
+                <label for="bf-estimate-bill">Bill total ($)</label>
+                <input type="number" inputmode="decimal" id="bf-estimate-bill" class="bf-input" min="0" step="0.01" autocomplete="off" />
+              </div>
+              <div>
+                <label for="bf-estimate-date">Date on initial bill</label>
+                <input type="date" id="bf-estimate-date" class="bf-input" min="2022-01-01" autocomplete="off" />
+              </div>
+            </div>
+          </fieldset>
           <div id="bf-nsa-output" class="bf-result-box"></div>
         </div>
 
@@ -1607,7 +1648,13 @@ ${billFighterSource}
       const bfNsaEmergencyEl = document.getElementById('bf-nsa-emergency');
       const bfNsaAirEl = document.getElementById('bf-nsa-air');
       const bfNsaOonEl = document.getElementById('bf-nsa-oon');
-      const bfNsaGfeEl = document.getElementById('bf-nsa-gfe');
+      const bfCoverage = document.getElementById('bf-coverage');
+      const bfInsuredFields = document.getElementById('bf-insured-fields');
+      const bfEstimateFields = document.getElementById('bf-estimate-fields');
+      const bfEstimateTotal = document.getElementById('bf-estimate-total');
+      const bfEstimateBill = document.getElementById('bf-estimate-bill');
+      const bfEstimateDate = document.getElementById('bf-estimate-date');
+      if (bfEstimateDate) bfEstimateDate.max = localCalendarDate();
       const bfNsaWaiverEl = document.getElementById('bf-nsa-waiver');
       const bfNsaOutEl = document.getElementById('bf-nsa-output');
       const bfPatientNameEl = document.getElementById('bf-patient-name');
@@ -2432,6 +2479,80 @@ ${billFighterSource}
           '</details>';
       }
 
+      function renderBillingRights() {
+        const coverage = bfCoverage.value;
+        const result = checkNoSurprisesAct({
+          coverage,
+          isEmergency: bfNsaEmergencyEl.checked,
+          isAirAmbulance: bfNsaAirEl.checked,
+          isOonAtInNetworkFacility: bfNsaOonEl.checked,
+          hasConsentWaiverSigned: bfNsaWaiverEl.checked,
+          estimate: {
+            estimate: bfEstimateTotal.value,
+            bill: bfEstimateBill.value,
+            initialBillDate: bfEstimateDate.value,
+            sameProvider: document.getElementById('bf-estimate-provider').checked,
+            writtenEstimate: document.getElementById('bf-estimate-written').checked,
+            toldProvider: document.getElementById('bf-estimate-disclosed').checked,
+            recentCare: document.getElementById('bf-estimate-care').checked
+          }
+        });
+        const comparison = result.comparison;
+        const links = [];
+        let message = '';
+        let guidance = '';
+        if (comparison) {
+          const difference = comparison.difference;
+          if (difference !== null) {
+            message += '<strong>' + esc(difference === 0 ? 'The totals match' :
+              fmtUsdExact(Math.abs(difference)) + (difference > 0 ? ' above' : ' below') + ' the estimate') + '</strong>';
+          }
+          message += '<div>' + esc(comparison.nextStep) + '</div>';
+          if (comparison.planningDate) {
+            message += '<p><strong>Planning date · ' + esc(comparison.planningDate) +
+              '</strong><br>120 calendar days after the date on the first bill. Confirm timing with CMS now.</p>';
+          }
+          guidance =
+            '<p>The federal patient-provider dispute process uses a $400 difference for one provider or facility. CMS asks for the printed date of the first bill. The federal rule refers to when you received it. If dates differ, keep proof of delivery and contact CMS promptly.</p>' +
+            '<p><strong>The letter below does not open a dispute.</strong> Check estimate timing, required documents and fees on the CMS site. Start the federal process there separately.</p>';
+          links.push(sourceLink(BILLING_RIGHTS.dispute, 'Review conditions and start with CMS'),
+            sourceLink(BILLING_RIGHTS.rule, '45 CFR § 149.620'),
+            sourceLink(BILLING_RIGHTS.selfPay, 'Self-pay rights'));
+        } else {
+          if (coverage === 'private') {
+            message = result.triggers.map((t) =>
+              '<p><strong>' + esc(t.title) + '</strong><br>' + esc(t.summary) + '<br><small>' + esc(t.citation) + '</small></p>'
+            ).join('');
+            message += result.warnings.map((w) => '<p>' + esc(w) + '</p>').join('');
+            guidance = '<p>Ask your plan to compare the bill with your explanation of benefits and confirm which protections apply.</p>';
+          } else {
+            message = coverage === 'other'
+              ? 'Public programs have separate protections. Contact your program or the number on your coverage card.'
+              : 'Explore guidance from the Centers for Medicare &amp; Medicaid Services (CMS) without entering bill details.';
+          }
+          links.push(sourceLink(BILLING_RIGHTS.insured, 'CMS insurance rights'));
+          if (!coverage) links.push(sourceLink(BILLING_RIGHTS.selfPay, 'CMS self-pay rights'));
+        }
+        const output = '<div role="status" aria-atomic="true">' + message + '</div>' + guidance +
+          '<div class="bf-source-links">' + links.join('') + '</div>' +
+          '<div class="bf-date">Federal guidance reviewed ' + GUIDANCE_CHECKED_AT + ' · Check with CMS before acting.</div>';
+        if (bfNsaOutEl.innerHTML !== output) bfNsaOutEl.innerHTML = output;
+        return result;
+      }
+
+      function updateCoverage() {
+        for (const [mode, group] of [['private', bfInsuredFields], ['self-pay', bfEstimateFields]]) {
+          const inactive = bfCoverage.value !== mode;
+          group.hidden = group.disabled = inactive;
+          if (inactive) {
+            for (const field of group.querySelectorAll('input')) {
+              if (field.type === 'checkbox') field.checked = false;
+              else field.value = '';
+            }
+          }
+        }
+      }
+
       function renderBillFighter() {
         if (!bfAuditOutEl || !bfCharityOutEl || !bfNsaOutEl || !bfPacketOutputEl) return;
         const h = hospitalById.get(bfHospSel?.value || state.hospital) || hospitals[0];
@@ -2499,39 +2620,9 @@ ${billFighterSource}
 
         renderAssistance(policy);
 
-        // 3. No Surprises Act Checker
-        const nsaResult = checkNoSurprisesAct({
-          isEmergency: Boolean(bfNsaEmergencyEl?.checked),
-          isAirAmbulance: Boolean(bfNsaAirEl?.checked),
-          isOonAtInNetworkFacility: Boolean(bfNsaOonEl?.checked),
-          isUninsuredOverGfe: Boolean(bfNsaGfeEl?.checked),
-          hasConsentWaiverSigned: Boolean(bfNsaWaiverEl?.checked)
-        });
-
-        if (nsaResult.protected) {
-          bfNsaOutEl.innerHTML =
-            '<span class="bf-pill bf-pill-free">Federal Balance-Billing Protections Flagged (' + nsaResult.triggers.length + ')</span>' +
-            nsaResult.triggers
-              .map(
-                (t) =>
-                  '<div style="margin-bottom:8px;"><strong>' + esc(t.title) + ' (' + esc(t.citation) + '):</strong> ' +
-                  '<span style="color:var(--ink-muted);">' + esc(t.summary) + '</span></div>'
-              )
-              .join('') +
-            '<div style="font-size:12px;"><a href="' + esc(nsaResult.complaintUrl) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">CMS No Surprises Consumer Portal ↗</a></div>';
-        } else {
-          const warnHtml = nsaResult.warnings.length > 0
-            ? '<div style="color:var(--notice-ink);margin-top:6px;">' + esc(nsaResult.warnings.join(' ')) + '</div>'
-            : '';
-          bfNsaOutEl.innerHTML =
-            '<span class="bf-pill bf-pill-neutral">No federal NSA trigger selected yet</span>' +
-            '<div style="color:var(--ink-muted);">Check any box above that applies to check federal balance-billing and Good Faith Estimate protections.</div>' +
-            warnHtml;
-        }
+        const nsaResult = renderBillingRights();
 
         // 4. Local Dispute Packet
-        const now = new Date();
-        const localToday = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
         const packetText = generateDisputePacket({
           hospital: {
             hospital_id: h.hospital_id,
@@ -2547,7 +2638,7 @@ ${billFighterSource}
           patientName: bfPatientNameEl?.value?.trim() || '[YOUR FULL NAME]',
           accountNumber: bfAccountNumEl?.value?.trim() || '[PATIENT ACCOUNT / CLAIM NUMBER]',
           serviceDate: bfServiceDateEl?.value?.trim() || '[DATE OF SERVICE]',
-          todayDate: localToday
+          todayDate: localCalendarDate()
         });
         bfPacketOutputEl.value = packetText;
       }
@@ -2658,6 +2749,14 @@ ${billFighterSource}
         });
       }
 
+      if (bfCoverage) {
+        bfCoverage.addEventListener('change', () => {
+          updateCoverage();
+          renderBillFighter();
+        });
+        updateCoverage();
+      }
+
       [
         bfBilledEl,
         bfHouseholdEl,
@@ -2667,7 +2766,7 @@ ${billFighterSource}
         bfNsaEmergencyEl,
         bfNsaAirEl,
         bfNsaOonEl,
-        bfNsaGfeEl,
+        ...(bfEstimateFields?.querySelectorAll('input') || []),
         bfNsaWaiverEl,
         bfPatientNameEl,
         bfAccountNumEl,

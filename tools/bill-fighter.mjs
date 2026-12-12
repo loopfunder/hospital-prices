@@ -222,70 +222,114 @@ export function screenCharityCare({ policy, householdSize, annualIncome, state, 
   };
 }
 
+export const BILLING_RIGHTS = Object.freeze({
+  insured: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/insurance',
+  selfPay: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/know-your-rights/without-insurance',
+  dispute: 'https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill',
+  rule: 'https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-149/subpart-G/section-149.620'
+});
+
+function localCalendarDate() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+
+const DAY_MS = 86400000;
+function calendarDay(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const utc = Date.parse(value + 'T00:00:00Z');
+  if (!Number.isFinite(utc) || new Date(utc).toISOString().slice(0, 10) !== value) return null;
+  return utc / DAY_MS;
+}
+
+// CMS consumer guidance asks for the printed date. The federal regulation
+// addresses receipt. Show an early planning marker, never a filing decision.
+export function compareGoodFaithEstimate({
+  estimate, bill, sameProvider, writtenEstimate, toldProvider, recentCare,
+  initialBillDate, today = localCalendarDate()
+} = {}) {
+  const result = { difference: null, calendarDays: null, planningDate: null };
+  const step = (status, nextStep) => ({ ...result, status, nextStep });
+  if (sameProvider !== true) {
+    return step('check-provider', 'Match one provider or facility on both documents. Compare other providers separately.');
+  }
+  const estimated = usdCents(estimate);
+  const billed = usdCents(bill);
+  if (estimated === null || billed === null) {
+    return step('check-amounts', 'Enter both totals in dollars and cents. Leave missing amounts blank.');
+  }
+  const difference = billed - estimated;
+  result.difference = difference / 100;
+  if (difference < 40000) {
+    return step('below-amount', 'The difference is below the $400 test. Ask for an itemized bill if a charge looks wrong.');
+  }
+  if (writtenEstimate !== true || toldProvider !== true || recentCare !== true) {
+    return step('check-history', 'Check the care date, your self-pay notice and the written estimate with CMS before relying on this comparison.');
+  }
+  const issued = calendarDay(initialBillDate);
+  const now = calendarDay(today);
+  if (issued === null || now === null || issued > now || initialBillDate < '2022-01-01') {
+    return step('check-date', 'Check the date on the initial bill, from January 1, 2022 through today. Contact CMS promptly if you are unsure.');
+  }
+  result.calendarDays = now - issued;
+  result.planningDate = new Date((issued + 120) * DAY_MS).toISOString().slice(0, 10);
+  if (result.calendarDays > 120) {
+    return step('check-timing', 'The printed date is over 120 days ago. Contact CMS promptly about receipt timing and options.');
+  }
+  return step('review-with-cms', 'The amount reaches the $400 test. Review the other conditions with CMS now. Keep the estimate and first bill together.');
+}
+
 export function checkNoSurprisesAct({
-  isEmergency = false,
-  isAirAmbulance = false,
-  isOonAtInNetworkFacility = false,
-  isUninsuredOverGfe = false,
-  hasConsentWaiverSigned = false
+  coverage, estimate, isEmergency = false, isAirAmbulance = false,
+  isOonAtInNetworkFacility = false, isUninsuredOverGfe = false, hasConsentWaiverSigned = false
 } = {}) {
   const triggers = [];
   const warnings = [];
+  // Existing integrations can still supply prompts without a coverage field.
+  // The interactive tool always requires a separate path for each type of bill.
+  const legacy = coverage === undefined;
+  const insured = legacy || coverage === 'private';
+  const comparison = coverage === 'self-pay' ? compareGoodFaithEstimate(estimate) : null;
 
-  if (isEmergency) {
+  if (insured && isEmergency) {
     triggers.push({
       code: 'NSA_EMERGENCY',
-      citation: '42 U.S.C. § 300gg-111(a)',
-      title: 'Emergency Care Balance-Billing Ban',
-      summary:
-        'Federal law prohibits out-of-network emergency departments and providers from balance billing patients above in-network cost-sharing, and prohibits prior authorization requirements. Post-stabilization waivers cannot bypass emergency protections.'
+      citation: '42 U.S.C. §§ 300gg-111(a), 300gg-131',
+      title: 'Emergency care',
+      summary: 'Ask the plan to check in-network cost sharing for covered emergency care. Special notice and consent conditions can apply to post-stabilization services.'
     });
   }
-
-  if (isAirAmbulance) {
+  if (insured && isAirAmbulance) {
     triggers.push({
       code: 'NSA_AIR_AMBULANCE',
-      citation: '42 U.S.C. § 300gg-112',
-      title: 'Out-of-Network Air Ambulance Protection',
-      summary:
-        'Privately insured patients are protected from surprise balance bills for out-of-network air ambulance transports and only owe in-network cost-sharing amounts (ground ambulance is covered only where state law applies).'
+      citation: '42 U.S.C. §§ 300gg-112, 300gg-135',
+      title: 'Out-of-network air ambulance',
+      summary: 'For covered air transport, check whether the plan used in-network cost sharing. Ground ambulance rules differ.'
     });
   }
-
-  if (isOonAtInNetworkFacility) {
-    const ancillaryText = hasConsentWaiverSigned
-      ? 'If you were given a notice-and-consent form, note that consent waivers are INVALID for emergency care and for ancillary specialists (anesthesiology, radiology, pathology, neonatology, assistant surgeons, hospitalists, or diagnostic labs) or when no in-network option was available.'
-      : 'Out-of-network providers delivering non-emergency care at an in-network hospital or ambulatory surgical center cannot balance bill above in-network cost-sharing without valid written notice and consent meeting strict federal rules (never valid for ancillary specialists).';
-
+  if (insured && isOonAtInNetworkFacility) {
     triggers.push({
       code: 'NSA_OON_AT_IN_NETWORK_FACILITY',
-      citation: '42 U.S.C. § 300gg-111(b)',
-      title: 'Out-of-Network Provider at In-Network Hospital',
-      summary: ancillaryText
+      citation: '42 U.S.C. §§ 300gg-111(b), 300gg-132',
+      title: 'Out-of-network clinician at an in-network facility',
+      summary: 'Check whether network protections apply. A notice and consent form cannot waive protections for certain services such as anesthesiology and radiology.'
     });
   }
-
-  if (isUninsuredOverGfe) {
+  if (comparison?.status === 'review-with-cms' || (legacy && isUninsuredOverGfe)) {
     triggers.push({
       code: 'NSA_GOOD_FAITH_ESTIMATE',
-      citation: '42 U.S.C. § 300gg-136',
-      title: 'Uninsured / Self-Pay Good Faith Estimate Dispute ($400+ Rule)',
-      summary:
-        'Uninsured and self-pay patients billed at least $400 above a written Good Faith Estimate can trigger the federal Patient-Provider Dispute Resolution (PPDR) process within 120 calendar days of receiving the initial bill.'
+      citation: '42 U.S.C. §§ 300gg-136, 300gg-137 and 45 CFR § 149.620',
+      title: 'Self-pay estimate review',
+      summary: 'Ask why charges differ from the written good faith estimate for this provider. Check the separate federal patient-provider dispute process with CMS.'
     });
   }
-
-  if (hasConsentWaiverSigned && !isEmergency && !isOonAtInNetworkFacility) {
-    warnings.push(
-      'You indicated a consent waiver was signed. Check whether the provider was an ancillary specialist (radiology, anesthesia, pathology, ER) or delivered emergency care — federal law bars waivers in those situations.'
-    );
+  if (insured && hasConsentWaiverSigned) {
+    warnings.push('Request a copy of the notice and consent form. Ask your plan whether consent was permitted for these services and whether the timing and other requirements were met.');
   }
-
   return {
-    protected: triggers.length > 0,
-    triggers,
-    warnings,
-    complaintUrl: 'https://www.cms.gov/nosurprises/consumers'
+    protected: triggers.length > 0, // legacy indicator for review prompts only
+    triggers, warnings, comparison,
+    complaintUrl: comparison || (legacy && isUninsuredOverGfe) ? BILLING_RIGHTS.dispute : BILLING_RIGHTS.insured
   };
 }
 
@@ -299,7 +343,7 @@ export function generateDisputePacket({
   serviceDate = '[DATE OF SERVICE]',
   todayDate = null
 } = {}) {
-  const dateLabel = todayDate || new Date().toISOString().slice(0, 10);
+  const dateLabel = todayDate || localCalendarDate();
   const hospitalName = hospital?.name || policy?.hospital_name || '[HOSPITAL NAME]';
   const cityState = [hospital?.city, hospital?.state || policy?.state].filter(Boolean).join(', ');
   const mrfUrl = hospital?.source_url || '(not recorded)';
@@ -323,7 +367,7 @@ export function generateDisputePacket({
         : 'Financial Assistance Review'
     );
   }
-  if (nsaResult?.protected) subjectParts.push('Federal No Surprises Act Notice');
+  if (nsaResult?.triggers?.length) subjectParts.push('Billing Review');
 
   lines.push(`RE: ${subjectParts.join(' & ')}`);
   lines.push('');
@@ -389,19 +433,16 @@ export function generateDisputePacket({
   }
   if (policy?.fap_url) lines.push('Financial assistance information: ' + policy.fap_url);
 
-  // Section 3: No Surprises Act
-  if (nsaResult?.protected) {
+  if (nsaResult?.triggers?.length) {
     lines.push('');
-    lines.push('3. FEDERAL NO SURPRISES ACT BALANCE-BILLING NOTICE (42 U.S.C. § 300gg-111 / § 300gg-136)');
-    lines.push(
-      'Based on the care circumstances noted below, federal balance-billing and/or Good Faith Estimate protections appear to apply:'
-    );
-    for (const t of nsaResult.triggers) {
-      lines.push(`- ${t.title} (${t.citation}): ${t.summary}`);
+    lines.push('3. REQUEST FOR BILLING REVIEW');
+    lines.push('Please explain how you evaluated the following billing questions on my account.');
+    for (const t of nsaResult.triggers) lines.push('- ' + t.title + ' (' + t.citation + ')');
+    if (nsaResult.triggers.some(t => t.code === 'NSA_GOOD_FAITH_ESTIMATE')) {
+      lines.push('Please reconcile the itemized charges with the written good faith estimate for your services. This letter does not start a federal dispute.');
     }
-    lines.push(
-      `If out-of-network balance billing or a >= $400 Good Faith Estimate variance is involved, I reserve my right to escalate via CMS No Surprises Help Desk (${nsaResult.complaintUrl}).`
-    );
+    if (nsaResult.warnings?.length) lines.push('Please provide a copy of any notice and consent documents used in determining my charges.');
+    lines.push('CMS guidance reviewed ' + GUIDANCE_CHECKED_AT + ' — ' + nsaResult.complaintUrl);
   }
 
   // Verified reference appendix
